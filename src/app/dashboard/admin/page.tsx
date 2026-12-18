@@ -1,5 +1,5 @@
-import { RoleDashboard } from "@/components/role-dashboard";
+import AdminDashboard from "@/components/admin-dashboard";
 
 export default function AdminDashboardPage() {
-  return <RoleDashboard role="admin" />;
+  return <AdminDashboard />;
 }
