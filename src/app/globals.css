@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f8f8;
-  --foreground: #152b32;
+  --background: #f8faf9;
+  --foreground: #172d31;
 }
 
 @theme inline {
@@ -16,4 +16,79 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: #b7eee5;
+  color: #123b39;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(13 148 136 / 55%);
+  outline-offset: 3px;
+}
+
+.menu-link {
+  display: block;
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #334155;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.menu-link:hover {
+  background: #f0fdfa;
+  color: #115e59;
+}
+
+.social-link {
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  color: #475569;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.social-link:hover {
+  background: #ccfbf1;
+  color: #115e59;
+}
+
+.field-control {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 0.7rem 0.85rem;
+  color: #0f172a;
+  font: inherit;
+}
+
+.field-control::placeholder {
+  color: #94a3b8;
+}
+
+.field-control:focus {
+  border-color: #0f766e;
+  outline: 3px solid rgb(13 148 136 / 12%);
 }

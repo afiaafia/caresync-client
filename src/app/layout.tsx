@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/auth-context";
+import { SiteShell } from "@/components/site-shell";
+import { ToastProvider } from "@/components/toast-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,8 +16,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CareSync",
-  description: "Secure account access for CareSync.",
+  title: {
+    default: "CareSync | Specialist care, made simple",
+    template: "%s | CareSync",
+  },
+  description:
+    "Find verified specialists, explore departments, and manage your care appointments with CareSync.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,7 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <AuthProvider>{children}</AuthProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <SiteShell>{children}</SiteShell>
+          </AuthProvider>
+        </ToastProvider>
       </body>
     </html>
   );
