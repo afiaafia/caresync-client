@@ -1,5 +1,5 @@
-import { RoleDashboard } from "@/components/role-dashboard";
+import PatientDashboard from "@/components/patient-dashboard";
 
 export default function PatientDashboardPage() {
-  return <RoleDashboard role="user" />;
+  return <PatientDashboard />;
 }
