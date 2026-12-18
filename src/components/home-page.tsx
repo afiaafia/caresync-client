@@ -1,123 +1,264 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { useAuth } from "@/context/auth-context";
+import { apiGet, type ApiPage, type Department, type Doctor, recordId } from "@/lib/api";
 
-const roleLabels = {
-  user: "Patient",
-  operator: "Doctor",
-  admin: "Administrator",
-} as const;
+const steps = [
+  {
+    number: "01",
+    title: "Find the right specialist",
+    description: "Search verified doctors by specialty, department, or location.",
+  },
+  {
+    number: "02",
+    title: "Choose an available time",
+    description: "Review real availability published by the care team.",
+  },
+  {
+    number: "03",
+    title: "Book your visit",
+    description: "Request your appointment securely through your patient account.",
+  },
+  {
+    number: "04",
+    title: "Stay on top of care",
+    description: "Keep upcoming and past appointments together in one place.",
+  },
+];
 
 export function HomePage() {
-  const { user, status, error, refreshSession } = useAuth();
+  const router = useRouter();
+  const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [location, setLocation] = useState("");
+  const [department, setDepartment] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      apiGet<ApiPage<Doctor>>("/api/doctors?limit=3&sort=newest", controller.signal),
+      apiGet<ApiPage<Department>>("/api/departments?limit=100", controller.signal),
+    ])
+      .then(([doctorPage, departmentPage]) => {
+        setDoctors(doctorPage.data);
+        setDepartments(departmentPage.data);
+      })
+      .catch((requestError: unknown) => {
+        if (!controller.signal.aborted) {
+          setError(requestError instanceof Error ? requestError.message : "The directory could not be loaded.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const search = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (location.trim()) params.set("location", location.trim());
+    if (department) params.set("department", department);
+    router.push(`/doctors${params.size ? `?${params.toString()}` : ""}`);
+  };
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-5 py-6 sm:px-8">
-      <header className="flex items-center justify-between">
-        <Link
-          className="flex items-center gap-2 text-base font-bold tracking-wide text-teal-900"
-          href="/"
-        >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-700 text-sm text-white">
-            C
-          </span>
-          CareSync
-        </Link>
-        <nav className="flex items-center gap-2">
-          {status === "authenticated" ? (
-            <Link
-              className="rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
-              href="/dashboard"
-            >
-              Open dashboard
-            </Link>
-          ) : (
-            <>
-              <Link
-                className="rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-white"
-                href="/login"
-              >
-                Sign in
-              </Link>
-              <Link
-                className="rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800"
-                href="/register"
-              >
-                Register
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
-
-      <section className="grid flex-1 items-center gap-12 py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-24">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-800">
-            Your care, connected
-          </p>
-          <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl">
-            Care coordination starts with a more connected experience.
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-slate-600">
-            Sign in to your account or create one to get started with CareSync.
-          </p>
-
-          {status === "authenticated" && user && (
-            <div className="mt-8 rounded-2xl border border-teal-100 bg-white p-5 shadow-sm">
-              <p className="text-sm font-semibold text-slate-900">
-                Welcome back, {user.name}.
-              </p>
-              <p className="mt-1 text-sm text-slate-600">
-                Signed in as {roleLabels[user.role]}.
-              </p>
-              <Link
-                className="mt-4 inline-flex text-sm font-semibold text-teal-800 underline-offset-4 hover:underline"
-                href="/dashboard"
-              >
-                Continue to your dashboard
-              </Link>
-            </div>
-          )}
-
-          {status === "loading" && (
-            <p className="mt-8 text-sm text-slate-500" role="status">
-              Checking your session…
+    <main>
+      <section className="relative isolate overflow-hidden bg-[#eaf7f4]">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-32 size-[34rem] rounded-full bg-teal-200/50 blur-3xl" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 left-1/4 size-[28rem] rounded-full bg-cyan-100/70 blur-3xl" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
+          <div className="animate-[fade-in_500ms_ease-out_both]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-teal-800">
+              <span aria-hidden="true" className="size-2 rounded-full bg-teal-500" />
+              Care that moves with you
             </p>
-          )}
-          {status === "error" && (
-            <div className="mt-8 rounded-2xl border border-amber-200 bg-white p-5">
-              <p className="text-sm text-slate-700">
-                We couldn’t restore your session: {error}
-              </p>
-              <button
-                className="mt-3 text-sm font-semibold text-teal-800 underline-offset-4 hover:underline"
-                onClick={() => void refreshSession().catch(() => undefined)}
-                type="button"
-              >
-                Try again
+            <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
+              Your next step in care starts <span className="text-teal-800">here.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+              Find a verified specialist, choose a time that works, and keep your appointments organized in one connected experience.
+            </p>
+            <form
+              aria-label="Search specialists"
+              className="mt-8 grid gap-3 rounded-2xl border border-white bg-white p-3 shadow-xl shadow-teal-950/10 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto]"
+              onSubmit={search}
+            >
+              <label className="min-w-0">
+                <span className="sr-only">Specialist or specialty</span>
+                <input
+                  className="h-12 w-full rounded-xl border border-transparent bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Specialist or specialty"
+                  value={query}
+                />
+              </label>
+              <label className="min-w-0">
+                <span className="sr-only">Department</span>
+                <select
+                  className="h-12 w-full rounded-xl border border-transparent bg-slate-50 px-4 text-sm text-slate-700 focus:border-teal-600 focus:bg-white focus:outline-none"
+                  onChange={(event) => setDepartment(event.target.value)}
+                  value={department}
+                >
+                  <option value="">All departments</option>
+                  {departments.map((item) => (
+                    <option key={recordId(item)} value={item.slug}>{item.name}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="min-w-0">
+                <span className="sr-only">City or location</span>
+                <input
+                  className="h-12 w-full rounded-xl border border-transparent bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
+                  onChange={(event) => setLocation(event.target.value)}
+                  placeholder="City or location"
+                  value={location}
+                />
+              </label>
+              <button className="h-12 rounded-xl bg-teal-700 px-6 text-sm font-semibold text-white transition hover:bg-teal-800" type="submit">
+                Find care
               </button>
+            </form>
+            <p className="mt-4 text-xs text-slate-500">Only specialists verified by CareSync are shown in the public directory.</p>
+          </div>
+
+          <div aria-label="CareSync specialist booking preview" className="relative mx-auto w-full max-w-lg">
+            <div className="rounded-[2rem] border border-white/80 bg-white p-5 shadow-2xl shadow-teal-950/10 sm:p-7">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-800">Care, connected</p>
+                  <h2 className="mt-2 text-xl font-semibold text-slate-950">A clearer way to find care</h2>
+                </div>
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-800">
+                  <svg aria-hidden="true" className="size-6" fill="none" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10.2A4.2 4.2 0 0 1 12 8.7a4.2 4.2 0 0 1 7 2.1C19 16.6 12 21 12 21Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.7" /><path d="M8.5 13h2l1-2.2 1.4 4.1 1-1.9h2" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" /></svg>
+                </span>
+              </div>
+              <div className="mt-6 space-y-3">
+                {[
+                  ["Verified specialists", "Profiles reviewed before they appear"],
+                  ["Real availability", "Book from published appointment slots"],
+                  ["One care dashboard", "Keep your appointments in view"],
+                ].map(([title, detail]) => (
+                  <div className="flex items-start gap-3 rounded-xl bg-slate-50 p-4" key={title}>
+                    <span aria-hidden="true" className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-bold text-teal-800">✓</span>
+                    <div><p className="text-sm font-semibold text-slate-900">{title}</p><p className="mt-1 text-xs leading-5 text-slate-600">{detail}</p></div>
+                  </div>
+                ))}
+              </div>
+              <Link className="mt-5 inline-flex w-full items-center justify-center rounded-xl border border-teal-200 px-4 py-3 text-sm font-semibold text-teal-800 transition hover:bg-teal-50" href="/doctors">
+                Browse specialist directory <span aria-hidden="true" className="ml-2">→</span>
+              </Link>
             </div>
+            <div aria-hidden="true" className="absolute -bottom-5 -left-5 -z-10 size-28 rounded-3xl bg-teal-300/60" />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Meet your care team</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">Featured specialists</h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">Explore verified specialists currently listed in the CareSync directory.</p>
+          </div>
+          <Link className="text-sm font-semibold text-teal-800 hover:underline" href="/doctors">View all specialists →</Link>
+        </div>
+        {loading ? (
+          <p className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600" role="status">Loading verified specialists…</p>
+        ) : error ? (
+          <p className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800" role="alert">{error}</p>
+        ) : doctors.length === 0 ? (
+          <p className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-600">No verified specialists are listed yet. Please check back soon.</p>
+        ) : (
+          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {doctors.map((doctor) => (
+              <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg" key={recordId(doctor)}>
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex size-14 items-center justify-center rounded-2xl bg-teal-50 text-lg font-bold text-teal-800">
+                    {doctor.firstName.charAt(0)}{doctor.lastName.charAt(0)}
+                  </div>
+                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Verified</span>
+                </div>
+                <h3 className="mt-5 text-lg font-semibold text-slate-950">Dr. {doctor.firstName} {doctor.lastName}</h3>
+                <p className="mt-1 text-sm text-teal-800">{doctor.specialization}</p>
+                <p className="mt-3 text-sm text-slate-600">{doctor.yearsOfExperience} years of experience{doctor.location ? ` · ${doctor.location}` : ""}</p>
+                <Link className="mt-5 inline-flex rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800" href={`/doctors/${recordId(doctor)}`}>
+                  View profile
+                </Link>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="bg-white py-16 sm:py-20" id="departments">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Care by specialty</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">Explore departments</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Departments listed here are managed by the CareSync care team.</p>
+          </div>
+          {loading ? (
+            <p className="mt-8 text-sm text-slate-500" role="status">Loading departments…</p>
+          ) : departments.length ? (
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {departments.slice(0, 6).map((item, index) => (
+                <Link className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-teal-300 hover:bg-teal-50" href={`/doctors?department=${encodeURIComponent(item.slug)}`} key={recordId(item)}>
+                  <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-xl bg-white text-lg font-semibold text-teal-800 shadow-sm">{["♡", "⌁", "✚", "◉", "◇", "＋"][index % 6]}</span>
+                  <h3 className="mt-4 font-semibold text-slate-950 group-hover:text-teal-900">{item.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-sm leading-5 text-slate-600">{item.description || `Browse verified ${item.name.toLowerCase()} specialists.`}</p>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-8 rounded-2xl border border-dashed border-slate-300 p-7 text-sm text-slate-600">Departments will appear here when the care team adds them.</p>
           )}
         </div>
-
-        <aside className="rounded-[2rem] border border-teal-100 bg-white p-7 shadow-xl shadow-teal-950/5 sm:p-9">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-lg font-bold text-teal-800">
-            +
-          </div>
-          <h2 className="mt-6 text-xl font-semibold text-slate-950">
-            A secure place to begin
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            Your account is protected by secure, server-managed sessions. Role
-            access is assigned and enforced by the CareSync server.
-          </p>
-        </aside>
       </section>
-      <footer className="border-t border-slate-200 py-5 text-xs text-slate-500">
-        CareSync account access
-      </footer>
+
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20" id="how-it-works">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Simple by design</p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">How CareSync works</h2>
+          <p className="mt-3 text-sm leading-6 text-slate-600">From finding a specialist to keeping your visit organized, each step is clear.</p>
+        </div>
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step) => (
+            <li className="rounded-2xl border border-slate-200 bg-white p-6" key={step.number}>
+              <span className="text-sm font-bold tracking-widest text-teal-700">{step.number}</span>
+              <h3 className="mt-4 text-base font-semibold text-slate-950">{step.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{step.description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="bg-teal-950 py-16 text-white sm:py-20">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div id="about">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">About CareSync</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight">A more connected experience for specialist care.</h2>
+            <p className="mt-5 max-w-xl text-sm leading-7 text-teal-50/80">
+              CareSync brings verified specialist profiles, published appointment availability, and appointment management into a single patient experience.
+            </p>
+          </div>
+          <div className="rounded-2xl border border-white/15 bg-white/5 p-6" id="contact">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">Contact</p>
+            <h2 className="mt-3 text-xl font-semibold">Need help with your care?</h2>
+            <p className="mt-3 text-sm leading-6 text-teal-50/80">
+              For appointment support, use your CareSync account or contact the clinic listed on your specialist’s profile. Direct platform contact details are not configured.
+            </p>
+            <Link className="mt-5 inline-flex rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-teal-950 hover:bg-teal-50" href="/doctors">Find a specialist</Link>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }
