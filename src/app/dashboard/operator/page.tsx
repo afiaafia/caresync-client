@@ -1,5 +1,5 @@
-import { RoleDashboard } from "@/components/role-dashboard";
+import OperatorDashboard from "@/components/operator-dashboard";
 
 export default function OperatorDashboardPage() {
-  return <RoleDashboard role="operator" />;
+  return <OperatorDashboard />;
 }
