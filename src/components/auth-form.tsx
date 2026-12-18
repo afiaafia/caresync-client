@@ -8,20 +8,25 @@ import { useAuth } from "@/context/auth-context";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
 type AuthFormMode = "login" | "register";
+const dashboardPaths = {
+  user: "/dashboard/patient",
+  operator: "/dashboard/operator",
+  admin: "/dashboard/admin",
+} as const;
 
 const getSafeDestination = (): string => {
   const requestedPath = new URLSearchParams(window.location.search).get("next");
 
   if (
-    requestedPath === "/dashboard" ||
-    requestedPath?.startsWith("/dashboard/") &&
-      !requestedPath.includes("\\") &&
-      !requestedPath.includes("//")
-  ) {
-    return requestedPath;
-  }
-
-  return "/dashboard";
+    !requestedPath ||
+    !requestedPath.startsWith("/") ||
+    requestedPath.startsWith("//") ||
+    requestedPath.includes("\\")
+  ) return "/dashboard";
+  const destination = new URL(requestedPath, window.location.origin);
+  return destination.origin === window.location.origin
+    ? `${destination.pathname}${destination.search}${destination.hash}`
+    : "/dashboard";
 };
 
 export function AuthForm({ mode }: { mode: AuthFormMode }) {
@@ -45,9 +50,9 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         return;
       }
 
-      if (!/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
+      if (password.length < 6 || !/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
         setError(
-          "Use at least one uppercase and one lowercase letter in your password.",
+          "Use at least 6 characters, including an uppercase and a lowercase letter.",
         );
         return;
       }
@@ -61,13 +66,18 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     setIsSubmitting(true);
 
     try {
-      if (isRegistration) {
-        await signUp(name.trim(), email.trim(), password);
-      } else {
-        await signIn(email.trim(), password);
-      }
-
-      router.replace(getSafeDestination());
+      const signedInUser = isRegistration
+        ? await signUp(name.trim(), email.trim(), password)
+        : await signIn(email.trim(), password);
+      const destination = getSafeDestination();
+      const requestedDashboardDestination =
+        destination === "/dashboard" ||
+        (destination.startsWith("/dashboard/") &&
+          destination !== dashboardPaths[signedInUser.role] &&
+          destination !== `${dashboardPaths[signedInUser.role]}/`)
+          ? dashboardPaths[signedInUser.role]
+          : destination;
+      router.replace(requestedDashboardDestination);
     } catch (authError) {
       setError(getApiErrorMessage(authError));
     } finally {
@@ -96,7 +106,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         </h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           {isRegistration
-            ? "Register to get started with CareSync."
+          ? "Create a patient account to get started with CareSync."
             : "Sign in to continue to your CareSync account."}
         </p>
 
@@ -174,6 +184,12 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             </p>
           )}
 
+          {isRegistration && (
+            <p className="rounded-xl bg-teal-50 px-4 py-3 text-xs leading-5 text-teal-900">
+              New accounts are patient accounts. Doctors can apply to join after signing in; administrator approval is required before doctor access is enabled.
+            </p>
+          )}
+
           <button
             className="flex w-full items-center justify-center rounded-xl bg-teal-700 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-700/20 disabled:cursor-wait disabled:opacity-60"
             disabled={isSubmitting}
@@ -193,6 +209,12 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           {isRegistration ? "Already have an account?" : "New to CareSync?"}{" "}
           <Link
             className="font-semibold text-teal-800 underline-offset-4 hover:underline"
+            onClick={(event) => {
+              const next = new URLSearchParams(window.location.search).get("next");
+              if (!next) return;
+              event.preventDefault();
+              router.push(`${isRegistration ? "/login" : "/register"}?next=${encodeURIComponent(next)}`);
+            }}
             href={isRegistration ? "/login" : "/register"}
           >
             {isRegistration ? "Sign in" : "Create an account"}
