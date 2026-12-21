@@ -3,6 +3,24 @@
 CareSync is a responsive specialist directory and appointment management
 frontend built with Next.js, React, TypeScript, and Tailwind CSS.
 
+## Project overview
+
+CareSync includes specialist search and profiles, department discovery,
+patient and operator dashboards, appointment booking and cancellation,
+payment flows, medical records, AI assistance, and admin tooling.
+
+Live client: <https://caresync-client.vercel.app>
+
+## Test accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@caresync.com` | `Admin@1234` |
+| Doctor/Operator | `doctor@caresync.com` | `Doctor@1234` |
+| Patient | `patient@caresync.com` | `Patient@1234` |
+
+Use these credentials only in configured development/demo environments.
+
 ## Local development
 
 1. Install dependencies with `pnpm install`.

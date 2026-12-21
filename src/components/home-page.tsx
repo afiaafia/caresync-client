@@ -35,9 +35,6 @@ export function HomePage() {
   const router = useRouter();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
-  const [demoDoctors, setDemoDoctors] = useState<Doctor[]>([]);
-  const [demoLoading, setDemoLoading] = useState(true);
-  const [demoError, setDemoError] = useState<string | null>(null);
   const [failedDepartmentImages, setFailedDepartmentImages] = useState<string[]>([]);
   const [publicSummary, setPublicSummary] = useState<PublicCareSummary | null>(null);
   const [summaryError, setSummaryError] = useState<string | null>(null);
@@ -64,21 +61,6 @@ export function HomePage() {
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    apiGet<Doctor[]>("/api/doctors/demo/featured", controller.signal)
-      .then(setDemoDoctors)
-      .catch((requestError: unknown) => {
-        if (!controller.signal.aborted) {
-          setDemoError(requestError instanceof Error ? requestError.message : "Demo profiles are unavailable.");
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setDemoLoading(false);
       });
     return () => controller.abort();
   }, []);
@@ -218,29 +200,7 @@ export function HomePage() {
         )}
       </section>
 
-      <section aria-labelledby="demo-specialists-heading" className="bg-amber-50/70 py-14 sm:py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-3xl">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-900">Clearly marked sample data</p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950" id="demo-specialists-heading">Explore demo specialist profiles</h2>
-              <p className="mt-3 text-sm leading-6 text-slate-700">These fictional profiles are not real clinicians, have no verified credentials or ratings, and cannot be booked. Real specialists remain separately listed as verified above.</p>
-            </div>
-            <Link className="text-sm font-semibold text-teal-800 hover:underline" href="/doctors">Browse directory →</Link>
-          </div>
-          {demoLoading ? (
-            <p className="mt-6 text-sm text-slate-600" role="status">Loading clearly labeled demo profiles…</p>
-          ) : demoError ? (
-            <p className="mt-6 rounded-xl border border-rose-200 bg-white p-4 text-sm text-rose-800" role="alert">{demoError}</p>
-          ) : demoDoctors.length ? (
-            <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {demoDoctors.map((doctor) => <DoctorCard doctor={doctor} key={recordId(doctor)} />)}
-            </div>
-          ) : (
-            <p className="mt-6 rounded-xl border border-dashed border-amber-300 bg-white/70 p-5 text-sm text-slate-700">No demo profiles are currently available.</p>
-          )}
-        </div>
-      </section>
+      
 
       <section className="bg-white py-14 sm:py-16" aria-labelledby="care-trust-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

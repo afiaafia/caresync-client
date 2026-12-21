@@ -3,46 +3,86 @@
 import Image from "next/image";
 import { useState } from "react";
 
-export function Avatar({
-  name,
-  image,
-  className = "",
-}: {
-  name: string;
+interface AvatarProps {
+  src?: string | null;
   image?: string | null;
+  alt?: string;
+  name?: string;
+  fallbackText?: string;
+  size?: "sm" | "md" | "lg" | "xl" | number;
   className?: string;
-}) {
-  const [failedImage, setFailedImage] = useState<string | null>(null);
-  let validImage: string | undefined;
-  if (image && image !== failedImage) {
-    try {
-      const url = new URL(image);
-      if (url.protocol === "https:" || url.protocol === "http:") {
-        validImage = url.href;
-      }
-    } catch {
-      validImage = undefined;
-    }
+}
+
+export function Avatar({
+  src,
+  image,
+  alt,
+  name,
+  fallbackText,
+  size = "md",
+  className = "",
+}: AvatarProps) {
+  const [imgError, setImgError] = useState(false);
+
+  const imageUrl = image || src;
+  const displayName = alt || name || fallbackText || "User";
+  const initials =
+    displayName
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "U";
+
+  const sizeClasses =
+    typeof size === "number"
+      ? ""
+      : size === "sm"
+      ? "h-8 w-8 text-xs"
+      : size === "lg"
+      ? "h-14 w-14 text-base"
+      : size === "xl"
+      ? "h-20 w-20 text-xl"
+      : "h-10 w-10 text-sm";
+
+  const customStyle =
+    typeof size === "number"
+      ? { width: `${size}px`, height: `${size}px` }
+      : undefined;
+
+  if (imageUrl && !imgError) {
+    const renderedSize =
+      typeof size === "number"
+        ? size
+        : size === "sm"
+          ? 32
+          : size === "lg"
+            ? 56
+            : size === "xl"
+              ? 80
+              : 40;
+    return (
+      <Image
+        src={imageUrl}
+        alt={displayName}
+        width={renderedSize}
+        height={renderedSize}
+        onError={() => setImgError(true)}
+        className={`rounded-full object-cover bg-emerald-50 text-emerald-700 ${sizeClasses} ${className}`}
+        unoptimized
+      />
+    );
   }
 
   return (
-    <span
-      aria-label={`${name || "Account"} avatar`}
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-teal-100 font-bold text-teal-950 ${className}`}
-      role="img"
+    <div
+      style={customStyle}
+      aria-label={displayName}
+      className={`inline-flex items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-800 ${sizeClasses} ${className}`}
     >
-      <span aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "?"}</span>
-      {validImage && (
-        <Image
-          alt=""
-          className="object-cover"
-          fill
-          onError={() => setFailedImage(validImage ?? null)}
-          sizes="96px"
-          src={validImage}
-          unoptimized
-        />
-      )}
-    </span>
+      {initials}
+    </div>
   );
 }
+
+export default Avatar;
