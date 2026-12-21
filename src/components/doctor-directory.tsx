@@ -6,6 +6,7 @@ import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { DoctorCard } from "@/components/doctor-card";
 import { apiGet, type ApiPage, type Department, type Doctor, recordId } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
+import { MotionSection } from "@/components/motion-primitives";
 
 export interface DoctorFilters {
   q?: string;
@@ -114,14 +115,15 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
   };
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <div className="max-w-3xl">
+    <main className="mx-3 my-6 flex-1 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-10 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-14 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
+      <MotionSection className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">CareSync directory</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Find a specialist</h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">Search verified specialist profiles and review real appointment availability. Clearly separated demo profiles are fictional, unverified, and cannot be booked. Consultation fees are listed in BDT.</p>
-      </div>
+      </MotionSection>
 
-      <form className="mt-8 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4" onSubmit={applyFilters}>
+      <MotionSection delay={0.08}>
+      <form className="mt-8 grid gap-4 rounded-2xl border border-amber-900/10 bg-white p-5 shadow-[0_18px_45px_rgba(30,27,75,0.07)] sm:grid-cols-2 lg:grid-cols-4 dark:border-amber-400/20 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl" onSubmit={applyFilters}>
         <label className="text-sm font-medium text-slate-700">
           Specialist or specialty
           <input className="field-control" onChange={(event) => setQuery(event.target.value)} placeholder="Name, specialty, keywords" value={query} />
@@ -163,6 +165,7 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
           <button className="h-11 w-full rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800" type="submit">Apply filters</button>
         </div>
       </form>
+      </MotionSection>
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600">{total} verified {total === 1 ? "specialist" : "specialists"}</p>

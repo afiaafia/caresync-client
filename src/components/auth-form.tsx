@@ -39,6 +39,35 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isRegistration = mode === "register";
+  const [loginRole, setLoginRole] = useState<"user" | "operator" | "admin">("user");
+  const [registrationRole, setRegistrationRole] = useState<"user" | "operator">("user");
+
+  const loginRoleContent = {
+    user: {
+      label: "Patient",
+      subtitle: "Access your appointments, prescriptions, and AI triage",
+      email: "patient@caresync.com",
+      password: "Patient@1234",
+    },
+    operator: {
+      label: "Doctor / Specialist",
+      subtitle: "Manage consultation slots, patient queue, and earnings",
+      email: "doctor@caresync.com",
+      password: "Doctor@1234",
+    },
+    admin: {
+      label: "Admin",
+      subtitle: "Oversee doctor verifications, analytics, and platform transactions",
+      email: "admin@caresync.com",
+      password: "Admin@1234",
+    },
+  } as const;
+
+  const fillDemoCredentials = () => {
+    const credentials = loginRoleContent[loginRole];
+    setEmail(credentials.email);
+    setPassword(credentials.password);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -69,6 +98,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       const signedInUser = isRegistration
         ? await signUp(name.trim(), email.trim(), password)
         : await signIn(email.trim(), password);
+      if (isRegistration && registrationRole === "operator") {
+        router.replace("/doctor-application");
+        return;
+      }
       const destination = getSafeDestination();
       const requestedDashboardDestination =
         destination === "/dashboard" ||
@@ -90,10 +123,11 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     setIsSubmitting(true);
 
     try {
-      const callbackURL = new URL(
-        getSafeDestination(),
-        window.location.origin,
-      ).toString();
+      const googleDestination =
+        isRegistration && registrationRole === "operator"
+          ? "/doctor-application"
+          : getSafeDestination();
+      const callbackURL = new URL(googleDestination, window.location.origin).toString();
       const providerUrl = await getGoogleSignInUrl(callbackURL);
       window.location.assign(providerUrl);
     } catch (authError) {
@@ -103,8 +137,8 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6">
-      <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-900/5 sm:p-9">
+    <main className="flex min-h-screen items-center justify-center px-3 py-10 sm:px-6">
+      <section className="w-full max-w-md rounded-[2rem] border border-amber-900/10 bg-white/95 p-7 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-10 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl">
         <Link
           className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-teal-800"
           href="/"
@@ -118,14 +152,97 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           CareSync
         </Link>
 
-        <h1 className="mt-8 text-2xl font-semibold tracking-tight text-slate-950">
-          {isRegistration ? "Create your account" : "Welcome back"}
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          {isRegistration
-          ? "Create a patient account to get started with CareSync."
-            : "Sign in to continue to your CareSync account."}
-        </p>
+        {isRegistration ? (
+          <>
+            <h1 className="mt-8 text-2xl font-semibold tracking-tight text-slate-950">
+              Create your account
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              Choose how you will use CareSync.
+            </p>
+
+            <div
+              aria-label="Registration role"
+              className="mt-6 grid grid-cols-2 gap-3"
+              role="radiogroup"
+            >
+              {([
+                ["user", "Patient", "Appointments, records, and care"],
+                ["operator", "Doctor / Specialist", "Consultations and patient care"],
+              ] as const).map(([role, label, description]) => {
+                const selected = registrationRole === role;
+                return (
+                  <button
+                    aria-checked={selected}
+                    className={`rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-4 focus:ring-teal-700/15 ${
+                      selected
+                        ? "border-teal-700 bg-teal-50 shadow-sm"
+                        : "border-slate-200 bg-white hover:border-slate-300"
+                    }`}
+                    key={role}
+                    onClick={() => setRegistrationRole(role)}
+                    role="radio"
+                    type="button"
+                  >
+                    <span className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold ${selected ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700"}`}>
+                      {role === "user" ? "P" : "D"}
+                    </span>
+                    <span className="block text-sm font-semibold text-slate-950">{label}</span>
+                    <span className="mt-1 block text-xs leading-5 text-slate-500">{description}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 px-4 py-3 text-xs leading-5 text-teal-950">
+              {registrationRole === "operator"
+                ? "Doctors will submit license credentials for admin approval after registration."
+                : "Create a patient account to book appointments and manage your care."}
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 className="mt-8 text-2xl font-semibold tracking-tight text-slate-950">
+              Welcome back
+            </h1>
+
+            <div
+              aria-label="Sign-in role"
+              className="mt-6 grid grid-cols-3 rounded-xl bg-slate-100 p-1"
+              role="tablist"
+            >
+              {(Object.keys(loginRoleContent) as Array<keyof typeof loginRoleContent>).map((role) => {
+                const selected = loginRole === role;
+                return (
+                  <button
+                    aria-selected={selected}
+                    className={`min-h-11 rounded-lg px-2 py-2 text-xs font-semibold leading-4 transition focus:outline-none focus:ring-2 focus:ring-teal-700/30 sm:text-sm ${
+                      selected
+                        ? "bg-white text-teal-800 shadow-sm"
+                        : "text-slate-600 hover:text-slate-950"
+                    }`}
+                    key={role}
+                    onClick={() => setLoginRole(role)}
+                    role="tab"
+                    type="button"
+                  >
+                    {loginRoleContent[role].label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 min-h-12 text-sm leading-6 text-slate-600">
+              {loginRoleContent[loginRole].subtitle}
+            </p>
+            <button
+              className="mt-1 text-sm font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-4 hover:decoration-teal-800"
+              onClick={fillDemoCredentials}
+              type="button"
+            >
+              Fill Demo Credentials
+            </button>
+          </>
+        )}
 
         <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
           {isRegistration && (
@@ -201,12 +318,6 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             </p>
           )}
 
-          {isRegistration && (
-            <p className="rounded-xl bg-teal-50 px-4 py-3 text-xs leading-5 text-teal-900">
-              New accounts are patient accounts. Doctors can apply to join after signing in; administrator approval is required before doctor access is enabled.
-            </p>
-          )}
-
           <button
             className="flex w-full items-center justify-center rounded-xl bg-teal-700 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-700/20 disabled:cursor-wait disabled:opacity-60"
             disabled={isSubmitting}
@@ -217,7 +328,9 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
                 ? "Creating account…"
                 : "Signing in…"
               : isRegistration
-                ? "Create account"
+                ? registrationRole === "operator"
+                  ? "Create doctor account"
+                  : "Create patient account"
                 : "Sign in"}
           </button>
         </form>

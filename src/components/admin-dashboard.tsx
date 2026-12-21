@@ -73,7 +73,7 @@ function DoctorApplications() {
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" id="applications">
+    <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="applications">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-800">Credential review</p><h2 className="mt-2 text-xl font-semibold text-slate-950">Doctor applications</h2></div>
         <button className="text-sm font-semibold text-teal-800 hover:underline" onClick={() => void load()} type="button">Refresh list</button>
@@ -224,7 +224,7 @@ function DepartmentManager() {
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" id="departments">
+    <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="departments">
       <div><p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-800">Directory configuration</p><h2 className="mt-2 text-xl font-semibold text-slate-950">Departments</h2></div>
       <form className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3" onSubmit={(event) => void createDepartment(event)}>
         <label className="text-sm font-medium text-slate-700">Name<input className="field-control" maxLength={100} minLength={2} onChange={(event) => setName(event.target.value)} required value={name} /></label>
@@ -265,14 +265,14 @@ function AdminDashboardContent() {
   const { user } = useAuth();
   return (
     <div className="space-y-6">
-      <section className="rounded-3xl bg-gradient-to-br from-slate-950 to-indigo-950 p-7 text-white sm:p-9">
+      <section className="rounded-[2rem] border border-amber-400/20 bg-gradient-to-br from-[#1e1b4b] to-[#1e3a8a] p-7 text-white shadow-[0_20px_50px_rgba(30,27,75,0.12)] sm:p-9">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-200">Administration</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Welcome, {user?.name}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">Review doctor credentials and manage the departments used by the specialist directory.</p>
       </section>
       <DoctorApplications />
       <DepartmentManager />
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+      <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
         <AppointmentsList compact role="admin" />
       </section>
       <AdminTools />

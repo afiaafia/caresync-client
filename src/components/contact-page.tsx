@@ -65,7 +65,7 @@ export function ContactPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+    <main className="mx-3 my-6 w-auto max-w-6xl flex-1 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-12 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:px-6 lg:px-8 lg:py-16 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
       <header className="max-w-2xl">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">CareSync support</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950">How can we help?</h1>

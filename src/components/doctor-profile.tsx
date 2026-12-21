@@ -114,7 +114,7 @@ export function DoctorProfile({
   const availableSlots = slots.filter((slot) => slot.status === "available" && new Date(slot.startsAt) > new Date());
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <main className="mx-3 my-6 w-auto max-w-7xl flex-1 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-10 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:px-6 lg:px-8 lg:py-14 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
       <Link className="text-sm font-semibold text-teal-800 hover:underline" href="/doctors">← Back to specialists</Link>
       {doctor.isDemo && (
         <aside className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="note">
@@ -122,7 +122,7 @@ export function DoctorProfile({
         </aside>
       )}
       <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1fr_0.82fr]">
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9">
+        <section className="rounded-[2rem] border border-amber-900/10 bg-white p-6 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-9 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
           <div className="flex flex-wrap items-start gap-5">
             <Avatar className="size-20 rounded-3xl text-2xl" image={doctor.avatarUrl} name={`${doctor.firstName} ${doctor.lastName}`} />
             <div className="min-w-0 flex-1">

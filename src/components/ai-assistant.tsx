@@ -39,13 +39,13 @@ function AiAssistantForm() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <section className="glass-surface rounded-3xl p-6 sm:p-10">
+    <main className="mx-3 my-6 w-auto max-w-4xl flex-1 rounded-[2rem] border border-amber-900/10 bg-white/95 p-6 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:p-10 sm:px-6 lg:px-8 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
+      <section>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">CareSync AI Health Assistant</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Understand what care might help</h1>
         <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600">Share symptoms to receive cautious, AI-generated guidance and suggestions for relevant care teams. Your response is not a diagnosis.</p>
 
-        <form className="mt-7 grid gap-5 rounded-2xl border border-white/70 bg-white/70 p-5 sm:grid-cols-2 sm:p-6" onSubmit={(event) => void assess(event)}>
+        <form className="mt-7 grid gap-5 rounded-2xl border border-white/70 bg-white/70 p-5 sm:grid-cols-2 sm:p-6 dark:border-slate-700 dark:bg-slate-950/40" onSubmit={(event) => void assess(event)}>
           <label className="text-sm font-medium text-slate-700 sm:col-span-2">
             What symptoms are you experiencing?
             <textarea className="field-control min-h-32 resize-y" maxLength={2000} minLength={5} onChange={(event) => setSymptoms(event.target.value)} placeholder="Describe the symptoms and anything that makes them better or worse." required value={symptoms} />
@@ -58,7 +58,7 @@ function AiAssistantForm() {
             Age (optional)
             <input className="field-control" max={120} min={0} onChange={(event) => setAge(event.target.value)} type="number" value={age} />
           </label>
-          <button className="rounded-xl bg-teal-800 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/10 transition hover:-translate-y-0.5 hover:bg-teal-900 disabled:cursor-wait disabled:opacity-60 sm:col-span-2 sm:justify-self-start" disabled={loading} type="submit">
+          <button className="rounded-xl bg-teal-800 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-teal-900/20 transition-all hover:-translate-y-0.5 hover:bg-teal-900 hover:shadow-teal-700/30 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 sm:col-span-2 sm:justify-self-start" disabled={loading} type="submit">
             {loading ? "Reviewing your symptoms…" : "Get care guidance"}
           </button>
         </form>

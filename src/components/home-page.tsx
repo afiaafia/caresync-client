@@ -4,29 +4,32 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { motion } from "framer-motion";
+import { CalendarCheck2, Search, MapPin, Stethoscope } from "lucide-react";
 
 import { DoctorCard } from "@/components/doctor-card";
+import { MotionSection } from "@/components/motion-primitives";
 import { apiGet, type ApiPage, type Department, type Doctor, type PublicCareSummary, recordId } from "@/lib/api";
 
 const steps = [
   {
     number: "01",
-    title: "Find the right specialist",
+    title: "Find Specialist",
     description: "Search verified doctors by specialty, department, or location.",
   },
   {
     number: "02",
-    title: "Choose an available time",
+    title: "Pick Slot",
     description: "Review real availability published by the care team.",
   },
   {
     number: "03",
-    title: "Book your visit",
+    title: "Instant Payment",
     description: "Request your appointment securely through your patient account.",
   },
   {
     number: "04",
-    title: "Stay on top of care",
+    title: "Get Consultation",
     description: "Keep upcoming and past appointments together in one place.",
   },
 ];
@@ -88,34 +91,38 @@ export function HomePage() {
 
   return (
     <main>
-      <section className="relative isolate overflow-hidden bg-[#eaf7f4]">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-36 -top-32 size-[34rem] rounded-full bg-teal-200/50 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 left-1/4 size-[28rem] rounded-full bg-cyan-100/70 blur-3xl" />
+      <section className="relative isolate mx-3 my-6 overflow-hidden rounded-[2rem] border border-amber-900/10 bg-[#faf9f6] shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl dark:border-amber-400/15 dark:bg-[#0D1224]/90">
+        <motion.div aria-hidden="true" animate={{ x: [0, 18, 0], y: [0, -14, 0], scale: [1, 1.08, 1] }} className="pointer-events-none absolute -left-24 top-10 size-80 rounded-full bg-gradient-to-br from-indigo-300/25 to-sky-200/20 blur-3xl" transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} />
+        <motion.div aria-hidden="true" animate={{ x: [0, -22, 0], y: [0, 16, 0], scale: [1, 1.12, 1] }} className="pointer-events-none absolute -right-28 bottom-0 size-96 rounded-full bg-gradient-to-br from-amber-300/25 to-indigo-300/20 blur-3xl dark:from-amber-400/12 dark:to-indigo-500/15" transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(circle_at_20%_30%,rgba(30,58,138,.10),transparent_28%),radial-gradient(circle_at_82%_65%,rgba(180,83,9,.08),transparent_25%)] dark:opacity-100 dark:[background-image:radial-gradient(circle_at_20%_30%,rgba(99,102,241,.14),transparent_28%),radial-gradient(circle_at_82%_65%,rgba(251,191,36,.08),transparent_25%)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
           <div className="animate-[fade-in_500ms_ease-out_both]">
-            <p className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-teal-800">
-              <span aria-hidden="true" className="size-2 rounded-full bg-teal-500" />
+            <p className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-amber-900 dark:border-amber-400/30 dark:bg-[#0D1224]/80 dark:text-amber-300">
+              <span aria-hidden="true" className="size-2 rounded-full bg-amber-500" />
               Care that moves with you
             </p>
-            <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-              Your next step in care starts <span className="text-teal-800">here.</span>
+            <h1 className="mt-6 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-tight text-[#0f172a] sm:text-5xl lg:text-6xl dark:text-[#F8FAFC]">
+              Executive care, <span className="bg-gradient-to-r from-[#1e3a8a] to-amber-700 bg-clip-text text-transparent dark:from-amber-300 dark:to-yellow-500">unconditionally refined.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
               Find a verified specialist, choose a time that works, and keep your appointments organized in one connected experience.
             </p>
             <form
               aria-label="Search specialists"
-              className="mt-8 grid gap-3 rounded-2xl border border-white bg-white p-3 shadow-xl shadow-teal-950/10 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto]"
+              className="mt-8 grid gap-3 rounded-2xl border border-white/80 bg-white/75 p-3 shadow-[0_20px_55px_rgba(15,118,110,.16)] backdrop-blur-md sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto] dark:border-slate-700/80 dark:bg-slate-900/75"
               onSubmit={search}
             >
               <label className="min-w-0">
                 <span className="sr-only">Specialist or specialty</span>
-                <input
-                  className="h-12 w-full rounded-xl border border-transparent bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Specialist or specialty"
-                  value={query}
-                />
+                <span className="relative block">
+                  <Stethoscope aria-hidden="true" className="absolute left-3 top-3.5 size-5 text-teal-600" />
+                  <input
+                    className="h-12 w-full rounded-xl border border-transparent bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Specialist or specialty"
+                    value={query}
+                  />
+                </span>
               </label>
               <label className="min-w-0">
                 <span className="sr-only">Department</span>
@@ -132,14 +139,18 @@ export function HomePage() {
               </label>
               <label className="min-w-0">
                 <span className="sr-only">City or location</span>
-                <input
-                  className="h-12 w-full rounded-xl border border-transparent bg-slate-50 px-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
-                  onChange={(event) => setLocation(event.target.value)}
-                  placeholder="City or location"
-                  value={location}
-                />
+                <span className="relative block">
+                  <MapPin aria-hidden="true" className="absolute left-3 top-3.5 size-5 text-teal-600" />
+                  <input
+                    className="h-12 w-full rounded-xl border border-transparent bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
+                    onChange={(event) => setLocation(event.target.value)}
+                    placeholder="City or location"
+                    value={location}
+                  />
+                </span>
               </label>
-              <button className="h-12 rounded-xl bg-teal-700 px-6 text-sm font-semibold text-white transition hover:bg-teal-800" type="submit">
+              <button className="h-12 rounded-xl border border-amber-400/40 bg-gradient-to-r from-[#1e1b4b] to-[#1e3a8a] px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-950/20 transition-all hover:-translate-y-0.5 hover:shadow-indigo-950/30 active:scale-[0.98] dark:border-amber-300/30 dark:bg-gradient-to-r dark:from-amber-400 dark:via-yellow-500 dark:to-amber-500 dark:text-slate-950" type="submit">
+                <Search aria-hidden="true" className="mr-2 inline size-4" />
                 Find care
               </button>
             </form>
@@ -147,7 +158,8 @@ export function HomePage() {
           </div>
 
           <div aria-label="CareSync specialist booking preview" className="relative mx-auto w-full max-w-lg">
-            <div className="rounded-[2rem] border border-white/80 bg-white p-5 shadow-2xl shadow-teal-950/10 sm:p-7">
+            <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }} className="absolute -right-3 top-16 z-20 rounded-xl border border-emerald-200 bg-white/95 px-3 py-2 text-xs font-semibold text-emerald-800 shadow-xl backdrop-blur-xl dark:border-emerald-500/30 dark:bg-slate-900/90 dark:text-emerald-300"><CalendarCheck2 className="mr-1 inline size-4" />Live slot confirmed</motion.div>
+            <div className="rounded-[2rem] border border-white/80 bg-white p-5 shadow-2xl shadow-teal-950/10 sm:p-7 dark:border-slate-800 dark:bg-slate-900/90">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-800">Care, connected</p>
@@ -173,12 +185,20 @@ export function HomePage() {
                 Browse specialist directory <span aria-hidden="true" className="ml-2">→</span>
               </Link>
             </div>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {[["10,000+", "Consultations"], ["98.4%", "Satisfaction"], ["24/7", "AI triage"]].map(([metric, label]) => (
+                <div className="rounded-xl border border-white/70 bg-white/80 px-2 py-3 text-center backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/80" key={label}>
+                  <p className="text-sm font-bold text-teal-800 dark:text-teal-300">{metric}</p>
+                  <p className="mt-1 text-[10px] text-slate-500 dark:text-slate-400">{label}</p>
+                </div>
+              ))}
+            </div>
             <div aria-hidden="true" className="absolute -bottom-5 -left-5 -z-10 size-28 rounded-3xl bg-teal-300/60" />
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-16 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-20 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Meet your care team</p>
@@ -202,7 +222,7 @@ export function HomePage() {
 
       
 
-      <section className="bg-white py-14 sm:py-16" aria-labelledby="care-trust-heading">
+      <section className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 py-14 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:py-16 dark:border-amber-400/15 dark:bg-[#0D1224]/90" aria-labelledby="care-trust-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Care, measured honestly</p>
@@ -232,7 +252,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="bg-white py-16 sm:py-20" id="departments">
+      <section className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 py-16 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:py-20 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="departments">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Care by specialty</p>
@@ -272,24 +292,27 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20" id="how-it-works">
+      <MotionSection className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-16 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-20 dark:border-amber-400/15 dark:bg-[#0D1224]/90" delay={0.08}>
+      <section id="how-it-works">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Simple by design</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">How CareSync works</h2>
           <p className="mt-3 text-sm leading-6 text-slate-600">From finding a specialist to keeping your visit organized, each step is clear.</p>
         </div>
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step) => (
-            <li className="rounded-2xl border border-slate-200 bg-white p-6" key={step.number}>
-              <span className="text-sm font-bold tracking-widest text-teal-700">{step.number}</span>
-              <h3 className="mt-4 text-base font-semibold text-slate-950">{step.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{step.description}</p>
+        <ol className="relative mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((step, index) => (
+            <li className="relative rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-xl hover:shadow-teal-900/10 dark:border-slate-800 dark:bg-slate-900/90" key={step.number}>
+              {index < steps.length - 1 && <span aria-hidden="true" className="absolute left-[calc(100%-1rem)] top-10 hidden h-px w-8 bg-gradient-to-r from-teal-400 to-transparent lg:block" />}
+              <span className="flex size-11 items-center justify-center rounded-2xl bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-100 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-800">{step.number}</span>
+              <h3 className="mt-4 text-base font-semibold text-slate-950 dark:text-slate-50">{step.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{step.description}</p>
             </li>
           ))}
         </ol>
       </section>
+      </MotionSection>
 
-      <section className="bg-teal-950 py-16 text-white sm:py-20">
+      <section className="mx-3 my-6 rounded-[2rem] border border-amber-400/20 bg-[#17153b] py-16 text-white shadow-[0_20px_50px_rgba(30,27,75,0.12)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:py-20 dark:bg-[#0D1224]/95">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div id="about">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">About CareSync</p>

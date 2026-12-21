@@ -1,30 +1,72 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f4faf9;
-  --foreground: #102a2b;
-  --surface: rgb(255 255 255 / 82%);
-  --line: rgb(148 163 184 / 24%);
-  --brand: #0f766e;
-  --brand-deep: #115e59;
-  --glow: rgb(20 184 166 / 15%);
+  --background: #faf9f6;
+  --foreground: #0f172a;
+  --surface: rgb(255 255 255 / 92%);
+  --line: rgb(120 53 15 / 14%);
+  --brand: #1e1b4b;
+  --brand-deep: #1e3a8a;
+  --glow: rgb(30 58 138 / 12%);
+}
+
+.dark {
+  --background: #060812;
+  --foreground: #f8fafc;
+  --surface: rgb(13 18 36 / 90%);
+  --line: rgb(251 191 36 / 20%);
+  --brand: #fbbf24;
+  --brand-deep: #f59e0b;
+  --glow: rgb(251 191 36 / 16%);
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta);
+  --font-serif: var(--font-playfair);
 }
 
 body {
   min-height: 100%;
+  overflow-x: hidden;
   background:
     radial-gradient(ellipse at 4% 5%, rgb(153 246 228 / 30%), transparent 34rem),
     radial-gradient(ellipse at 94% 20%, rgb(191 219 254 / 22%), transparent 30rem),
     var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
+}
+
+h1, h2, h3.font-serif,
+.font-editorial {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+main h1,
+main h2 {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.dark body {
+  background:
+    radial-gradient(ellipse at 8% 5%, rgb(99 102 241 / 13%), transparent 38rem),
+    radial-gradient(ellipse at 92% 18%, rgb(251 191 36 / 8%), transparent 34rem),
+    #060812;
+  color: var(--foreground);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 8% 4%, rgb(30 58 138 / 8%), transparent 34rem),
+    radial-gradient(ellipse at 92% 12%, rgb(180 83 9 / 7%), transparent 31rem),
+    #faf9f6;
+}
+
+.dark [class*="eaf7f4"] {
+  background: #090d16;
 }
 
 html {
@@ -76,6 +118,15 @@ textarea {
   color: #115e59;
 }
 
+.dark .menu-link {
+  color: #cbd5e1;
+}
+
+.dark .menu-link:hover {
+  background: #102f33;
+  color: #5eead4;
+}
+
 .social-link {
   display: inline-flex;
   width: 2.5rem;
@@ -117,6 +168,91 @@ textarea {
   background: #fff;
 }
 
+.dark .field-control {
+  border-color: rgb(71 85 105 / 80%);
+  background: rgb(15 23 42 / 92%);
+  color: #f1f5f9;
+}
+
+.dark .field-control:focus {
+  background: #0f172a;
+}
+
+.dark .field-control::placeholder {
+  color: #64748b;
+}
+
+.dark .bg-white,
+.dark [class*="bg-white"] {
+  background-color: #111827;
+}
+
+.dark .bg-slate-50 {
+  background-color: #0f172a;
+}
+
+.dark .bg-slate-100 {
+  background-color: #1e293b;
+}
+
+.dark .bg-teal-50,
+.dark .bg-emerald-50,
+.dark .bg-cyan-50 {
+  background-color: #102f33;
+}
+
+.dark .bg-teal-100,
+.dark .bg-emerald-100 {
+  background-color: #153a3b;
+}
+
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-300,
+.dark .border-white,
+.dark [class*="border-white"] {
+  border-color: #334155;
+}
+
+.dark .border-teal-100,
+.dark .border-teal-200,
+.dark .border-emerald-100,
+.dark .border-emerald-200 {
+  border-color: #134e4a;
+}
+
+.dark .text-slate-950,
+.dark .text-slate-900 {
+  color: #f8fafc;
+}
+
+.dark .text-slate-800,
+.dark .text-slate-700 {
+  color: #e2e8f0;
+}
+
+.dark .text-slate-600,
+.dark .text-slate-500 {
+  color: #94a3b8;
+}
+
+.dark .text-teal-800,
+.dark .text-teal-700,
+.dark .text-emerald-800,
+.dark .text-emerald-700 {
+  color: #5eead4;
+}
+
+.dark .text-teal-950 {
+  color: #ccfbf1;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  color-scheme: dark;
+}
+
 .glass-surface {
   border: 1px solid var(--line);
   background: var(--surface);
@@ -142,6 +278,20 @@ textarea {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.premium-card {
+  animation: page-enter 500ms ease-out both;
+  transition: transform 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.premium-card:hover {
+  transform: translateY(-6px);
 }
 
 @media (prefers-reduced-motion: reduce) {
