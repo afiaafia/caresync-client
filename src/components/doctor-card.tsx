@@ -94,17 +94,9 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
       whileInView={{ opacity: 1, y: 0 }}
     >
       <div>
-        <div className="relative mx-3.5 mt-3.5 overflow-hidden rounded-2xl">
+        <div className="relative mx-3.5 mt-3.5 flex h-56 items-center justify-center overflow-hidden rounded-2xl bg-slate-100/80 dark:bg-slate-800/70">
           {doctor.avatarUrl && !imageFailed ? (
-            <Image
-              alt={`Portrait of Dr. ${doctor.firstName} ${doctor.lastName}`}
-              className="block h-auto w-full transition-transform duration-500 group-hover:scale-105"
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              src={doctor.avatarUrl}
-              unoptimized
-              onError={() => setImageFailed(true)}
-            />
+            <img alt={`${doctor.firstName} ${doctor.lastName}`} className="h-full w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-105" src={doctor.avatarUrl} />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(251,191,36,.32),transparent_35%),linear-gradient(135deg,#172554,#334ea0,#b7791f)]">
               <span className="font-serif text-6xl font-bold text-white/90 drop-shadow-lg">{initials}</span>
