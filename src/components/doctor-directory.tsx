@@ -29,11 +29,14 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
   const [sort, setSort] = useState("name_asc");
   const [page, setPage] = useState(1);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [demoDoctors, setDemoDoctors] = useState<Doctor[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [pages, setPages] = useState(0);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [demoLoading, setDemoLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [demoError, setDemoError] = useState<string | null>(null);
 
   const params = useMemo(() => {
     const search = new URLSearchParams({ page: String(page), limit: "12", sort });
@@ -82,10 +85,30 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
     };
   }, [params]);
 
+  useEffect(() => {
+    let active = true;
+    apiGet<ApiPage<Doctor>>(`/api/doctors/demo?${params}`)
+      .then((result) => {
+        if (!active) return;
+        setDemoDoctors(result.data);
+        setDemoError(null);
+      })
+      .catch((requestError: unknown) => {
+        if (active) setDemoError(getApiErrorMessage(requestError));
+      })
+      .finally(() => {
+        if (active) setDemoLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [params]);
+
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setPage(1);
     setLoading(true);
+    setDemoLoading(true);
     setError(null);
     setApplied({ query, department, location, minFee, maxFee });
   };
@@ -99,18 +122,21 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
     setApplied({ query: "", department: "", location: "", minFee: "", maxFee: "" });
     setPage(1);
     setLoading(true);
+    setDemoLoading(true);
     setError(null);
   };
 
   const changePage = (nextPage: number) => {
     setPage(nextPage);
     setLoading(true);
+    setDemoLoading(true);
   };
 
   const changeSort = (nextSort: string) => {
     setSort(nextSort);
     setPage(1);
     setLoading(true);
+    setDemoLoading(true);
   };
 
   return (
@@ -118,7 +144,7 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
       <div className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">CareSync directory</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Find a specialist</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">Search verified specialist profiles and review real appointment availability. Fees are shown as supplied by the API; no currency is configured.</p>
+        <p className="mt-3 text-sm leading-6 text-slate-600">Search verified specialist profiles and review real appointment availability. Clearly separated demo profiles are fictional, unverified, and cannot be booked. Consultation fees are listed in BDT.</p>
       </div>
 
       <form className="mt-8 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4" onSubmit={applyFilters}>
@@ -144,6 +170,8 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
             <option value="fee_asc">Fee, low to high</option>
             <option value="fee_desc">Fee, high to low</option>
             <option value="experience_desc">Most experienced</option>
+            <option value="rating_desc">Highest rated</option>
+            <option value="rating_asc">Lowest rated</option>
             <option value="newest">Recently added</option>
           </select>
         </label>
@@ -187,6 +215,25 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
       ) : (
         <div className="mt-5"><AsyncStateBoundary state="empty" message="Try a different search or remove a filter to see more specialists." /></div>
       )}
+
+      <section aria-labelledby="demo-directory-heading" className="mt-14 rounded-3xl border border-amber-200 bg-amber-50/70 p-5 sm:p-8">
+        <div className="max-w-3xl">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-900">Fictional sample data</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950" id="demo-directory-heading">Demo profiles · not real clinicians</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-700">These sample profiles have no verified medical credentials or ratings. They are not active providers and appointment booking is disabled.</p>
+        </div>
+        {demoLoading ? (
+          <div className="mt-5"><AsyncStateBoundary state="loading" /></div>
+        ) : demoError ? (
+          <div className="mt-5"><AsyncStateBoundary state="error" message={demoError} /></div>
+        ) : demoDoctors.length ? (
+          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {demoDoctors.map((doctor) => <DoctorCard doctor={doctor} key={recordId(doctor)} />)}
+          </div>
+        ) : (
+          <div className="mt-5"><AsyncStateBoundary state="empty" message="No demo profiles match these filters." /></div>
+        )}
+      </section>
     </main>
   );
 }

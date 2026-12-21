@@ -79,7 +79,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 sm:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {status === "loading" ? (
             <span className="text-sm text-slate-500" role="status">Loading account…</span>
           ) : user ? (
@@ -135,7 +135,7 @@ export function SiteHeader() {
           )}
         </div>
 
-        <details className="relative sm:hidden">
+        <details className="relative lg:hidden">
           <summary className="flex size-10 cursor-pointer list-none items-center justify-center rounded-lg border border-slate-200 text-slate-700" aria-label="Open navigation menu">
             <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
               <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />

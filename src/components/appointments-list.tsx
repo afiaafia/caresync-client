@@ -8,6 +8,7 @@ import { useToast } from "@/components/toast-provider";
 import {
   apiGet,
   apiPatch,
+  apiPost,
   formatDateTime,
   populatedDoctor,
   recordId,
@@ -16,7 +17,7 @@ import {
 } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
-type ViewFilter = "all" | "booked" | "completed" | "cancelled";
+type ViewFilter = "all" | "booked" | "in_progress" | "completed" | "cancelled";
 
 export function AppointmentsList({
   role,
@@ -35,6 +36,10 @@ export function AppointmentsList({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [ratingId, setRatingId] = useState<string | null>(null);
+  const [ratings, setRatings] = useState<Record<string, string>>({});
+  const [reviews, setReviews] = useState<Record<string, string>>({});
+  const [publishReviews, setPublishReviews] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let active = true;
@@ -59,7 +64,7 @@ export function AppointmentsList({
     };
   }, [filter, page, refreshKey]);
 
-  const updateStatus = async (appointment: Appointment, status: "cancelled" | "completed") => {
+  const updateStatus = async (appointment: Appointment, status: "cancelled" | "in_progress" | "completed") => {
     const appointmentId = recordId(appointment);
     setUpdatingId(appointmentId);
     try {
@@ -89,6 +94,25 @@ export function AppointmentsList({
     }
   };
 
+  const submitRating = async (appointment: Appointment, rating: number) => {
+    const appointmentId = recordId(appointment);
+    setRatingId(appointmentId);
+    try {
+      await apiPost(`/api/appointments/${encodeURIComponent(appointmentId)}/rating`, {
+        rating,
+        review: reviews[appointmentId] ?? "",
+        publishReview: publishReviews[appointmentId] ?? false,
+      });
+      notify("Thank you for rating your visit.", "success");
+      setLoading(true);
+      setRefreshKey((current) => current + 1);
+    } catch (requestError) {
+      notify(getApiErrorMessage(requestError), "error");
+    } finally {
+      setRatingId(null);
+    }
+  };
+
   if (loading) return <AsyncStateBoundary state="loading" />;
   if (error) return <AsyncStateBoundary state="error" message={error} />;
 
@@ -105,8 +129,8 @@ export function AppointmentsList({
         </div>
       )}
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter appointments">
-        {(["all", "booked", "completed", "cancelled"] as const).map((value) => (
-          <button aria-pressed={filter === value} className={`rounded-full px-4 py-2 text-sm font-medium capitalize ${filter === value ? "bg-teal-800 text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`} key={value} onClick={() => { setPage(1); setFilter(value); setLoading(true); }} type="button">{value === "booked" ? "Upcoming / booked" : value === "all" ? "All visits" : value}</button>
+        {(["all", "booked", "in_progress", "completed", "cancelled"] as const).map((value) => (
+          <button aria-pressed={filter === value} className={`rounded-full px-4 py-2 text-sm font-medium capitalize ${filter === value ? "bg-teal-800 text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`} key={value} onClick={() => { setPage(1); setFilter(value); setLoading(true); }} type="button">{value === "booked" ? "Upcoming / booked" : value === "in_progress" ? "In progress" : value === "all" ? "All visits" : value}</button>
         ))}
       </div>
       <p className="mt-4 text-xs text-slate-500">{total} {total === 1 ? "appointment" : "appointments"}</p>
@@ -123,20 +147,33 @@ export function AppointmentsList({
                     <p className="text-sm font-semibold text-slate-950">{doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : role === "user" ? "CareSync specialist" : `Patient ${appointment.patientId}`}</p>
                     {doctor?.specialization && <p className="mt-1 text-sm text-teal-800">{doctor.specialization}</p>}
                     <p className="mt-3 text-sm text-slate-700">{formatDateTime(appointment.startsAt)}</p>
-                    <p className="mt-1 text-xs capitalize text-slate-500">Status: {appointment.status}{appointment.status === "booked" && !isFuture ? " · scheduled time has passed" : ""}</p>
+                    <p className="mt-1 text-xs text-slate-500">{appointment.consultationMode === "online" ? "Online visit" : "In-person visit"} · {appointment.consultationFee === undefined ? "Fee not recorded" : `${appointment.consultationFee} BDT`}</p>
+                    <p className="mt-1 text-xs capitalize text-slate-500">Status: {appointment.status === "booked" && appointment.paymentStatus === "paid" ? "confirmed" : appointment.status === "booked" ? "pending" : appointment.status}{appointment.status === "booked" && !isFuture ? " · scheduled time has passed" : ""}</p>
+                    {role === "user" && appointment.status === "booked" && <p className="mt-1 text-xs text-slate-500">Payment: {appointment.paymentStatus ?? "unpaid"}</p>}
                     {appointment.reason && <p className="mt-3 text-sm leading-6 text-slate-600">Visit reason: {appointment.reason}</p>}
                     {appointment.cancellationReason && <p className="mt-2 text-sm text-slate-600">Cancellation note: {appointment.cancellationReason}</p>}
-                    {role !== "user" && <p className="mt-2 text-xs text-slate-500">Patient record details are not exposed by the current API.</p>}
+                    {role !== "user" && <Link className="mt-3 inline-flex text-sm font-semibold text-teal-800 hover:underline" href={`/medical-records?patientId=${encodeURIComponent(appointment.patientId)}`}>View authorized patient history →</Link>}
+                    {role === "user" && appointment.status === "completed" && (
+                      <div className="mt-4">
+                        {appointment.patientRating ? <p className="text-sm font-medium text-teal-900">Your rating: {appointment.patientRating} / 5</p> : <div className="mt-3 space-y-3"><div className="flex flex-wrap items-center gap-2"><label className="text-sm font-medium text-slate-700" htmlFor={`rating-${id}`}>Rate your visit</label><select className="field-control mt-0 w-24 py-2" id={`rating-${id}`} onChange={(event) => setRatings((current) => ({ ...current, [id]: event.target.value }))} value={ratings[id] ?? ""}><option value="">Choose</option>{[1, 2, 3, 4, 5].map((score) => <option key={score} value={score}>{score} / 5</option>)}</select></div><label className="block text-sm font-medium text-slate-700">Optional review<textarea className="field-control min-h-20 resize-y" maxLength={1000} onChange={(event) => setReviews((current) => ({ ...current, [id]: event.target.value }))} value={reviews[id] ?? ""} /></label><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input checked={publishReviews[id] ?? false} className="mt-1" onChange={(event) => setPublishReviews((current) => ({ ...current, [id]: event.target.checked }))} type="checkbox" />I agree that my review text may be shared publicly without my name.</label><button className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-50" disabled={!ratings[id] || ratingId !== null} onClick={() => void submitRating(appointment, Number(ratings[id]))} type="button">{ratingId === id ? "Saving…" : "Submit rating"}</button></div>}
+                      </div>
+                    )}
                   </div>
-                  {appointment.status === "booked" && (
+                  {(appointment.status === "booked" || appointment.status === "in_progress") && (
                     <div className="flex flex-wrap gap-2">
-                      {role === "user" && isFuture && (
-                        <button className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50" disabled={updatingId !== null} onClick={() => void cancelOwnAppointment(appointment)} type="button">{updatingId === id ? "Cancelling…" : "Cancel appointment"}</button>
+                      {role === "user" && appointment.status === "booked" && isFuture && (
+                        <>
+                          {appointment.paymentStatus === "pending" && <span className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Payment processing</span>}
+                          {appointment.paymentStatus === "paid" && <span className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">Paid</span>}
+                          {appointment.paymentStatus !== "pending" && appointment.paymentStatus !== "paid" && <Link className="rounded-lg bg-teal-800 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-900" href={`/payments/${encodeURIComponent(id)}`}>{appointment.paymentStatus === "failed" ? "Retry payment" : "Pay online"}</Link>}
+                          {appointment.paymentStatus !== "pending" && appointment.paymentStatus !== "paid" && <button className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50" disabled={updatingId !== null} onClick={() => void cancelOwnAppointment(appointment)} type="button">{updatingId === id ? "Cancelling…" : "Cancel appointment"}</button>}
+                        </>
                       )}
                       {(role === "operator" || role === "admin") && (
                         <>
-                          <button className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={updatingId !== null || new Date(appointment.endsAt) > new Date()} onClick={() => void updateStatus(appointment, "completed")} type="button">{updatingId === id ? "Updating…" : "Mark complete"}</button>
-                          <button className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50" disabled={updatingId !== null} onClick={() => void updateStatus(appointment, "cancelled")} type="button">Cancel</button>
+                          {appointment.status === "booked" && new Date(appointment.startsAt) <= new Date() && <button className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-50" disabled={updatingId !== null || appointment.paymentStatus === "pending"} onClick={() => void updateStatus(appointment, "in_progress")} type="button">{updatingId === id ? "Updating…" : "Mark in progress"}</button>}
+                          {new Date(appointment.endsAt) <= new Date() && <button className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={updatingId !== null || appointment.paymentStatus === "pending"} onClick={() => void updateStatus(appointment, "completed")} type="button">{updatingId === id ? "Updating…" : "Mark complete"}</button>}
+                          {appointment.status === "booked" && appointment.paymentStatus !== "pending" && appointment.paymentStatus !== "paid" && <button className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50" disabled={updatingId !== null} onClick={() => void updateStatus(appointment, "cancelled")} type="button">Cancel</button>}
                         </>
                       )}
                     </div>

@@ -10,8 +10,12 @@ import { useAuth } from "@/context/auth-context";
 import {
   apiGet,
   apiPatch,
+  apiUpload,
+  type ApiPage,
+  type Department,
   type Doctor,
   type UserProfile,
+  recordId,
 } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
@@ -31,7 +35,11 @@ interface DoctorSettings extends Doctor {
   phone: string;
   bio: string;
   location: string;
+  department: Department | string;
 }
+
+const parseLines = (value: string): string[] =>
+  value.split("\n").map((item) => item.trim()).filter(Boolean);
 
 function ProfileSettingsForm() {
   const { user, refreshSession } = useAuth();
@@ -44,8 +52,22 @@ function ProfileSettingsForm() {
   const [doctorBio, setDoctorBio] = useState("");
   const [doctorPhone, setDoctorPhone] = useState("");
   const [doctorLocation, setDoctorLocation] = useState("");
+  const [doctorFirstName, setDoctorFirstName] = useState("");
+  const [doctorLastName, setDoctorLastName] = useState("");
+  const [doctorSpecialization, setDoctorSpecialization] = useState("");
+  const [doctorTitle, setDoctorTitle] = useState("");
+  const [doctorQualifications, setDoctorQualifications] = useState("");
+  const [doctorDepartmentId, setDoctorDepartmentId] = useState("");
+  const [doctorFee, setDoctorFee] = useState("");
+  const [doctorModes, setDoctorModes] = useState<("online" | "in_person")[]>([]);
+  const [doctorClinic, setDoctorClinic] = useState("");
+  const [doctorLanguages, setDoctorLanguages] = useState("");
+  const [departments, setDepartments] = useState<Department[]>([]);
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingDoctor, setSavingDoctor] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarUploadProgress, setAvatarUploadProgress] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,11 +79,29 @@ function ProfileSettingsForm() {
       setPhone(current.phone ?? "");
       setImage(current.image ?? "");
       if (user?.role === "operator") {
-        const currentDoctor = await apiGet<DoctorSettings>("/api/doctors/me");
+        const [currentDoctor, departmentPage] = await Promise.all([
+          apiGet<DoctorSettings>("/api/doctors/me"),
+          apiGet<ApiPage<Department>>("/api/departments?limit=100"),
+        ]);
         setDoctor(currentDoctor);
         setDoctorBio(currentDoctor.bio ?? "");
         setDoctorPhone(currentDoctor.phone);
         setDoctorLocation(currentDoctor.location ?? "");
+        setDoctorFirstName(currentDoctor.firstName);
+        setDoctorLastName(currentDoctor.lastName);
+        setDoctorSpecialization(currentDoctor.specialization);
+        setDoctorTitle(currentDoctor.professionalTitle ?? "");
+        setDoctorQualifications((currentDoctor.qualifications ?? []).join("\n"));
+        setDoctorDepartmentId(
+          typeof currentDoctor.department === "string"
+            ? currentDoctor.department
+            : recordId(currentDoctor.department),
+        );
+        setDoctorFee(String(currentDoctor.consultationFee));
+        setDoctorModes(currentDoctor.consultationModes ?? []);
+        setDoctorClinic(currentDoctor.clinicAffiliation ?? "");
+        setDoctorLanguages((currentDoctor.languages ?? []).join("\n"));
+        setDepartments(departmentPage.data);
       }
       setError(null);
     } catch (requestError) {
@@ -74,33 +114,13 @@ function ProfileSettingsForm() {
   useEffect(() => {
     let active = true;
     const fetchProfile = async () => {
-      try {
-        const current = await apiGet<UserProfile>("/api/users/me");
-        if (!active) return;
-        setProfile(current);
-        setName(current.name);
-        setPhone(current.phone ?? "");
-        setImage(current.image ?? "");
-        if (user?.role === "operator") {
-          const currentDoctor = await apiGet<DoctorSettings>("/api/doctors/me");
-          if (!active) return;
-          setDoctor(currentDoctor);
-          setDoctorBio(currentDoctor.bio ?? "");
-          setDoctorPhone(currentDoctor.phone);
-          setDoctorLocation(currentDoctor.location ?? "");
-        }
-        setError(null);
-      } catch (requestError) {
-        if (active) setError(getApiErrorMessage(requestError));
-      } finally {
-        if (active) setLoading(false);
-      }
+      if (active) await loadProfile();
     };
     void fetchProfile();
     return () => {
       active = false;
     };
-  }, [loadProfile, user]);
+  }, [loadProfile]);
 
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -127,12 +147,27 @@ function ProfileSettingsForm() {
   const saveDoctorProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!doctor) return;
+    if (!doctorModes.length) {
+      notify("Select at least one consultation mode.", "error");
+      return;
+    }
     setSavingDoctor(true);
     try {
       const updated = await apiPatch<DoctorSettings>("/api/doctors/me", {
+        firstName: doctorFirstName.trim(),
+        lastName: doctorLastName.trim(),
         phone: doctorPhone.trim(),
+        specialization: doctorSpecialization.trim(),
         bio: doctorBio.trim(),
         location: doctorLocation.trim(),
+        professionalTitle: doctorTitle.trim(),
+        qualifications: parseLines(doctorQualifications),
+        departmentId: doctorDepartmentId,
+        yearsOfExperience: doctor.yearsOfExperience,
+        consultationFee: Number(doctorFee),
+        consultationModes: doctorModes,
+        clinicAffiliation: doctorClinic.trim(),
+        languages: parseLines(doctorLanguages),
       });
       setDoctor(updated);
       notify("Specialist profile saved.", "success");
@@ -140,6 +175,30 @@ function ProfileSettingsForm() {
       notify(getApiErrorMessage(requestError), "error");
     } finally {
       setSavingDoctor(false);
+    }
+  };
+
+  const uploadAvatar = async () => {
+    if (!avatarFile) return;
+    setUploadingAvatar(true);
+    setAvatarUploadProgress(0);
+    try {
+      const result = await apiUpload<{ image: string }>(
+        "/api/users/me/avatar",
+        avatarFile,
+        setAvatarUploadProgress,
+      );
+      setImage(result.image);
+      setDoctor((currentDoctor) =>
+        currentDoctor ? { ...currentDoctor, avatarUrl: result.image } : currentDoctor,
+      );
+      setAvatarFile(null);
+      await refreshSession();
+      notify("Profile image uploaded.", "success");
+    } catch (requestError) {
+      notify(getApiErrorMessage(requestError), "error");
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
@@ -168,8 +227,28 @@ function ProfileSettingsForm() {
         <label className="block text-sm font-medium text-slate-700">
           Avatar image URL
           <input className="field-control" maxLength={2048} onChange={(event) => setImage(event.target.value)} placeholder="https://…" type="url" value={image} />
-          <span className="mt-2 block text-xs leading-5 text-slate-500">The API accepts an image URL. Image uploads are not available in the current backend integration.</span>
+          <span className="mt-2 block text-xs leading-5 text-slate-500">Use an existing image URL or upload a JPEG, PNG, or WebP image (maximum 5 MB; upload requires the server&apos;s ImgBB configuration).</span>
         </label>
+        <div className="rounded-xl border border-slate-200 bg-white/70 p-4">
+          <label className="block text-sm font-medium text-slate-700">Upload a profile image<input accept="image/jpeg,image/png,image/webp" className="field-control" onChange={(event) => {
+            const file = event.target.files?.[0] ?? null;
+            if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+              notify("Choose a JPEG, PNG, or WebP image.", "error");
+              event.target.value = "";
+              setAvatarFile(null);
+              return;
+            }
+            if (file && file.size > 5 * 1024 * 1024) {
+              notify("Choose an image smaller than 5 MB.", "error");
+              event.target.value = "";
+              setAvatarFile(null);
+              return;
+            }
+            setAvatarFile(file);
+          }} type="file" /></label>
+          <button className="mt-3 rounded-lg border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-50" disabled={!avatarFile || uploadingAvatar} onClick={() => void uploadAvatar()} type="button">{uploadingAvatar ? `Uploading… ${avatarUploadProgress}%` : "Upload image"}</button>
+          {uploadingAvatar && <progress aria-label="Profile image upload progress" className="mt-3 h-2 w-full accent-teal-700" max={100} value={avatarUploadProgress} />}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-slate-700">
             Date of birth
@@ -196,6 +275,32 @@ function ProfileSettingsForm() {
       {user?.role === "operator" && doctor && (
         <form className="mt-6 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={(event) => void saveDoctorProfile(event)}>
           <div><h2 className="text-lg font-semibold text-slate-950">Specialist profile</h2><p className="mt-1 text-sm text-slate-600">Update the public information shown in your verified directory profile.</p></div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-slate-700">Professional title<input className="field-control" maxLength={120} minLength={2} onChange={(event) => setDoctorTitle(event.target.value)} required value={doctorTitle} /></label>
+            <label className="block text-sm font-medium text-slate-700">Medical registration number<input className="field-control" readOnly value={doctor.licenseNumber ?? "Not available"} /></label>
+            <label className="block text-sm font-medium text-slate-700">First name<input className="field-control" maxLength={80} minLength={2} onChange={(event) => setDoctorFirstName(event.target.value)} required value={doctorFirstName} /></label>
+            <label className="block text-sm font-medium text-slate-700">Last name<input className="field-control" maxLength={80} minLength={2} onChange={(event) => setDoctorLastName(event.target.value)} required value={doctorLastName} /></label>
+            <label className="block text-sm font-medium text-slate-700">Medical specialty<input className="field-control" maxLength={120} minLength={2} onChange={(event) => setDoctorSpecialization(event.target.value)} required value={doctorSpecialization} /></label>
+            <label className="block text-sm font-medium text-slate-700">Department<select className="field-control" onChange={(event) => setDoctorDepartmentId(event.target.value)} required value={doctorDepartmentId}><option value="">Select a department</option>{departments.map((item) => <option key={recordId(item)} value={recordId(item)}>{item.name}</option>)}</select></label>
+            <label className="block text-sm font-medium text-slate-700">Years of experience<input className="field-control" max={80} min={0} onChange={(event) => setDoctor({ ...doctor, yearsOfExperience: Number(event.target.value) })} required type="number" value={doctor.yearsOfExperience} /></label>
+            <label className="block text-sm font-medium text-slate-700">Consultation fee<input className="field-control" min={0} onChange={(event) => setDoctorFee(event.target.value)} required step="0.01" type="number" value={doctorFee} /></label>
+          </div>
+          <label className="block text-sm font-medium text-slate-700">Qualifications and degrees <span className="font-normal text-slate-500">(one per line)</span><textarea className="field-control min-h-24 resize-y" maxLength={1500} onChange={(event) => setDoctorQualifications(event.target.value)} required value={doctorQualifications} /></label>
+          <fieldset>
+            <legend className="text-sm font-medium text-slate-700">Consultation modes</legend>
+            <div className="mt-2 flex flex-wrap gap-4">
+              {(["online", "in_person"] as const).map((mode) => (
+                <label className="inline-flex items-center gap-2 text-sm text-slate-700" key={mode}>
+                  <input checked={doctorModes.includes(mode)} onChange={(event) => setDoctorModes((current) => event.target.checked ? [...new Set([...current, mode])] : current.filter((item) => item !== mode))} type="checkbox" />
+                  {mode === "online" ? "Online" : "In person"}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium text-slate-700">Clinic / hospital affiliation<input className="field-control" maxLength={180} onChange={(event) => setDoctorClinic(event.target.value)} value={doctorClinic} /></label>
+            <label className="block text-sm font-medium text-slate-700">Languages <span className="font-normal text-slate-500">(one per line)</span><textarea className="field-control min-h-20 resize-y" maxLength={500} onChange={(event) => setDoctorLanguages(event.target.value)} value={doctorLanguages} /></label>
+          </div>
           <label className="block text-sm font-medium text-slate-700">
             Professional phone
             <input className="field-control" maxLength={32} minLength={5} onChange={(event) => setDoctorPhone(event.target.value)} required value={doctorPhone} />
@@ -208,6 +313,12 @@ function ProfileSettingsForm() {
             Practice location
             <input className="field-control" maxLength={200} onChange={(event) => setDoctorLocation(event.target.value)} value={doctorLocation} />
           </label>
+          <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
+            Verification status: <strong className="capitalize">{doctor.verificationStatus ?? "pending"}</strong>
+            {" · "}
+            Patient rating: <strong>{doctor.ratingCount ? `${doctor.averageRating?.toFixed(1)} / 5 (${doctor.ratingCount})` : "No ratings yet"}</strong>.
+            Registration and verification status can only be changed by CareSync administrators.
+          </p>
           <button className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={savingDoctor} type="submit">{savingDoctor ? "Saving…" : "Save specialist profile"}</button>
         </form>
       )}

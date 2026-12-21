@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { useAuth } from "@/context/auth-context";
-import { getApiErrorMessage } from "@/lib/auth-api";
+import { getApiErrorMessage, getGoogleSignInUrl } from "@/lib/auth-api";
 
 type AuthFormMode = "login" | "register";
 const dashboardPaths = {
@@ -81,6 +81,23 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     } catch (authError) {
       setError(getApiErrorMessage(authError));
     } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    setIsSubmitting(true);
+
+    try {
+      const callbackURL = new URL(
+        getSafeDestination(),
+        window.location.origin,
+      ).toString();
+      const providerUrl = await getGoogleSignInUrl(callbackURL);
+      window.location.assign(providerUrl);
+    } catch (authError) {
+      setError(getApiErrorMessage(authError));
       setIsSubmitting(false);
     }
   };
@@ -204,6 +221,28 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
                 : "Sign in"}
           </button>
         </form>
+
+        <div className="my-6 flex items-center gap-4" aria-hidden="true">
+          <span className="h-px flex-1 bg-slate-200" />
+          <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            or
+          </span>
+          <span className="h-px flex-1 bg-slate-200" />
+        </div>
+        <button
+          className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-700/10 disabled:cursor-wait disabled:opacity-60"
+          disabled={isSubmitting}
+          onClick={() => void handleGoogleSignIn()}
+          type="button"
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-5 items-center justify-center rounded-full border border-slate-200 text-sm font-bold text-blue-600"
+          >
+            G
+          </span>
+          {isSubmitting ? "Connecting to Google…" : "Continue with Google"}
+        </button>
 
         <p className="mt-7 text-center text-sm text-slate-600">
           {isRegistration ? "Already have an account?" : "New to CareSync?"}{" "}

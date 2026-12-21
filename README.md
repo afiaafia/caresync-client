@@ -22,37 +22,78 @@ frontend.
 
 - `/` — live featured specialists, departments, and directory search.
 - `/doctors` and `/doctors/[doctorId]` — verified specialist search, filters,
-  profiles, availability, and patient booking.
-- `/login` and `/register` — email/password authentication. Public registration
-  creates patient accounts only.
+  rating/fee/experience sorting, profiles, qualifications, verified patient
+  ratings, availability, and patient booking.
+  Clearly separated demo profiles are explicitly labeled fictional and
+  unverified, and cannot be booked.
+- `/login` and `/register` — email/password and configured Google
+  authentication. Public registration creates patient accounts only.
 - `/doctor-application` — patient-submitted doctor credentials for admin review.
 - `/appointments` — patient appointment history and permitted cancellations.
-- `/profile` — account details and avatar URL; verified doctors can edit their
-  public bio, phone, and location.
+- `/payments/[appointmentId]` and `/payments/result` — SSLCommerz checkout,
+  failure/cancellation states, and server-confirmed transaction results.
+- `/payments/receipt/[paymentId]` — server-confirmed patient payment receipt,
+  printable or savable as PDF through the browser print dialog.
+- `/contact` — support ticket submission; administrators triage requests from
+  the dashboard.
+- `/profile` — account details, configured avatar upload, and verified doctor
+  profile management (professional title, qualifications, specialty, department,
+  registration number, experience, fee, consultation modes, clinic, languages,
+  bio, phone, and location). Profile image uploads show progress and save the
+  ImgBB-hosted URL to the user's and doctor's profile.
+- `/medical-records` — patient appointments, consultation notes, and
+  prescriptions; operators can inspect only their own patients and save notes
+  after completed visits.
 - `/dashboard/patient` — patient overview and appointments.
-- `/dashboard/operator` — doctor queue and availability slot management.
-- `/dashboard/admin` — doctor application review, department management, and
-  appointment status management.
-- `/ai-assistant` — explains that AI health responses are unavailable because
-  the backend does not expose an assistant API.
+- `/dashboard/operator` — doctor queue, patient history, consultation records,
+  prescriptions, online/in-person availability with per-slot pricing, visit
+  attendance, and paid-revenue/appointment/rating analytics.
+- `/dashboard/admin` — doctor and private document review, department
+  management with optional ImgBB service photos, appointment operations,
+  platform analytics and specialty trends, transactions, account
+  suspension/reactivation, support tickets, and user-role management.
+- `/ai-assistant` — authenticated Gemini-powered symptom guidance with
+  department/specialty suggestions and a persistent medical disclaimer.
 
 Role access is enforced by both the frontend and backend. Patients cannot
 self-assign Doctor or Admin access; Doctor access requires administrator
 approval.
 
-## Current backend integration limits
+## Environment and URLs
 
-The frontend intentionally does not simulate features that the current server
-does not provide. There are no payment checkout, payment status, or transaction
-history routes; no AI assistant route; and no user listing/role management,
-analytics, patient history, consultation notes, or prescription APIs. As a
-result, payment and AI interactions are not offered, and affected dashboards
-explain the missing capability instead of displaying invented data.
-
-The profile API accepts an avatar image URL, but no image-upload endpoint is
-present. The server's Better Auth configuration currently enables email and
-password only and does not configure Google social sign-in. These integrations
-require backend support before they can be enabled in the client.
+- Set `NEXT_PUBLIC_API_URL` to the API origin. The local default is
+  `http://localhost:5000`.
+- Optional public contact configuration: `NEXT_PUBLIC_SUPPORT_EMAIL`,
+  `NEXT_PUBLIC_SUPPORT_PHONE`, `NEXT_PUBLIC_EMERGENCY_PHONE`, and
+  `NEXT_PUBLIC_CLINIC_MAP_EMBED_URL`. The map URL must be an HTTPS Google Maps
+  or OpenStreetMap embed URL. Configure official social links with
+  `NEXT_PUBLIC_SOCIAL_LINKEDIN_URL`, `NEXT_PUBLIC_SOCIAL_INSTAGRAM_URL`,
+  `NEXT_PUBLIC_SOCIAL_FACEBOOK_URL`, and `NEXT_PUBLIC_SOCIAL_X_URL`. These
+  values are public, not secrets; omit unknown contact numbers or profiles
+  rather than inventing them.
+- Google sign-in is available when the backend has both
+  `BETTER_AUTH_GOOGLE_ID` and `BETTER_AUTH_GOOGLE_SECRET` configured.
+- Set backend `CLIENT_URL` to the exact frontend origin and
+  `BETTER_AUTH_URL` to the API origin. SSLCommerz deployments also need a
+  publicly reachable HTTPS `PAYMENT_CALLBACK_URL`.
+- Gemini, SSLCommerz sandbox/live credentials, ImgBB profile and department
+  image key, and private document storage are configured only on the backend;
+  see the server README. Upload only images you have permission to publish.
+- The current Vercel client origin is `https://caresync-client.vercel.app`, and
+  the Assignment 10 deployment is also reachable at
+  `https://caresync-health.vercel.app`; both frontend URLs currently respond.
+  The API origin is `https://caresync-server.onrender.com`. A live browser
+  request previously observed the API returning a CORS allow-origin value with
+  a trailing slash, which browsers reject; set the server's `CLIENT_URL` to the
+  exact frontend origin in use. The API health check returned HTTP 502 at the
+  time of this audit. No deployment was performed.
+- The client uses live server responses and does not display fabricated
+  transactions or analytics. Payment and AI views show explicit configuration
+  or provider errors when credentials are unavailable.
+- Google OAuth credentials are backend-only; do not expose them as
+  `NEXT_PUBLIC_*` variables.
+- No shared test account credentials are published or verified. Create test
+  accounts only in an isolated environment; do not assume production access.
 
 ## Validation
 

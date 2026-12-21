@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { AppointmentsList } from "@/components/appointments-list";
+import { PaymentHistory } from "@/components/payment-history";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useAuth } from "@/context/auth-context";
 
@@ -25,11 +26,13 @@ function PatientDashboardContent() {
           <p className="mt-2 text-sm leading-6 text-slate-600">Keep your contact details and avatar current for your CareSync account.</p>
           <Link className="mt-4 inline-flex text-sm font-semibold text-teal-800 hover:underline" href="/profile">Manage profile →</Link>
         </article>
-        <article className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-          <h2 className="font-semibold text-amber-950">Payments are not enabled</h2>
-          <p className="mt-2 text-sm leading-6 text-amber-900">The current CareSync API does not expose a payment checkout or transaction history. No payment is collected through this site.</p>
+        <article className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="font-semibold text-slate-950">Medical history</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-600">View completed appointment records, consultation notes, and prescriptions shared by your care team.</p>
+          <Link className="mt-4 inline-flex text-sm font-semibold text-teal-800 hover:underline" href="/medical-records">Open medical records →</Link>
         </article>
       </section>
+      <PaymentHistory compact />
       <section className="rounded-2xl border border-slate-200 bg-white p-6">
         <h2 className="font-semibold text-slate-950">Are you a healthcare professional?</h2>
         <p className="mt-2 text-sm leading-6 text-slate-600">Submit your credentials for administrator review. Doctor access is enabled only after approval.</p>

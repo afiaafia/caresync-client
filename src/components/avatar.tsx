@@ -1,3 +1,8 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+
 export function Avatar({
   name,
   image,
@@ -7,25 +12,37 @@ export function Avatar({
   image?: string | null;
   className?: string;
 }) {
-  let backgroundImage: string | undefined;
-  if (image) {
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  let validImage: string | undefined;
+  if (image && image !== failedImage) {
     try {
       const url = new URL(image);
       if (url.protocol === "https:" || url.protocol === "http:") {
-        backgroundImage = `url(${JSON.stringify(url.href)})`;
+        validImage = url.href;
       }
     } catch {
-      backgroundImage = undefined;
+      validImage = undefined;
     }
   }
 
   return (
     <span
       aria-label={`${name || "Account"} avatar`}
-      className={`flex shrink-0 items-center justify-center rounded-full bg-teal-100 bg-cover bg-center font-bold text-teal-950 ${className}`}
-      style={backgroundImage ? { backgroundImage } : undefined}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-teal-100 font-bold text-teal-950 ${className}`}
+      role="img"
     >
-      {name.trim().charAt(0).toUpperCase() || "?"}
+      <span aria-hidden="true">{name.trim().charAt(0).toUpperCase() || "?"}</span>
+      {validImage && (
+        <Image
+          alt=""
+          className="object-cover"
+          fill
+          onError={() => setFailedImage(validImage ?? null)}
+          sizes="96px"
+          src={validImage}
+          unoptimized
+        />
+      )}
     </span>
   );
 }

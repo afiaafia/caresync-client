@@ -1,6 +1,7 @@
 "use client";
 
 import { AppointmentsList } from "@/components/appointments-list";
+import { OperatorAnalyticsPanel } from "@/components/operator-analytics";
 import { ProtectedRoute } from "@/components/protected-route";
 import { SlotManager } from "@/components/slot-manager";
 import { useAuth } from "@/context/auth-context";
@@ -17,11 +18,8 @@ function OperatorDashboardContent() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" id="schedule">
         <AppointmentsList compact role="operator" />
       </section>
+      <OperatorAnalyticsPanel />
       <SlotManager />
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-        <h2 className="font-semibold text-amber-950">Clinical notes and earnings</h2>
-        <p className="mt-2 text-sm leading-6 text-amber-900">The current API does not provide patient identity/history details, consultation notes, prescriptions, or earnings data. These workflows are not available in this dashboard.</p>
-      </section>
     </div>
   );
 }

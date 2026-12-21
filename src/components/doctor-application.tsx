@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
-import { apiGet, apiPost, type ApiPage, type Department, recordId } from "@/lib/api";
+import { apiGet, apiPost, apiUpload, type ApiPage, type Department, recordId } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
 function DoctorApplicationForm() {
@@ -16,15 +16,23 @@ function DoctorApplicationForm() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [licenseDocument, setLicenseDocument] = useState<File | null>(null);
+  const [documentError, setDocumentError] = useState<string | null>(null);
+  const [uploadingDocument, setUploadingDocument] = useState(false);
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
     phone: "",
     licenseNumber: "",
     specialization: "",
+    professionalTitle: "",
+    qualifications: "",
     departmentId: "",
     yearsOfExperience: "0",
     consultationFee: "",
+    consultationModes: ["in_person"] as ("online" | "in_person")[],
+    clinicAffiliation: "",
+    languages: "",
     bio: "",
     location: "",
   });
@@ -44,6 +52,10 @@ function DoctorApplicationForm() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!form.consultationModes.length) {
+      notify("Select at least one consultation mode.", "error");
+      return;
+    }
     setSubmitting(true);
     try {
       await apiPost<{ id: string; registrationStatus: string }>("/api/doctors/registrations", {
@@ -52,18 +64,55 @@ function DoctorApplicationForm() {
         phone: form.phone.trim(),
         licenseNumber: form.licenseNumber.trim(),
         specialization: form.specialization.trim(),
+        professionalTitle: form.professionalTitle.trim(),
+        qualifications: form.qualifications.split("\n").map((item) => item.trim()).filter(Boolean),
         departmentId: form.departmentId,
         yearsOfExperience: Number(form.yearsOfExperience),
         consultationFee: Number(form.consultationFee),
+        consultationModes: form.consultationModes,
+        clinicAffiliation: form.clinicAffiliation.trim(),
+        languages: form.languages.split("\n").map((item) => item.trim()).filter(Boolean),
         bio: form.bio.trim(),
         location: form.location.trim(),
       });
       setSubmitted(true);
-      notify("Your doctor application was submitted for review.", "success");
+      try {
+        await uploadVerificationDocument(licenseDocument);
+        notify("Your application and license document were submitted for review.", "success");
+      } catch (uploadError) {
+        const message = getApiErrorMessage(uploadError);
+        setDocumentError(message);
+        notify(`Application submitted, but the verification document could not be uploaded: ${message}`, "error");
+      }
     } catch (requestError) {
       notify(getApiErrorMessage(requestError), "error");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const uploadVerificationDocument = async (file: File | null) => {
+    if (!file) throw new Error("Choose a license document before uploading.");
+    setUploadingDocument(true);
+    try {
+      await apiUpload(
+        "/api/doctors/me/documents?kind=license",
+        file,
+      );
+      setDocumentError(null);
+    } finally {
+      setUploadingDocument(false);
+    }
+  };
+
+  const retryDocumentUpload = async () => {
+    try {
+      await uploadVerificationDocument(licenseDocument);
+      notify("Verification document uploaded.", "success");
+    } catch (uploadError) {
+      const message = getApiErrorMessage(uploadError);
+      setDocumentError(message);
+      notify(message, "error");
     }
   };
 
@@ -77,6 +126,7 @@ function DoctorApplicationForm() {
           <span aria-hidden="true" className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-50 text-2xl text-emerald-800">✓</span>
           <h1 className="mt-5 text-2xl font-semibold text-slate-950">Application submitted</h1>
           <p className="mt-3 text-sm leading-6 text-slate-600">An administrator will review your credentials. Your account remains a patient account until a CareSync administrator approves your application.</p>
+          {documentError && <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left"><p className="text-sm text-amber-950">The application is saved, but the license document still needs to be uploaded: {documentError}</p><label className="mt-3 block text-sm font-medium text-slate-700">License document<input accept="application/pdf,image/jpeg,image/png" className="field-control" onChange={(event) => setLicenseDocument(event.target.files?.[0] ?? null)} type="file" /></label><button className="mt-3 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={uploadingDocument || !licenseDocument} onClick={() => void retryDocumentUpload()} type="button">{uploadingDocument ? "Uploading…" : "Retry document upload"}</button></div>}
           <Link className="mt-6 inline-flex rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800" href="/dashboard/patient">Return to dashboard</Link>
         </section>
       </main>
@@ -97,11 +147,32 @@ function DoctorApplicationForm() {
         <label className="text-sm font-medium text-slate-700">Professional phone<input className="field-control" maxLength={32} minLength={5} onChange={(event) => setForm({ ...form, phone: event.target.value })} required value={form.phone} /></label>
         <label className="text-sm font-medium text-slate-700">License number<input className="field-control" maxLength={64} onChange={(event) => setForm({ ...form, licenseNumber: event.target.value })} required value={form.licenseNumber} /></label>
         <label className="text-sm font-medium text-slate-700">Specialization<input className="field-control" maxLength={120} minLength={2} onChange={(event) => setForm({ ...form, specialization: event.target.value })} required value={form.specialization} /></label>
+        <label className="text-sm font-medium text-slate-700">Professional title<input className="field-control" maxLength={120} minLength={2} onChange={(event) => setForm({ ...form, professionalTitle: event.target.value })} placeholder="Consultant Cardiologist" required value={form.professionalTitle} /></label>
         <label className="text-sm font-medium text-slate-700">Department<select className="field-control" onChange={(event) => setForm({ ...form, departmentId: event.target.value })} required value={form.departmentId}><option value="">Select a department</option>{departments.map((item) => <option key={recordId(item)} value={recordId(item)}>{item.name}</option>)}</select></label>
         <label className="text-sm font-medium text-slate-700">Years of experience<input className="field-control" max="80" min="0" onChange={(event) => setForm({ ...form, yearsOfExperience: event.target.value })} required type="number" value={form.yearsOfExperience} /></label>
         <label className="text-sm font-medium text-slate-700">Consultation fee<input className="field-control" min="0" onChange={(event) => setForm({ ...form, consultationFee: event.target.value })} required step="0.01" type="number" value={form.consultationFee} /></label>
+        <label className="text-sm font-medium text-slate-700 sm:col-span-2">Qualifications and degrees <span className="font-normal text-slate-500">(one per line)</span><textarea className="field-control min-h-24 resize-y" maxLength={1500} onChange={(event) => setForm({ ...form, qualifications: event.target.value })} required value={form.qualifications} /></label>
+        <fieldset className="sm:col-span-2">
+          <legend className="text-sm font-medium text-slate-700">Consultation modes</legend>
+          <div className="mt-2 flex flex-wrap gap-4">
+            {(["online", "in_person"] as const).map((mode) => (
+              <label className="inline-flex items-center gap-2 text-sm text-slate-700" key={mode}>
+                <input checked={form.consultationModes.includes(mode)} onChange={(event) => setForm({
+                  ...form,
+                  consultationModes: event.target.checked
+                    ? [...new Set([...form.consultationModes, mode])]
+                    : form.consultationModes.filter((item) => item !== mode),
+                })} type="checkbox" />
+                {mode === "online" ? "Online" : "In person"}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="text-sm font-medium text-slate-700">Clinic / hospital affiliation<input className="field-control" maxLength={180} onChange={(event) => setForm({ ...form, clinicAffiliation: event.target.value })} value={form.clinicAffiliation} /></label>
+        <label className="text-sm font-medium text-slate-700">Languages <span className="font-normal text-slate-500">(one per line)</span><textarea className="field-control min-h-20 resize-y" maxLength={500} onChange={(event) => setForm({ ...form, languages: event.target.value })} value={form.languages} /></label>
         <label className="text-sm font-medium text-slate-700 sm:col-span-2">Practice location<input className="field-control" maxLength={200} onChange={(event) => setForm({ ...form, location: event.target.value })} value={form.location} /></label>
         <label className="text-sm font-medium text-slate-700 sm:col-span-2">Professional bio<textarea className="field-control min-h-28 resize-y" maxLength={1000} onChange={(event) => setForm({ ...form, bio: event.target.value })} value={form.bio} /></label>
+        <label className="text-sm font-medium text-slate-700 sm:col-span-2">Medical license document<input accept="application/pdf,image/jpeg,image/png" className="field-control" onChange={(event) => setLicenseDocument(event.target.files?.[0] ?? null)} required type="file" /><span className="mt-1 block text-xs text-slate-500">PDF, JPEG or PNG; maximum 5 MB. Only you and CareSync administrators can view this document.</span></label>
         <div className="sm:col-span-2">
           <button className="rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={submitting || departments.length === 0} type="submit">{submitting ? "Submitting…" : "Submit for review"}</button>
           {departments.length === 0 && <p className="mt-3 text-sm text-amber-800">No departments are currently open for applications.</p>}

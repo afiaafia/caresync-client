@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { AppointmentsList } from "@/components/appointments-list";
+import { AdminTools } from "@/components/admin-tools";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
@@ -11,6 +12,7 @@ import {
   apiGet,
   apiPatch,
   apiPost,
+  apiUpload,
   recordId,
   type ApiPage,
   type Department,
@@ -90,9 +92,10 @@ function DoctorApplications() {
                       <p className="mt-2 text-sm text-slate-600">{doctor.email ?? "Email not available"} · License {doctor.licenseNumber ?? "not available"}</p>
                       <p className="mt-1 text-sm text-slate-600">{doctor.yearsOfExperience} years experience · consultation {doctor.consultationFee}</p>
                       {doctor.bio && <p className="mt-3 text-sm leading-6 text-slate-600">{doctor.bio}</p>}
+                      {doctor.documents?.length ? <div className="mt-4"><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Private verification documents</p><ul className="mt-2 flex flex-wrap gap-2">{doctor.documents.map((document) => <li key={document._id}><a className="inline-flex rounded-lg border border-teal-200 px-3 py-2 text-xs font-semibold text-teal-900 hover:bg-teal-50" href={`${(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").replace(/\/+$/, "")}/api/doctors/${encodeURIComponent(id)}/documents/${encodeURIComponent(document._id)}`} rel="noreferrer" target="_blank">{document.kind}: {document.originalName}</a></li>)}</ul></div> : <p className="mt-3 text-sm font-medium text-amber-800">No verification documents uploaded yet.</p>}
                     </div>
                     <div className="flex gap-2">
-                      <button className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={busyId !== null} onClick={() => void decide(doctor, "approve")} type="button">{busyId === id ? "Updating…" : "Approve"}</button>
+                      <button className="rounded-lg bg-teal-700 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={busyId !== null || !doctor.documents?.some((document) => document.kind === "license")} onClick={() => void decide(doctor, "approve")} title={doctor.documents?.some((document) => document.kind === "license") ? undefined : "Upload a license document before approval"} type="button">{busyId === id ? "Updating…" : "Approve"}</button>
                       <button className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50" disabled={busyId !== null} onClick={() => void decide(doctor, "reject")} type="button">Reject</button>
                     </div>
                   </div>
@@ -116,6 +119,8 @@ function DepartmentManager() {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [uploadingImageId, setUploadingImageId] = useState<string | null>(null);
+  const [imageUploadProgress, setImageUploadProgress] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -184,6 +189,40 @@ function DepartmentManager() {
     }
   };
 
+  const uploadDepartmentImage = async (
+    department: Department,
+    file: File | undefined,
+  ) => {
+    if (!file) return;
+    const id = recordId(department);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      notify("Choose a JPEG, PNG, or WebP image.", "error");
+      return;
+    }
+    if (!file.size || file.size > 5 * 1024 * 1024) {
+      notify("Choose an image between 1 byte and 5 MB.", "error");
+      return;
+    }
+
+    setUploadingImageId(id);
+    setImageUploadProgress(0);
+    try {
+      const updated = await apiUpload<Department>(
+        `/api/departments/${encodeURIComponent(id)}/image`,
+        file,
+        setImageUploadProgress,
+      );
+      setDepartments((current) =>
+        current.map((item) => recordId(item) === id ? updated : item),
+      );
+      notify("Department image uploaded to ImgBB.", "success");
+    } catch (requestError) {
+      notify(getApiErrorMessage(requestError), "error");
+    } finally {
+      setUploadingImageId(null);
+    }
+  };
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" id="departments">
       <div><p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-800">Directory configuration</p><h2 className="mt-2 text-xl font-semibold text-slate-950">Departments</h2></div>
@@ -198,8 +237,21 @@ function DepartmentManager() {
           <ul className="divide-y divide-slate-100">
             {departments.map((department) => (
               <li className="flex flex-wrap items-center justify-between gap-3 py-4" key={recordId(department)}>
-                <div><p className="font-semibold text-slate-900">{department.name}</p><p className="mt-1 text-xs text-slate-500">{department.slug} · {department.isActive ? "Active" : "Inactive"}</p></div>
-                <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" disabled={busyId !== null} onClick={() => void toggleDepartment(department)} type="button">{busyId === recordId(department) ? "Updating…" : department.isActive ? "Deactivate" : "Activate"}</button>
+                <div className="flex min-w-0 items-center gap-3">
+                  {department.imageUrl ? <span aria-label={`${department.name} service photo`} className="size-16 shrink-0 rounded-xl border border-slate-200 bg-cover bg-center" role="img" style={{ backgroundImage: `url(${JSON.stringify(department.imageUrl)})` }} /> : <span aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xs font-semibold text-teal-800">No photo</span>}
+                  <div><p className="font-semibold text-slate-900">{department.name}</p><p className="mt-1 text-xs text-slate-500">{department.slug} · {department.isActive ? "Active" : "Inactive"}</p></div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="cursor-pointer rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50">
+                    {uploadingImageId === recordId(department) ? `Uploading ${imageUploadProgress}%` : department.imageUrl ? "Replace photo" : "Upload photo"}
+                    <input accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploadingImageId !== null} onChange={(event) => {
+                      void uploadDepartmentImage(department, event.target.files?.[0]);
+                      event.currentTarget.value = "";
+                    }} type="file" />
+                  </label>
+                  {uploadingImageId === recordId(department) && <progress aria-label={`Uploading ${department.name} image`} className="h-2 w-20 accent-teal-700" max={100} value={imageUploadProgress} />}
+                  <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50" disabled={busyId !== null || uploadingImageId !== null} onClick={() => void toggleDepartment(department)} type="button">{busyId === recordId(department) ? "Updating…" : department.isActive ? "Deactivate" : "Activate"}</button>
+                </div>
               </li>
             ))}
           </ul>
@@ -223,10 +275,7 @@ function AdminDashboardContent() {
       <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
         <AppointmentsList compact role="admin" />
       </section>
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
-        <h2 className="font-semibold text-amber-950">Additional administration tools are unavailable</h2>
-        <p className="mt-2 text-sm leading-6 text-amber-900">The current API does not expose user listing or role management, global analytics, or transaction records. This dashboard does not display fabricated totals.</p>
-      </section>
+      <AdminTools />
     </div>
   );
 }

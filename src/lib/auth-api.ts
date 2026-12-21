@@ -127,6 +127,29 @@ export const signUpWithEmail = (
   password: string,
 ): Promise<void> => postAuth("sign-up/email", { name, email, password });
 
+export const getGoogleSignInUrl = async (
+  callbackURL: string,
+): Promise<string> => {
+  const response = await fetch(`${apiBaseUrl}/api/auth/sign-in/social`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider: "google", callbackURL }),
+  });
+  const body = await readResponse(response);
+
+  if (!isRecord(body) || typeof body.url !== "string") {
+    throw new Error("The authentication service did not return a Google sign-in URL.");
+  }
+
+  const providerUrl = new URL(body.url);
+  if (providerUrl.origin !== "https://accounts.google.com") {
+    throw new Error("The authentication service returned an invalid Google sign-in URL.");
+  }
+
+  return providerUrl.toString();
+};
+
 export const signOutFromAuth = async (): Promise<void> => {
   await postAuth("sign-out", {});
 };

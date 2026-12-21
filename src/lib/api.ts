@@ -20,7 +20,9 @@ export interface Department {
   name: string;
   slug: string;
   description?: string;
+  imageUrl?: string;
   isActive: boolean;
+  isDemo?: boolean;
 }
 
 export interface Doctor {
@@ -29,17 +31,32 @@ export interface Doctor {
   firstName: string;
   lastName: string;
   specialization: string;
+  professionalTitle?: string;
+  qualifications?: string[];
   department: Department | string;
+  licenseNumber?: string;
   yearsOfExperience: number;
   consultationFee: number;
+  consultationModes?: ("online" | "in_person")[];
+  clinicAffiliation?: string;
+  languages?: string[];
   bio?: string;
+  avatarUrl?: string;
   location?: string;
   phone?: string;
   email?: string;
-  licenseNumber?: string;
   registrationStatus?: "pending" | "approved" | "rejected";
   verificationStatus?: "pending" | "verified" | "rejected";
+  documents?: {
+    _id: string;
+    kind: "license" | "identity" | "certificate";
+    originalName: string;
+    uploadedAt: string;
+  }[];
   isActive?: boolean;
+  isDemo?: boolean;
+  averageRating?: number;
+  ratingCount?: number;
 }
 
 export interface Slot {
@@ -49,6 +66,8 @@ export interface Slot {
   startsAt: string;
   endsAt: string;
   status: "available" | "booked";
+  consultationFee?: number;
+  mode?: "online" | "in_person";
 }
 
 export interface Appointment {
@@ -59,9 +78,95 @@ export interface Appointment {
   slot: Slot | string;
   startsAt: string;
   endsAt: string;
+  consultationFee?: number;
+  consultationMode?: "online" | "in_person";
   reason?: string;
   cancellationReason?: string;
-  status: "booked" | "cancelled" | "completed";
+  status: "booked" | "in_progress" | "cancelled" | "completed";
+  paymentStatus?: "unpaid" | "pending" | "paid" | "failed" | "cancelled";
+  patientRating?: number;
+  patientReview?: string;
+}
+
+export interface PaymentTransaction {
+  id?: string;
+  _id?: string;
+  appointmentId: Appointment | string;
+  patientId: string;
+  doctorId: Doctor | string;
+  amount: number;
+  currency: "BDT";
+  tranId: string;
+  status:
+    | "pending"
+    | "paid"
+    | "failed"
+    | "cancelled"
+    | "verification_failed";
+  providerTransactionId?: string;
+  failureCode?: string;
+  createdAt: string;
+  paidAt?: string;
+}
+
+export interface MedicalRecord {
+  id?: string;
+  _id?: string;
+  appointmentId: string;
+  patientId: string;
+  doctorId: Doctor | string;
+  consultationNotes: string;
+  assessment: string;
+  prescriptions: { medicine: string; instructions: string }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PatientHistory {
+  appointments: Appointment[];
+  records: MedicalRecord[];
+  patient?: {
+    name: string;
+    email: string;
+    image: string | null;
+    phone: string | null;
+    dateOfBirth: string | null;
+    gender: string | null;
+  };
+}
+
+export interface SymptomAssessment {
+  summary: string;
+  urgency: "emergency" | "prompt" | "routine";
+  departments: string[];
+  specialists: string[];
+  nextSteps: string[];
+  disclaimer: string;
+}
+
+export interface OperatorAnalytics {
+  doctorId?: string;
+  doctorName?: string;
+  totalAppointments: number;
+  monthlyAppointmentVolume: number;
+  totalRevenue: number;
+  averagePatientRating: number;
+  ratedAppointments: number;
+}
+
+export interface AdminAnalytics {
+  monthlyAppointmentVolume: number;
+  doctors: OperatorAnalytics[];
+  transactions: { status: PaymentTransaction["status"]; count: number; amount: number }[];
+  usersByRole: { role: string; count: number }[];
+  topSpecialties?: { specialty: string; appointmentCount: number }[];
+}
+
+export interface PublicCareSummary {
+  completedAppointments: number;
+  averagePatientRating: number | null;
+  ratedAppointments: number;
+  testimonials: { review: string; rating: number; specialist: string }[];
 }
 
 export interface UserProfile {
@@ -165,6 +270,52 @@ export const apiPatch = <T>(path: string, body: unknown): Promise<T> =>
 
 export const apiDelete = (path: string): Promise<void> =>
   apiRequest<void>(path, { method: "DELETE" });
+
+export async function apiUpload<T>(
+  path: string,
+  file: File,
+  onProgress?: (percentage: number) => void,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", `${apiBaseUrl}${path}`);
+    request.withCredentials = true;
+    request.setRequestHeader("Content-Type", "application/octet-stream");
+    request.setRequestHeader("X-File-Name", file.name);
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    request.onerror = () => {
+      reject(new Error("Could not reach the CareSync service. Check that the API is running."));
+    };
+    request.onabort = () => reject(new Error("The upload was cancelled."));
+    request.onload = () => {
+      let body: unknown = null;
+      if (request.responseText) {
+        try {
+          body = JSON.parse(request.responseText) as unknown;
+        } catch {
+          if (request.status >= 200 && request.status < 300) {
+            reject(new Error("The CareSync service returned an invalid response."));
+            return;
+          }
+        }
+      }
+      if (request.status < 200 || request.status >= 300) {
+        reject(new ApiRequestError(getResponseError(body, request.status), request.status));
+        return;
+      }
+      if (!isRecord(body) || body.success !== true || !("data" in body)) {
+        reject(new Error("The CareSync service returned an invalid response."));
+        return;
+      }
+      resolve(body.data as T);
+    };
+    request.send(file);
+  });
+}
 
 export const recordId = (record: { id?: string; _id?: string }): string =>
   record.id ?? record._id ?? "";

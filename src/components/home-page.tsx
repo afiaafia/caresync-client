@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { apiGet, type ApiPage, type Department, type Doctor, recordId } from "@/lib/api";
+import { DoctorCard } from "@/components/doctor-card";
+import { apiGet, type ApiPage, type Department, type Doctor, type PublicCareSummary, recordId } from "@/lib/api";
 
 const steps = [
   {
@@ -33,6 +35,12 @@ export function HomePage() {
   const router = useRouter();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [demoDoctors, setDemoDoctors] = useState<Doctor[]>([]);
+  const [demoLoading, setDemoLoading] = useState(true);
+  const [demoError, setDemoError] = useState<string | null>(null);
+  const [failedDepartmentImages, setFailedDepartmentImages] = useState<string[]>([]);
+  const [publicSummary, setPublicSummary] = useState<PublicCareSummary | null>(null);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -42,11 +50,11 @@ export function HomePage() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      apiGet<ApiPage<Doctor>>("/api/doctors?limit=3&sort=newest", controller.signal),
+      apiGet<Doctor[]>("/api/doctors/featured", controller.signal),
       apiGet<ApiPage<Department>>("/api/departments?limit=100", controller.signal),
     ])
-      .then(([doctorPage, departmentPage]) => {
-        setDoctors(doctorPage.data);
+      .then(([featuredDoctors, departmentPage]) => {
+        setDoctors(featuredDoctors);
         setDepartments(departmentPage.data);
       })
       .catch((requestError: unknown) => {
@@ -56,6 +64,33 @@ export function HomePage() {
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiGet<Doctor[]>("/api/doctors/demo/featured", controller.signal)
+      .then(setDemoDoctors)
+      .catch((requestError: unknown) => {
+        if (!controller.signal.aborted) {
+          setDemoError(requestError instanceof Error ? requestError.message : "Demo profiles are unavailable.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDemoLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    apiGet<PublicCareSummary>("/api/analytics/public", controller.signal)
+      .then(setPublicSummary)
+      .catch((requestError: unknown) => {
+        if (!controller.signal.aborted) {
+          setSummaryError(requestError instanceof Error ? requestError.message : "Public care summary is unavailable.");
+        }
       });
     return () => controller.abort();
   }, []);
@@ -178,24 +213,63 @@ export function HomePage() {
           <p className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-600">No verified specialists are listed yet. Please check back soon.</p>
         ) : (
           <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {doctors.map((doctor) => (
-              <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg" key={recordId(doctor)}>
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex size-14 items-center justify-center rounded-2xl bg-teal-50 text-lg font-bold text-teal-800">
-                    {doctor.firstName.charAt(0)}{doctor.lastName.charAt(0)}
-                  </div>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">✓ Verified</span>
-                </div>
-                <h3 className="mt-5 text-lg font-semibold text-slate-950">Dr. {doctor.firstName} {doctor.lastName}</h3>
-                <p className="mt-1 text-sm text-teal-800">{doctor.specialization}</p>
-                <p className="mt-3 text-sm text-slate-600">{doctor.yearsOfExperience} years of experience{doctor.location ? ` · ${doctor.location}` : ""}</p>
-                <Link className="mt-5 inline-flex rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800" href={`/doctors/${recordId(doctor)}`}>
-                  View profile
-                </Link>
-              </article>
-            ))}
+            {doctors.map((doctor) => <DoctorCard doctor={doctor} key={recordId(doctor)} />)}
           </div>
         )}
+      </section>
+
+      <section aria-labelledby="demo-specialists-heading" className="bg-amber-50/70 py-14 sm:py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-3xl">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-900">Clearly marked sample data</p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950" id="demo-specialists-heading">Explore demo specialist profiles</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-700">These fictional profiles are not real clinicians, have no verified credentials or ratings, and cannot be booked. Real specialists remain separately listed as verified above.</p>
+            </div>
+            <Link className="text-sm font-semibold text-teal-800 hover:underline" href="/doctors">Browse directory →</Link>
+          </div>
+          {demoLoading ? (
+            <p className="mt-6 text-sm text-slate-600" role="status">Loading clearly labeled demo profiles…</p>
+          ) : demoError ? (
+            <p className="mt-6 rounded-xl border border-rose-200 bg-white p-4 text-sm text-rose-800" role="alert">{demoError}</p>
+          ) : demoDoctors.length ? (
+            <div className="mt-7 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {demoDoctors.map((doctor) => <DoctorCard doctor={doctor} key={recordId(doctor)} />)}
+            </div>
+          ) : (
+            <p className="mt-6 rounded-xl border border-dashed border-amber-300 bg-white/70 p-5 text-sm text-slate-700">No demo profiles are currently available.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="bg-white py-14 sm:py-16" aria-labelledby="care-trust-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Care, measured honestly</p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950" id="care-trust-heading">Real experiences from CareSync visits</h2>
+            <p className="mt-3 text-sm leading-6 text-slate-600">Visit totals and average ratings are aggregated from real completed appointments; individual comments appear only when a patient opts in.</p>
+          </div>
+          {summaryError ? (
+            <p className="mt-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800" role="alert">{summaryError}</p>
+          ) : !publicSummary ? (
+            <p className="mt-6 text-sm text-slate-500" role="status">Loading verified care activity…</p>
+          ) : (
+            <>
+              <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5"><dt className="text-sm font-medium text-slate-600">Completed appointments</dt><dd className="mt-2 text-3xl font-semibold text-slate-950">{publicSummary.completedAppointments.toLocaleString()}</dd></div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5"><dt className="text-sm font-medium text-slate-600">Average patient rating</dt><dd className="mt-2 text-3xl font-semibold text-slate-950">{publicSummary.averagePatientRating === null ? "Not rated yet" : `${publicSummary.averagePatientRating.toFixed(1)} / 5`}</dd><p className="mt-1 text-xs text-slate-500">{publicSummary.ratedAppointments.toLocaleString()} completed visits rated</p></div>
+              </dl>
+              <div aria-label="Patient testimonials" className="mt-6 flex snap-x gap-4 overflow-x-auto pb-3">
+                {publicSummary.testimonials.length ? publicSummary.testimonials.map((item, index) => (
+                  <figure className="w-[min(85vw,24rem)] shrink-0 snap-start rounded-2xl border border-slate-200 bg-white p-5" key={`${item.specialist}-${index}`}>
+                    <blockquote className="text-sm leading-6 text-slate-700">“{item.review}”</blockquote>
+                    <figcaption className="mt-4 flex items-center justify-between gap-3 text-xs"><span className="font-semibold text-slate-900">Patient review of {item.specialist}</span><span className="text-amber-700">★ {item.rating} / 5</span></figcaption>
+                  </figure>
+                )) : <p className="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-600">No public patient testimonials have been shared yet.</p>}
+              </div>
+            </>
+          )}
+        </div>
       </section>
 
       <section className="bg-white py-16 sm:py-20" id="departments">
@@ -211,8 +285,23 @@ export function HomePage() {
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {departments.slice(0, 6).map((item, index) => (
                 <Link className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 transition hover:border-teal-300 hover:bg-teal-50" href={`/doctors?department=${encodeURIComponent(item.slug)}`} key={recordId(item)}>
-                  <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-xl bg-white text-lg font-semibold text-teal-800 shadow-sm">{["♡", "⌁", "✚", "◉", "◇", "＋"][index % 6]}</span>
+                  {item.imageUrl && !failedDepartmentImages.includes(recordId(item)) ? (
+                    <span className="relative block h-36 overflow-hidden rounded-xl bg-teal-50 shadow-sm">
+                      <Image
+                        alt={`${item.name} healthcare service`}
+                        className="object-cover"
+                        fill
+                        onError={() => setFailedDepartmentImages((failed) => [...failed, recordId(item)])}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        src={item.imageUrl}
+                        unoptimized
+                      />
+                    </span>
+                  ) : (
+                    <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-xl bg-white text-lg font-semibold text-teal-800 shadow-sm">{["♡", "⌁", "✚", "◉", "◇", "＋"][index % 6]}</span>
+                  )}
                   <h3 className="mt-4 font-semibold text-slate-950 group-hover:text-teal-900">{item.name}</h3>
+                  {item.isDemo && <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-amber-900">Demo department</p>}
                   <p className="mt-1 line-clamp-2 text-sm leading-5 text-slate-600">{item.description || `Browse verified ${item.name.toLowerCase()} specialists.`}</p>
                 </Link>
               ))}
@@ -253,9 +342,9 @@ export function HomePage() {
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">Contact</p>
             <h2 className="mt-3 text-xl font-semibold">Need help with your care?</h2>
             <p className="mt-3 text-sm leading-6 text-teal-50/80">
-              For appointment support, use your CareSync account or contact the clinic listed on your specialist’s profile. Direct platform contact details are not configured.
+              Send the CareSync team a support request, or find contact and location details provided by a specialist.
             </p>
-            <Link className="mt-5 inline-flex rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-teal-950 hover:bg-teal-50" href="/doctors">Find a specialist</Link>
+            <Link className="mt-5 inline-flex rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-teal-950 hover:bg-teal-50" href="/contact">Contact CareSync</Link>
           </div>
         </div>
       </section>
