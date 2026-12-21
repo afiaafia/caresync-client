@@ -41,16 +41,17 @@ const getHash = () => window.location.hash;
 const getHashServerSnapshot = () => "";
 
 export function SiteHeader() {
-  const { user, status, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const { notify } = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileMenuOpenForPath, setMobileMenuOpenForPath] = useState<string | null>(null);
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => { setMounted(true); }, []);
-  const [isHydrated, setIsHydrated] = React.useState(false);
-  React.useEffect(() => { setIsHydrated(true); }, []);
+  const isHydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const mobileMenuOpen = mobileMenuOpenForPath === pathname;

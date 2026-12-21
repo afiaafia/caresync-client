@@ -68,7 +68,7 @@ export function Avatar({
         width={renderedSize}
         height={renderedSize}
         onError={() => setImgError(true)}
-        className={`rounded-full object-cover bg-emerald-50 text-emerald-700 ${sizeClasses} ${className}`}
+        className={`rounded-full object-cover object-[center_10%] bg-emerald-50 text-emerald-700 ${sizeClasses} ${className}`}
         unoptimized
       />
     );

@@ -39,6 +39,8 @@ export interface Doctor {
   consultationFee: number;
   consultationModes?: ("online" | "in_person")[];
   clinicAffiliation?: string;
+  hospitalName?: string;
+  experienceYears?: number;
   languages?: string[];
   bio?: string;
   avatarUrl?: string;
