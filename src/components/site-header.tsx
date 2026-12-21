@@ -47,6 +47,10 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileMenuOpenForPath, setMobileMenuOpenForPath] = useState<string | null>(null);
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => { setMounted(true); }, []);
+  const [isHydrated, setIsHydrated] = React.useState(false);
+  React.useEffect(() => { setIsHydrated(true); }, []);
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const mobileMenuOpen = mobileMenuOpenForPath === pathname;
@@ -131,10 +135,10 @@ export function SiteHeader() {
           className="group flex shrink-0 items-center gap-3"
           href="/"
         >
-          <span className="flex size-11 items-center justify-center rounded-xl border border-indigo-300/30 bg-gradient-to-br from-indigo-950 via-indigo-800 to-teal-700 text-white shadow-[0_0_20px_rgba(79,70,229,0.28)] transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_28px_rgba(217,119,6,0.45)] dark:border-amber-300/30 dark:from-amber-400 dark:via-amber-500 dark:to-indigo-600 dark:text-slate-950 dark:shadow-[0_0_22px_rgba(251,191,36,0.35)]">
-            <svg aria-hidden="true" className="size-7" fill="none" viewBox="0 0 24 24">
-              <path d="M12 4v16M4 12h16" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
-              <path d="M2.5 12h4l1.4-3.2 2.6 6.4 2.2-4.2 1.3 1h7.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.35" />
+          <span className="relative flex size-10 items-center justify-center rounded-2xl border border-amber-900/15 bg-gradient-to-br from-[#1e1b4b] to-[#2e2a6e] text-amber-300 shadow-[0_6px_18px_rgba(30,27,75,0.22)] transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_24px_rgba(217,119,6,0.35)] dark:border-amber-400/25 dark:from-[#12182d] dark:to-[#1e2645] dark:text-amber-300">
+            <svg aria-hidden="true" className="size-5 animate-heartbeat-throb" fill="none" viewBox="0 0 24 24">
+              <path d="M12 20.2s-6.8-4.3-8.7-8.4C1.8 8.6 3.9 5.2 7.3 5.2c1.9 0 3.6 1 4.7 2.5 1.1-1.5 2.8-2.5 4.7-2.5 3.4 0 5.5 3.4 4 6.6-1.9 4.1-8.7 8.4-8.7 8.4Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+              <path className="animate-ecg-wave text-teal-300 dark:text-amber-200" d="M5.5 12h3l1.1-2.4 2 4.8 1.7-3.4 1.1 1h4.1" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
             </svg>
           </span>
           <span className="flex flex-col">
@@ -155,11 +159,7 @@ export function SiteHeader() {
                 href={item.href}
                 key={item.href}
               >
-                {item.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute -bottom-1 left-0 h-[1.5px] w-full origin-left bg-indigo-800 transition-transform duration-300 ease-out dark:bg-amber-300 ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
-                />
+                <span className="relative inline-block"><span className="relative inline-block">{item.label}<span aria-hidden="true" className={`absolute -bottom-1 left-0 h-[1.5px] w-full origin-left bg-indigo-800 transition-transform duration-300 ease-out dark:bg-amber-300 ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} /></span></span>
               </Link>
             );
           })}
@@ -175,8 +175,8 @@ export function SiteHeader() {
             <Sun aria-hidden="true" className={`absolute size-5 transition-all duration-300 ${theme === "dark" ? "-rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"} transition-transform duration-500 ease-out group-hover:rotate-90`} />
             <Moon aria-hidden="true" className={`absolute size-5 transition-all duration-300 ${theme === "dark" ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-75 opacity-0"} transition-transform duration-500 ease-out group-hover:rotate-45`} />
           </button>
-          {status === "loading" ? (
-            <span className="text-sm text-slate-500" role="status">Loading account…</span>
+          {!isHydrated ? (
+            <span className="inline-block h-9 w-28" />
           ) : user ? (
             <div className="relative">
               <button
@@ -276,15 +276,11 @@ export function SiteHeader() {
               onClick={() => setMobileMenuOpenForPath(null)}
               tabIndex={mobileMenuOpen ? 0 : -1}
             >
-              {item.label}
-              <span
-                aria-hidden="true"
-                className={`absolute -bottom-1 left-0 h-[1.5px] w-full origin-left bg-indigo-800 transition-transform duration-300 ease-out dark:bg-amber-300 ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
-              />
+              <span className="relative inline-block">{item.label}<span aria-hidden="true" className={`absolute -bottom-1 left-0 h-[1.5px] w-full origin-left bg-indigo-800 transition-transform duration-300 ease-out dark:bg-amber-300 ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`} /></span>
             </Link>
           );
         })}
-        {user ? (
+        {isHydrated && user ? (
           <>
             <Link className="menu-link" href={dashboardPaths[user.role]} onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>{user.name} · {roleLabels[user.role]}</Link>
             <Link className="menu-link" href={user.role === "user" ? "/appointments" : dashboardPaths[user.role]} onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>

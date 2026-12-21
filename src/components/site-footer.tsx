@@ -42,15 +42,15 @@ export function SiteFooter() {
   const hasSocialProfile = Boolean(linkedin || instagram || facebook || x);
 
   return (
-    <footer className="mt-auto px-3 pb-6 sm:px-6">
+    <footer className="mx-auto mb-8 mt-12 max-w-7xl px-3 sm:px-6"><div className="royal-capsule animate-royal-in px-6 py-10 sm:px-10">
       <div className="mx-auto mb-6 mt-10 max-w-7xl rounded-[2rem] border border-amber-900/10 bg-white/95 shadow-[0_20px_50px_rgba(30,27,75,0.10)] dark:border-amber-400/20 dark:bg-[#0D1224]/90">
       <div className="grid gap-10 px-6 py-10 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link className="group inline-flex items-center gap-3" href="/">
-            <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-xl border border-indigo-300/30 bg-gradient-to-br from-indigo-950 via-indigo-800 to-teal-700 text-white shadow-[0_0_20px_rgba(79,70,229,0.28)] transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_28px_rgba(217,119,6,0.45)] dark:border-amber-300/30 dark:from-amber-400 dark:via-amber-500 dark:to-indigo-600 dark:text-slate-950 dark:shadow-[0_0_22px_rgba(251,191,36,0.35)]">
+            <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-xl border border-indigo-300/30 bg-gradient-to-br from-indigo-950 via-indigo-800 to-teal-700 text-white animate-emblem-halo shadow-[0_0_20px_rgba(79,70,229,0.28)] transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_28px_rgba(217,119,6,0.45)] dark:border-amber-300/30 dark:from-amber-400 dark:via-amber-500 dark:to-indigo-600 dark:text-slate-950 dark:shadow-[0_0_22px_rgba(251,191,36,0.35)]">
               <svg aria-hidden="true" className="size-7" fill="none" viewBox="0 0 24 24">
                 <path d="M12 4v16M4 12h16" stroke="currentColor" strokeLinecap="round" strokeWidth="2" />
-                <path d="M2.5 12h4l1.4-3.2 2.6 6.4 2.2-4.2 1.3 1h7.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.35" />
+                <path className="animate-ecg-wave" d="M2.5 12h4l1.4-3.2 2.6 6.4 2.2-4.2 1.3 1h7.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.35" />
               </svg>
             </span>
             <span className="flex flex-col">
@@ -102,6 +102,6 @@ export function SiteFooter() {
         </p>
       </div>
       </div>
-    </footer>
+    </div></footer>
   );
 }

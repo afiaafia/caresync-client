@@ -343,3 +343,71 @@ textarea {
   animation: brand-flow 3.8s linear infinite;
   filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.35));
 }
+
+@keyframes ecg-flow {
+  0% { stroke-dashoffset: 36; opacity: 0.55; }
+  50% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: -36; opacity: 0.55; }
+}
+@keyframes emblem-halo {
+  0%, 100% { box-shadow: 0 0 18px rgba(79, 70, 229, 0.30); transform: scale(1); }
+  50% { box-shadow: 0 0 28px rgba(13, 148, 136, 0.55), 0 0 12px rgba(217, 119, 6, 0.35); transform: scale(1.03); }
+}
+.dark .animate-emblem-halo {
+  animation: emblem-halo-dark 2.6s ease-in-out infinite;
+}
+@keyframes emblem-halo-dark {
+  0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.32); transform: scale(1); }
+  50% { box-shadow: 0 0 32px rgba(251, 191, 36, 0.65), 0 0 14px rgba(56, 189, 248, 0.4); transform: scale(1.03); }
+}
+.animate-emblem-halo {
+  animation: emblem-halo 2.6s ease-in-out infinite;
+}
+.animate-ecg-wave {
+  stroke-dasharray: 18;
+  animation: ecg-flow 2.2s linear infinite;
+}
+
+@keyframes orbit-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.animate-orbit-ring {
+  animation: orbit-spin 8s linear infinite;
+}
+
+@keyframes heartbeat-throb {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.16); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.10); }
+  70% { transform: scale(1); }
+}
+.animate-heartbeat-throb {
+  transform-origin: center;
+  animation: heartbeat-throb 2s ease-in-out infinite;
+}
+
+@keyframes royal-float-in {
+  0% { opacity: 0; transform: translateY(16px) scale(0.99); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-royal-in {
+  animation: royal-float-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.royal-capsule {
+  border-radius: 2rem;
+  border: 1px solid rgba(120, 53, 15, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 50px rgba(30, 27, 75, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.royal-capsule:hover {
+  box-shadow: 0 24px 60px rgba(30, 27, 75, 0.10);
+}
+.dark .royal-capsule {
+  border-color: rgba(251, 191, 36, 0.18);
+  background: rgba(13, 18, 36, 0.88);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
