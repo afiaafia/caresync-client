@@ -55,7 +55,7 @@ export function SiteFooter() {
             </span>
             <span className="flex flex-col">
               <span className="font-serif text-xl font-bold tracking-tight sm:text-2xl">
-                <span className="text-slate-950 dark:text-white">Care</span><span className="bg-gradient-to-r from-indigo-700 via-teal-600 to-amber-600 bg-clip-text text-transparent dark:from-amber-300 dark:via-yellow-200 dark:to-indigo-300">Sync</span>
+                <span className="animate-brand-glow inline-block transition-all duration-300 group-hover:brightness-110">CareSync</span>
               </span>
               <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-amber-800/80 dark:text-amber-300/80">Concierge Health</span>
             </span>
