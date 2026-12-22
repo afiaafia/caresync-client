@@ -9,6 +9,7 @@ const platformLinks = [
   { label: "Departments", href: "/#departments" },
   { label: "How It Works", href: "/#how-it-works" },
   { label: "AI Health Assistant", href: "/ai-assistant" },
+  { label: "About CareSync", href: "/about" },
   { label: "Contact Support", href: "/contact" },
 ];
 

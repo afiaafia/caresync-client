@@ -11,7 +11,7 @@ payment flows, medical records, AI assistance, and admin tooling.
 
 Live client: <https://caresync-client.vercel.app>
 
-## Test accounts
+## Test and demo accounts
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -19,7 +19,10 @@ Live client: <https://caresync-client.vercel.app>
 | Doctor/Operator | `doctor@caresync.com` | `Doctor@1234` |
 | Patient | `patient@caresync.com` | `Patient@1234` |
 
-Use these credentials only in configured development/demo environments.
+Use these credentials only in configured development/demo environments. They
+are not guaranteed to exist on every deployed environment; if login fails,
+create or provision accounts through the configured CareSync environment before
+submission testing.
 
 ## Local development
 
@@ -39,6 +42,7 @@ frontend.
 ## Available routes
 
 - `/` — live featured specialists, departments, and directory search.
+- `/about` — CareSync care-coordination overview and Royal Concierge Health platform story.
 - `/doctors` and `/doctors/[doctorId]` — verified specialist search, filters,
   rating/fee/experience sorting, profiles, qualifications, verified patient
   ratings, availability, and patient booking.
@@ -97,21 +101,18 @@ approval.
 - Gemini, SSLCommerz sandbox/live credentials, ImgBB profile and department
   image key, and private document storage are configured only on the backend;
   see the server README. Upload only images you have permission to publish.
-- The current Vercel client origin is `https://caresync-client.vercel.app`, and
-  the Assignment 10 deployment is also reachable at
-  `https://caresync-health.vercel.app`; both frontend URLs currently respond.
-  The API origin is `https://caresync-server.onrender.com`. A live browser
-  request previously observed the API returning a CORS allow-origin value with
-  a trailing slash, which browsers reject; set the server's `CLIENT_URL` to the
-  exact frontend origin in use. The API health check returned HTTP 502 at the
-  time of this audit. No deployment was performed.
+- The live client is `https://caresync-client.vercel.app`.
+- The live API origin is `https://caresync-server.onrender.com`.
+- Set the server's `CLIENT_URL` to the exact live client origin (with no trailing
+  slash) and verify auth/payment CORS behavior after deployment.
 - The client uses live server responses and does not display fabricated
   transactions or analytics. Payment and AI views show explicit configuration
   or provider errors when credentials are unavailable.
 - Google OAuth credentials are backend-only; do not expose them as
   `NEXT_PUBLIC_*` variables.
-- No shared test account credentials are published or verified. Create test
-  accounts only in an isolated environment; do not assume production access.
+- Demo credentials above are provided for configured demo environments. Verify
+  they exist before presenting them as live credentials; never assume
+  production accounts or secrets.
 
 ## Validation
 
