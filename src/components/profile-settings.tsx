@@ -391,7 +391,7 @@ function ProfileSettingsForm() {
               </div>
             )}
           </div>
-          <div className="flex-1 min-w-[180px]"><h2 className="font-semibold text-slate-950 dark:text-white">Personal details</h2><p className="text-sm text-slate-600 dark:text-slate-400">{profile.email}</p></div>
+          <div className="flex-1 min-w-[180px]"><h2 className="font-semibold text-slate-950 dark:text-white">{name.trim() || "Personal details"}</h2><p className="text-sm text-slate-600 dark:text-slate-400">{profile.email}</p></div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
             <ShieldCheck className="size-3.5" />
             {user?.role === "operator" ? "Verified Specialist" : user?.role === "admin" ? "System Administrator" : "Verified Member"}
@@ -436,30 +436,10 @@ function ProfileSettingsForm() {
             </label>
           )}
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white/70 p-4">
-          <label className="block text-sm font-medium text-slate-700">Upload a profile image<input accept="image/jpeg,image/png,image/webp" className="field-control" onChange={(event) => {
-            const file = event.target.files?.[0] ?? null;
-            if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-              notify("Choose a JPEG, PNG, or WebP image.", "error");
-              event.target.value = "";
-              setAvatarFile(null);
-              return;
-            }
-            if (file && file.size > 5 * 1024 * 1024) {
-              notify("Choose an image smaller than 5 MB.", "error");
-              event.target.value = "";
-              setAvatarFile(null);
-              return;
-            }
-            setAvatarFile(file);
-          }} type="file" /></label>
-          <button className="mt-3 rounded-lg border border-teal-200 px-4 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-50" disabled={!avatarFile || uploadingAvatar} onClick={() => void uploadAvatar()} type="button">{uploadingAvatar ? `Uploading… ${avatarUploadProgress}%` : "Upload image"}</button>
-          {uploadingAvatar && <progress aria-label="Profile image upload progress" className="mt-3 h-2 w-full accent-teal-700" max={100} value={avatarUploadProgress} />}
-        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-slate-700">
             Date of birth
-            <input className="field-control" onChange={(event) => setProfile({ ...profile, dateOfBirth: event.target.value || null })} type="date" value={profile.dateOfBirth ?? ""} />
+            <input className="field-control" onChange={(event) => setProfile({ ...profile, dateOfBirth: event.target.value || null })} type="date" value={(profile.dateOfBirth ?? "") ?? ""} />
           </label>
           <label className="block text-sm font-medium text-slate-700">
             Gender
