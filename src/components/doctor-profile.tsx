@@ -216,7 +216,7 @@ export function DoctorProfile({
               <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">Appointments can only be booked from a patient account.</p>
             ) : availableSlots.length ? (
               <>
-                <div className="mt-5 max-h-64 space-y-2.5 overflow-y-auto pr-1" role="radiogroup" aria-label="Available consultation slots">
+                <div className="mt-5 max-h-44 space-y-2.5 overflow-y-auto pr-1" role="radiogroup" aria-label="Available consultation slots">
                   {availableSlots.map((slot) => {
                     const id = recordId(slot);
                     const selected = selectedSlotId === id;
