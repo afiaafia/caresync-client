@@ -41,7 +41,7 @@ function PatientDashboardContent() {
   const totalPaidAmount = payments.filter((payment) => payment.status === "paid").reduce((total, payment) => total + payment.amount, 0);
 
   return (
-    <div className="space-y-6 pt-4">
+    <div className="space-y-6">
       <section className="relative overflow-hidden rounded-[2rem] border border-amber-300/25 bg-gradient-to-br from-[#1e1b4b] via-[#1e3a8a] to-[#0f172a] p-7 text-white shadow-[0_20px_50px_rgba(30,27,75,0.18)] sm:p-9">
         <svg aria-hidden="true" className="absolute inset-y-0 right-0 h-full w-[55%] text-white/[0.07]" fill="none" viewBox="0 0 500 220">
           <path d="M0 118h78l24-52 35 104 38-78 28 26h297" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="7" />
@@ -50,7 +50,7 @@ function PatientDashboardContent() {
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-200">Patient dashboard</p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Welcome, {user?.name}</h1>
           <p className="mt-3 max-w-xl text-sm leading-6 text-blue-50/85">Your appointments and care options, together in one place.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-0 flex flex-wrap gap-3">
             <Link className="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-5 py-3 text-sm font-semibold text-[#1e1b4b] shadow-lg shadow-amber-950/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-amber-200" href="/doctors">Find a Specialist <ArrowRight className="h-4 w-4" /></Link>
             <Link className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-300/60 hover:bg-white/15" href="/ai-assistant"><Sparkles className="h-4 w-4" /> AI Health Assistant</Link>
           </div>
