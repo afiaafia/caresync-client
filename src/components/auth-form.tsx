@@ -138,7 +138,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
   return (
     <main className="flex min-h-screen items-center justify-center px-3 py-3 px-4 sm:px-6">
-      <section className={`w-full ${isRegistration ? "max-w-xl" : "${isRegistration ? "max-w-xl" : "max-w-md"}"} rounded-[2rem] border border-amber-900/10 bg-white/95 p-4 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-4 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl`}>
+      <section className={`w-full ${isRegistration ? "max-w-xl" : "${isRegistration ? "max-w-xl" : "max-w-xl"}"} rounded-[2rem] border border-amber-900/10 bg-white/95 p-4 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-4 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl`}>
         <Link
           className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-teal-800"
           href="/"
