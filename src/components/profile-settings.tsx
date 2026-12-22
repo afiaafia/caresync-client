@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, CloudUpload, Eye, Loader2, Pencil, ShieldCheck, Sparkles, Trash2, Upload, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { Avatar } from "@/components/avatar";
@@ -43,6 +44,7 @@ const parseLines = (value: string): string[] =>
   value.split("\n").map((item) => item.trim()).filter(Boolean);
 
 function ProfileSettingsForm() {
+  const pathname = usePathname();
   const { user, refreshSession } = useAuth();
   const { notify } = useToast();
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -98,32 +100,44 @@ function ProfileSettingsForm() {
   const avatarContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!avatarMenuOpen && !thoughtOpen) return;
-    const handleOutside = (event: MouseEvent) => {
+    if (!avatarMenuOpen && !thoughtOpen && !avatarLightboxOpen) return;
+    const handleOutside = (event: PointerEvent) => {
       if (avatarContainerRef.current && !avatarContainerRef.current.contains(event.target as Node)) {
         setAvatarMenuOpen(false);
         setThoughtOpen(false);
+        setAvatarLightboxOpen(false);
       }
     };
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setAvatarMenuOpen(false);
         setThoughtOpen(false);
+        setAvatarLightboxOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("pointerdown", handleOutside);
     document.addEventListener("keydown", handleEsc);
     const handleBlur = () => {
       setAvatarMenuOpen(false);
       setThoughtOpen(false);
+      setAvatarLightboxOpen(false);
     };
     window.addEventListener("blur", handleBlur);
     return () => {
-      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("pointerdown", handleOutside);
       document.removeEventListener("keydown", handleEsc);
       window.removeEventListener("blur", handleBlur);
     };
-  }, [avatarMenuOpen, thoughtOpen]);
+  }, [avatarMenuOpen, thoughtOpen, avatarLightboxOpen]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setAvatarMenuOpen(false);
+      setThoughtOpen(false);
+      setAvatarLightboxOpen(false);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
 
   const handleQuickAvatarUpload = async (file: File) => {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -331,7 +345,7 @@ function ProfileSettingsForm() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pt-3 pb-5 dark:border-slate-800">
+        <div className="flex flex-wrap items-center gap-4 border-b border-slate-100 pt-3 pb-5 dark:border-slate-800">
           <div className="relative mt-6 shrink-0" ref={avatarContainerRef}>
             <Avatar className="size-20 text-xl ring-2 ring-amber-500/30 shadow-md" image={image.trim()} name={name} />
             <input
@@ -347,18 +361,18 @@ function ProfileSettingsForm() {
             />
             <button
               aria-label="Edit profile picture"
-              className="absolute -bottom-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border-[1.5px] border-white bg-[#1e1b4b] text-amber-300 shadow-sm transition-transform duration-200 hover:scale-110 dark:border-slate-900 dark:bg-amber-400 dark:text-slate-950"
+              className="absolute -bottom-3 -right-3 flex size-11 items-center justify-center rounded-full border-2 border-white bg-[#1e1b4b] text-amber-300 shadow-sm transition-transform duration-200 hover:scale-105 dark:border-slate-900 dark:bg-amber-400 dark:text-slate-950"
               onClick={() => setAvatarMenuOpen((open) => !open)}
               type="button"
             >
-              <Pencil className="size-2.5" />
+              <Pencil className="size-4" />
             </button>
 
             {avatarMenuOpen && (
               <div className="absolute left-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
                 {image.trim() && (
                   <button
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                     onClick={() => {
                       setAvatarMenuOpen(false);
                       setAvatarLightboxOpen(true);
@@ -370,7 +384,7 @@ function ProfileSettingsForm() {
                   </button>
                 )}
                 <button
-                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                   onClick={() => quickFileInputRef.current?.click()}
                   type="button"
                 >
@@ -379,7 +393,7 @@ function ProfileSettingsForm() {
                 </button>
                 {image.trim() && (
                   <button
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                    className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
                     onClick={() => {
                       setImage("");
                       setAvatarMenuOpen(false);
@@ -394,8 +408,8 @@ function ProfileSettingsForm() {
               </div>
             )}
           </div>
-          <div className="flex-1 min-w-[180px]"><h2 className="font-semibold text-slate-950 dark:text-white">{name.trim() || "Personal details"}</h2><p className="text-sm text-slate-600 dark:text-slate-400">{profile.email}</p></div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
+          <div className="min-w-[180px] flex-1"><h2 className="font-semibold text-slate-950 dark:text-white">{name.trim() || "Personal details"}</h2><p className="text-sm text-slate-600 dark:text-slate-400">{profile.email}</p></div>
+          <div className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
             <ShieldCheck className="size-3.5" />
             {user?.role === "operator" ? "Verified Specialist" : user?.role === "admin" ? "System Administrator" : "Verified Member"}
           </div>
@@ -459,7 +473,7 @@ function ProfileSettingsForm() {
           Address
           <textarea className="field-control min-h-20 resize-y" maxLength={300} onChange={(event) => setProfile({ ...profile, address: event.target.value || null })} value={profile.address ?? ""} />
         </label>
-        <button className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={savingProfile} type="submit">{savingProfile ? "Saving your details…" : "Save Changes"}</button>
+        <button className="min-h-11 w-full rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50 sm:w-auto" disabled={savingProfile} type="submit">{savingProfile ? "Saving your details…" : "Save Changes"}</button>
       </form>
 
       {user?.role === "operator" && doctor && (

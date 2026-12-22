@@ -47,6 +47,8 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileMenuOpenForPath, setMobileMenuOpenForPath] = useState<string | null>(null);
+  const accountMenuRef = React.useRef<HTMLDivElement | null>(null);
+  const mobileMenuRef = React.useRef<HTMLElement | null>(null);
   const isHydrated = useSyncExternalStore(
     () => () => undefined,
     () => true,
@@ -127,35 +129,45 @@ export function SiteHeader() {
     window.localStorage.setItem("caresync-theme", nextTheme);
   };
 
-  // outside-menu-close
+  // Close every header menu on outside interaction, route changes, Escape, or window blur.
   React.useEffect(() => {
-    if (!mobileMenuOpen) return;
-    const handleOutsideClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && !target.closest("#mobile-navigation") && !target.closest("button[aria-controls='mobile-navigation']")) {
-        setMobileMenuOpenForPath(null);
-      }
+    const handleOutsidePointer = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (accountMenuOpen && accountMenuRef.current && !accountMenuRef.current.contains(target)) setAccountMenuOpen(false);
+      if (
+        mobileMenuOpen
+        && mobileMenuRef.current
+        && !mobileMenuRef.current.contains(target)
+        && !(event.target as HTMLElement | null)?.closest("button[aria-controls='mobile-navigation']")
+      ) setMobileMenuOpenForPath(null);
     };
-    const handleWindowBlur = () => setMobileMenuOpenForPath(null);
-    document.addEventListener("mousedown", handleOutsideClick);
-    window.addEventListener("blur", handleWindowBlur);
-    return () => {
-      document.removeEventListener("mousedown", handleOutsideClick);
-      window.removeEventListener("blur", handleWindowBlur);
+    const handleWindowBlur = () => {
+      setAccountMenuOpen(false);
+      setMobileMenuOpenForPath(null);
     };
-  }, [mobileMenuOpen]);
-
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
+    const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setAccountMenuOpen(false);
         setMobileMenuOpenForPath(null);
       }
     };
+    document.addEventListener("pointerdown", handleOutsidePointer);
+    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("blur", handleWindowBlur);
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsidePointer);
+      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("blur", handleWindowBlur);
+    };
+  }, [accountMenuOpen, mobileMenuOpen]);
 
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setAccountMenuOpen(false);
+      setMobileMenuOpenForPath(null);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [pathname]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -223,7 +235,7 @@ export function SiteHeader() {
           {!isHydrated ? (
             <span className="inline-block h-9 w-28" />
           ) : user ? (
-            <div className="relative">
+            <div className="relative" ref={accountMenuRef}>
               <button
                 aria-expanded={accountMenuOpen}
                 aria-controls="account-menu"
@@ -375,6 +387,7 @@ export function SiteHeader() {
         aria-label="Mobile navigation"
         className={`absolute right-4 top-full z-50 mt-3 flex max-h-[calc(100vh-6rem)] w-[calc(100%-2rem)] max-w-sm flex-col overflow-y-auto rounded-2xl border border-emerald-100/80 bg-white/95 p-3 shadow-[0_20px_60px_rgba(15,23,42,0.18)] backdrop-blur-xl transition-all duration-300 ease-out lg:hidden dark:border-slate-700 dark:bg-slate-900/95 sm:right-6 ${mobileMenuOpen ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none -translate-y-3 scale-[0.98] opacity-0"}`}
         id="mobile-navigation"
+        ref={mobileMenuRef}
       >
         {navItems.map((item) => {
           const active = isNavItemActive(item.href);
@@ -393,12 +406,16 @@ export function SiteHeader() {
         })}
         {isHydrated && user ? (
           <>
-            <Link className="menu-link" href={dashboardPaths[user.role]} onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>{user.name} · {roleLabels[user.role]}</Link>
-            <Link className="menu-link" href={user.role === "user" ? "/appointments" : dashboardPaths[user.role]} onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>
+            <div className="mb-2 mt-3 flex items-center gap-3 rounded-2xl border border-amber-900/10 bg-gradient-to-br from-[#faf9f6] to-amber-50 p-3 dark:border-amber-400/20 dark:from-slate-800 dark:to-slate-900">
+              <Avatar className="size-11 shrink-0 text-sm" image={user.image} name={user.name} />
+              <div className="min-w-0"><p className="truncate text-sm font-bold text-slate-950 dark:text-white">{user.name}</p><p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</p><span className="mt-1 inline-flex rounded-full bg-[#1e1b4b] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">{roleLabels[user.role]}</span></div>
+            </div>
+            <Link className="menu-link min-h-11" href={dashboardPaths[user.role]} onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>{user.role === "operator" ? "Schedule queue" : "Dashboard"}</Link>
+            <Link className="menu-link min-h-11" href={user.role === "user" ? "/appointments" : dashboardPaths[user.role]} onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>
               {user.role === "user" ? "My appointments" : "Schedule queue"}
             </Link>
-            <Link className="menu-link" href="/profile" onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>Profile settings</Link>
-            <button className="menu-link text-left text-rose-700" disabled={signingOut} onClick={() => void handleSignOut()} tabIndex={mobileMenuOpen ? 0 : -1} type="button">
+            <Link className="menu-link min-h-11" href="/profile" onClick={() => setMobileMenuOpenForPath(null)} tabIndex={mobileMenuOpen ? 0 : -1}>Profile settings</Link>
+            <button className="menu-link min-h-11 text-left text-rose-700" disabled={signingOut} onClick={() => void handleSignOut()} tabIndex={mobileMenuOpen ? 0 : -1} type="button">
               {signingOut ? "Signing out…" : "Log out"}
             </button>
           </>
