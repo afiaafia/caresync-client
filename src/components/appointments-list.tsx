@@ -191,7 +191,7 @@ export function AppointmentsList({
         ].join(" ").toLowerCase();
         return haystack.includes(search.trim().toLowerCase());
       }).length ? (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-3 space-y-2">
           {appointments.filter((appointment) => {
             const doctor = populatedDoctor(appointment.doctor);
             const haystack = [
@@ -206,20 +206,20 @@ export function AppointmentsList({
             const id = recordId(appointment);
             const isFuture = new Date(appointment.startsAt) > new Date();
             return (
-              <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" key={id}>
+              <li className="rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60" key={id}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-950">{doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : role === "user" ? "CareSync specialist" : `Patient ${appointment.patientId}`}</p>
                     {doctor?.specialization && <p className="mt-1 text-sm text-teal-800">Department: {doctor.specialization}</p>}
-                    <p className="mt-3 text-sm text-slate-700">{formatDateTime(appointment.startsAt)}</p>
+                    <p className="mt-1 text-xs font-medium text-slate-700">{formatDateTime(appointment.startsAt)}</p>
                     <p className="mt-1 text-xs text-slate-500">{appointment.consultationMode === "online" ? "Online visit" : "In-person visit"} · Fee: {appointment.consultationFee === undefined ? "Not recorded" : `৳${appointment.consultationFee}`}</p>
-                    <div className="mt-3 flex flex-wrap gap-2">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {role === "user" && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${appointment.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>{appointment.paymentStatus === "paid" ? "Paid" : "Unpaid"}</span>}
                       <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">{appointment.status === "booked" && appointment.paymentStatus === "paid" ? "confirmed" : appointment.status}</span>
                     </div>
-                    {appointment.reason && <p className="mt-3 text-sm leading-6 text-slate-600">Visit reason: {appointment.reason}</p>}
+                    {appointment.reason && <p className="mt-1 text-xs text-slate-600">Visit reason: {appointment.reason}</p>}
                     {appointment.cancellationReason && <p className="mt-2 text-sm text-slate-600">Cancellation note: {appointment.cancellationReason}</p>}
-                    {role !== "user" && <Link className="mt-3 inline-flex text-sm font-semibold text-teal-800 hover:underline" href={`/medical-records?patientId=${encodeURIComponent(appointment.patientId)}`}>View authorized patient history →</Link>}
+                    {role !== "user" && <Link className="mt-1.5 inline-flex text-xs font-semibold text-teal-800 hover:underline" href={`/medical-records?patientId=${encodeURIComponent(appointment.patientId)}`}>View authorized patient history →</Link>}
                     {role === "user" && appointment.status === "completed" && (
                       <div className="mt-4">
                         {appointment.patientRating ? <p className="text-sm font-medium text-teal-900">Your rating: {appointment.patientRating} / 5</p> : <div className="mt-3 space-y-3"><div className="flex flex-wrap items-center gap-2"><label className="text-sm font-medium text-slate-700" htmlFor={`rating-${id}`}>Rate your visit</label><select className="field-control mt-0 w-24 py-2" id={`rating-${id}`} onChange={(event) => setRatings((current) => ({ ...current, [id]: event.target.value }))} value={ratings[id] ?? ""}><option value="">Choose</option>{[1, 2, 3, 4, 5].map((score) => <option key={score} value={score}>{score} / 5</option>)}</select></div><label className="block text-sm font-medium text-slate-700">Optional review<textarea className="field-control min-h-20 resize-y" maxLength={1000} onChange={(event) => setReviews((current) => ({ ...current, [id]: event.target.value }))} value={reviews[id] ?? ""} /></label><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input checked={publishReviews[id] ?? false} className="mt-1" onChange={(event) => setPublishReviews((current) => ({ ...current, [id]: event.target.checked }))} type="checkbox" />I agree that my review text may be shared publicly without my name.</label><button className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-50" disabled={!ratings[id] || ratingId !== null} onClick={() => void submitRating(appointment, Number(ratings[id]))} type="button">{ratingId === id ? "Saving…" : "Submit rating"}</button></div>}
