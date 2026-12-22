@@ -168,7 +168,7 @@ export function DoctorProfile({
             <section className="rounded-[2.25rem] border border-amber-900/12 bg-white/75 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-2xl sm:p-8 dark:border-amber-400/20 dark:bg-[#0d1428]/75">
               <div className="flex flex-col gap-6 sm:flex-row">
                 <div className="relative mx-auto shrink-0 sm:mx-0">
-                  <div className="w-44 h-64 sm:w-48 sm:h-72 rounded-2xl object-cover object-top shadow-md border border-amber-900/15">
+                  <div className="w-full sm:w-64 aspect-[16/10] rounded-2xl object-cover object-top shadow-md border border-amber-900/15">
                     {doctor.avatarUrl ? (
                       <Avatar className="h-full w-full !rounded-2xl object-cover object-top" image={doctor.avatarUrl} name={`${doctor.firstName} ${doctor.lastName}`} size={160} />
                     ) : (
