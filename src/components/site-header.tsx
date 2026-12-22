@@ -42,11 +42,11 @@ const getHashServerSnapshot = () => "";
 
 export function SiteHeader() {
   const { user, signOut } = useAuth();
+  const pathname = usePathname();
   
   const isWorkspaceRoute = Boolean(pathname && (pathname.startsWith("/dashboard") || pathname.startsWith("/appointments") || pathname.startsWith("/profile")));
   const { notify } = useToast();
   const router = useRouter();
-  const pathname = usePathname();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileMenuOpenForPath, setMobileMenuOpenForPath] = useState<string | null>(null);
   const accountMenuRef = React.useRef<HTMLDivElement | null>(null);
