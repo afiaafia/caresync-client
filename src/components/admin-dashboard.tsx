@@ -73,7 +73,7 @@ function DoctorApplications() {
   };
 
   return (
-    <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="applications">
+    <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="approvals">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-800">Credential review</p><h2 className="mt-2 text-xl font-semibold text-slate-950">Doctor applications</h2></div>
         <button className="text-sm font-semibold text-teal-800 hover:underline" onClick={() => void load()} type="button">Refresh list</button>

@@ -315,7 +315,7 @@ function ProfileSettingsForm() {
   if (error || !profile) return <AsyncStateBoundary state="error" message={error ?? "Your profile could not be loaded."} />;
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+    <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Account</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Profile settings</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">Keep your account details current. Your email and account role are managed securely by CareSync.</p>
@@ -546,7 +546,7 @@ function ProfileSettingsForm() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }
 

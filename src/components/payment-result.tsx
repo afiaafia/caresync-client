@@ -19,9 +19,10 @@ function formatSchedule(startsAt?: string, endsAt?: string) {
   if (!startsAt) return "Confirmed Consultation Slot";
   const startDate = new Date(startsAt);
   if (Number.isNaN(startDate.getTime())) return "Confirmed Consultation Slot";
-  const endDate = endsAt ? (endDate && !Number.isNaN(endDate.getTime()) ? endDate : startDate) : null;
-  const start = new Date(appointment.startsAt);
-  const end = new Date(appointment.endsAt);
+  const endDate = endsAt ? new Date(endsAt) : startDate;
+  const validEndDate = Number.isNaN(endDate.getTime()) ? startDate : endDate;
+  const start = startDate;
+  const end = validEndDate;
   const date = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(start);
   const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hour12: false }).format;
   return `${date} · ${time(start)} - ${time(end)}`;
@@ -98,7 +99,7 @@ function ResultContent({
               <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">Transaction ID</dt><dd className="break-all text-right font-mono font-bold text-slate-900 dark:text-white">{transactionId}</dd></div>
               <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">Amount Paid</dt><dd className="font-bold text-[#1e1b4b] dark:text-amber-300">৳{amount}</dd></div>
               <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">Specialist</dt><dd className="text-right font-semibold text-slate-900 dark:text-white">{doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : "CareSync consultation"}</dd></div>
-              <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">Schedule</dt><dd className="text-right font-semibold text-slate-900 dark:text-white">{appointment ? formatSchedule(appointment) : "Schedule unavailable"}</dd></div>
+              <div className="flex items-center justify-between gap-3"><dt className="text-slate-500">Schedule</dt><dd className="text-right font-semibold text-slate-900 dark:text-white">{appointment ? formatSchedule(appointment.startsAt, appointment.endsAt) : "Schedule unavailable"}</dd></div>
             </dl>
 
             <div className="mt-5 grid grid-cols-2 gap-2.5">

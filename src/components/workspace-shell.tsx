@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import {
+  Bot,
+  Building2,
+  CalendarDays,
+  HeartPulse,
+  LayoutDashboard,
+  Search,
+  Settings,
+  Stethoscope,
+  Users,
+} from "lucide-react";
+
+import { useAuth } from "@/context/auth-context";
+
+type NavItem = {
+  label: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+};
+
+const quickNavigation: NavItem[] = [
+  { label: "Find Specialists", href: "/doctors", icon: Search },
+  { label: "AI Health Assistant", href: "/ai-assistant", icon: Bot },
+  { label: "Profile Settings", href: "/profile", icon: Settings },
+  { label: "View Public Site ↗", href: "/", icon: HeartPulse },
+];
+
+function navigationForRole(role?: string): NavItem[] {
+  if (role === "operator") {
+    return [
+      { label: "Specialist Console", href: "/dashboard/operator", icon: LayoutDashboard },
+      { label: "Appointments & Queue", href: "/dashboard/operator#queue", icon: CalendarDays },
+      { label: "Availability Slots", href: "/dashboard/operator#slots", icon: Stethoscope },
+    ];
+  }
+  if (role === "admin") {
+    return [
+      { label: "Admin Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+      { label: "Doctor Approvals", href: "/dashboard/admin#approvals", icon: Stethoscope },
+      { label: "User & Role Directory", href: "/dashboard/admin#users", icon: Users },
+      { label: "Departments", href: "/dashboard/admin#departments", icon: Building2 },
+    ];
+  }
+  return [
+    { label: "Overview", href: "/dashboard/patient", icon: LayoutDashboard },
+    { label: "My Appointments", href: "/appointments", icon: CalendarDays },
+    { label: "Saved Specialists", href: "/doctors?saved=1", icon: HeartPulse },
+  ];
+}
+
+function isActive(pathname: string, href: string, hash: string) {
+  const [path, targetHash] = href.split("#");
+  if (pathname !== path) return false;
+  if (targetHash) return hash === `#${targetHash}`;
+  return !hash;
+}
+
+export function WorkspaceShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const { user } = useAuth();
+  const [hash, setHash] = useState("");
+
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    updateHash();
+    window.addEventListener("hashchange", updateHash);
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, [pathname]);
+
+  const primary = navigationForRole(user?.role);
+
+  const navLink = (item: NavItem) => {
+    const active = isActive(pathname, item.href, hash);
+    const Icon = item.icon;
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={`group flex min-h-11 shrink-0 items-center gap-2.5 rounded-full px-3.5 py-2.5 text-sm transition-all duration-300 lg:w-full lg:rounded-xl ${
+          active
+            ? "bg-[#1e1b4b] font-semibold text-amber-200 shadow-sm dark:bg-amber-400 dark:text-slate-950"
+            : "text-slate-600 hover:translate-x-1 hover:bg-amber-50 hover:text-[#1e1b4b] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-amber-300"
+        }`}
+      >
+        <Icon className="h-4 w-4 shrink-0" />
+        <span className="whitespace-nowrap lg:whitespace-normal">{item.label}</span>
+      </Link>
+    );
+  };
+
+  return (
+    <div className="flex w-full min-w-0 flex-1 flex-col overflow-x-hidden lg:flex-row lg:items-start">
+      <nav aria-label="Workspace navigation" className="border-b border-amber-900/10 bg-white/95 px-3 py-3 backdrop-blur lg:sticky lg:top-18 lg:w-64 lg:shrink-0 lg:self-start lg:border-b-0 lg:border-r lg:px-4 lg:py-6 dark:bg-[#080d1a]/95">
+        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto pb-1 lg:max-h-[calc(100vh-5rem)] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0">
+          <div className="hidden lg:block">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Workspace</p>
+            <p className="mt-1 text-lg font-semibold text-[#1e1b4b] dark:text-amber-300">{user?.name ?? "CareSync"}</p>
+          </div>
+          <div className="flex gap-2 lg:mt-5 lg:flex-col">{primary.map(navLink)}</div>
+          <div className="mx-1 h-px w-px shrink-0 bg-slate-200 lg:mx-0 lg:my-3 lg:h-px lg:w-full dark:bg-slate-700" />
+          <p className="hidden px-3 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400 lg:block">Quick Navigation</p>
+          <div className="flex gap-2 lg:mt-1 lg:flex-col">{quickNavigation.map(navLink)}</div>
+        </div>
+      </nav>
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">{children}</main>
+    </div>
+  );
+}

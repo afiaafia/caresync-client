@@ -15,6 +15,7 @@ import {
   recordId,
   type ApiPage,
   type Appointment,
+  type PaymentTransaction,
 } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
@@ -29,6 +30,8 @@ export function AppointmentsList({
 }) {
   const { notify } = useToast();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [search, setSearch] = useState("");
+  const [receiptIds, setReceiptIds] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<ViewFilter>("all");
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(0);
@@ -64,6 +67,28 @@ export function AppointmentsList({
       active = false;
     };
   }, [filter, page, refreshKey]);
+
+  useEffect(() => {
+    if (role !== "user") return undefined;
+    let active = true;
+    apiGet<ApiPage<PaymentTransaction>>("/api/payments?page=1&limit=100")
+      .then((result) => {
+        if (!active) return;
+        const ids: Record<string, string> = {};
+        result.data.forEach((payment) => {
+          if (payment.status !== "paid") return;
+          const appointmentId = typeof payment.appointmentId === "string"
+            ? payment.appointmentId
+            : recordId(payment.appointmentId);
+          if (appointmentId) ids[appointmentId] = recordId(payment);
+        });
+        setReceiptIds(ids);
+      })
+      .catch(() => {
+        if (active) setReceiptIds({});
+      });
+    return () => { active = false; };
+  }, [role, refreshKey]);
 
   const updateStatus = async (appointment: Appointment, status: "cancelled" | "in_progress" | "completed") => {
     const appointmentId = recordId(appointment);
@@ -143,22 +168,55 @@ export function AppointmentsList({
         ))}
       </div>
       <p className="mt-4 text-xs text-slate-500">{total} {total === 1 ? "appointment" : "appointments"}</p>
-      {appointments.length ? (
+      {!compact && (
+        <div className="mt-5">
+          <label className="sr-only" htmlFor="appointment-search">Search appointments</label>
+          <input
+            id="appointment-search"
+            className="field-control mt-0 min-h-11"
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search specialist or status…"
+            type="search"
+            value={search}
+          />
+        </div>
+      )}
+      {appointments.filter((appointment) => {
+        const doctor = populatedDoctor(appointment.doctor);
+        const haystack = [
+          doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : "",
+          doctor?.specialization ?? "",
+          appointment.status,
+          appointment.paymentStatus ?? "unpaid",
+        ].join(" ").toLowerCase();
+        return haystack.includes(search.trim().toLowerCase());
+      }).length ? (
         <ul className="mt-4 space-y-3">
-          {appointments.map((appointment) => {
+          {appointments.filter((appointment) => {
+            const doctor = populatedDoctor(appointment.doctor);
+            const haystack = [
+              doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : "",
+              doctor?.specialization ?? "",
+              appointment.status,
+              appointment.paymentStatus ?? "unpaid",
+            ].join(" ").toLowerCase();
+            return haystack.includes(search.trim().toLowerCase());
+          }).map((appointment) => {
             const doctor = populatedDoctor(appointment.doctor);
             const id = recordId(appointment);
             const isFuture = new Date(appointment.startsAt) > new Date();
             return (
               <li className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" key={id}>
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-950">{doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : role === "user" ? "CareSync specialist" : `Patient ${appointment.patientId}`}</p>
-                    {doctor?.specialization && <p className="mt-1 text-sm text-teal-800">{doctor.specialization}</p>}
+                    {doctor?.specialization && <p className="mt-1 text-sm text-teal-800">Department: {doctor.specialization}</p>}
                     <p className="mt-3 text-sm text-slate-700">{formatDateTime(appointment.startsAt)}</p>
-                    <p className="mt-1 text-xs text-slate-500">{appointment.consultationMode === "online" ? "Online visit" : "In-person visit"} · {appointment.consultationFee === undefined ? "Fee not recorded" : `${appointment.consultationFee} BDT`}</p>
-                    <p className="mt-1 text-xs capitalize text-slate-500">Status: {appointment.status === "booked" && appointment.paymentStatus === "paid" ? "confirmed" : appointment.status === "booked" ? "pending" : appointment.status}{appointment.status === "booked" && !isFuture ? " · scheduled time has passed" : ""}</p>
-                    {role === "user" && appointment.status === "booked" && <p className="mt-1 text-xs text-slate-500">Payment: {appointment.paymentStatus ?? "unpaid"}</p>}
+                    <p className="mt-1 text-xs text-slate-500">{appointment.consultationMode === "online" ? "Online visit" : "In-person visit"} · Fee: {appointment.consultationFee === undefined ? "Not recorded" : `৳${appointment.consultationFee}`}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {role === "user" && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${appointment.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>{appointment.paymentStatus === "paid" ? "Paid" : "Unpaid"}</span>}
+                      <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">{appointment.status === "booked" && appointment.paymentStatus === "paid" ? "confirmed" : appointment.status}</span>
+                    </div>
                     {appointment.reason && <p className="mt-3 text-sm leading-6 text-slate-600">Visit reason: {appointment.reason}</p>}
                     {appointment.cancellationReason && <p className="mt-2 text-sm text-slate-600">Cancellation note: {appointment.cancellationReason}</p>}
                     {role !== "user" && <Link className="mt-3 inline-flex text-sm font-semibold text-teal-800 hover:underline" href={`/medical-records?patientId=${encodeURIComponent(appointment.patientId)}`}>View authorized patient history →</Link>}
@@ -169,7 +227,7 @@ export function AppointmentsList({
                     )}
                   </div>
                   {(appointment.status === "booked" || appointment.status === "in_progress") && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2" aria-label="Appointment actions">
                       {role === "user" && appointment.status === "booked" && isFuture && (
                         <>
                           {appointment.paymentStatus === "pending" && <span className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Payment processing</span>}
@@ -177,6 +235,12 @@ export function AppointmentsList({
                           {appointment.paymentStatus !== "pending" && appointment.paymentStatus !== "paid" && <Link className="rounded-lg bg-teal-800 px-3 py-2 text-sm font-semibold text-white hover:bg-teal-900" href={`/payments/${encodeURIComponent(id)}`}>{appointment.paymentStatus === "failed" ? "Retry payment" : "Pay online"}</Link>}
                           {appointment.paymentStatus !== "pending" && appointment.paymentStatus !== "paid" && <button className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50 disabled:opacity-50" disabled={updatingId !== null} onClick={() => void cancelOwnAppointment(appointment)} type="button">{updatingId === id ? "Cancelling…" : "Cancel appointment"}</button>}
                         </>
+                      )}
+                      {role === "user" && appointment.paymentStatus === "paid" && receiptIds[id] && (
+                        <Link className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" href={`/payments/receipt/${encodeURIComponent(receiptIds[id])}`}>View Receipt</Link>
+                      )}
+                      {role === "user" && appointment.paymentStatus === "paid" && appointment.consultationMode === "online" && (
+                        <button className="rounded-lg bg-[#1e3a8a] px-3 py-2 text-sm font-semibold text-white hover:bg-[#1e1b4b]" onClick={() => notify("The video room is not available yet.", "error")} type="button">Join Video</button>
                       )}
                       {(role === "operator" || role === "admin") && (
                         <>

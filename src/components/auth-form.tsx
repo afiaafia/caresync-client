@@ -137,7 +137,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-3 py-10 sm:px-6">
+    <main className="flex min-h-screen items-center justify-center px-3 py-5 px-4 sm:px-6">
       <section className="w-full max-w-md rounded-[2rem] border border-amber-900/10 bg-white/95 p-7 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-10 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl">
         <Link
           className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-teal-800"
@@ -163,7 +163,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
             <div
               aria-label="Registration role"
-              className="mt-6 grid grid-cols-2 gap-3"
+              className="mt-3 grid grid-cols-2 gap-3"
               role="radiogroup"
             >
               {([
@@ -208,7 +208,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
             <div
               aria-label="Sign-in role"
-              className="mt-6 grid grid-cols-3 rounded-xl bg-slate-100 p-1"
+              className="mt-3 grid grid-cols-3 rounded-xl bg-slate-100 p-1"
               role="tablist"
             >
               {(Object.keys(loginRoleContent) as Array<keyof typeof loginRoleContent>).map((role) => {
@@ -244,7 +244,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </>
         )}
 
-        <form className="mt-7 space-y-5" onSubmit={handleSubmit}>
+        <form className="mt-7 space-y-2.5" onSubmit={handleSubmit}>
           {isRegistration && (
             <label className="block text-sm font-medium text-slate-700">
               Full name

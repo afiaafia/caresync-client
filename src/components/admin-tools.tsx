@@ -78,7 +78,7 @@ function SupportInbox() {
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7">
+    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" id="users">
       <div className="flex items-end justify-between gap-3">
         <div><p className="text-xs font-bold uppercase tracking-[0.15em] text-indigo-800">CareSync support</p><h2 className="mt-2 text-xl font-semibold text-slate-950">Support inbox</h2></div>
         <button className="text-sm font-semibold text-indigo-800 hover:underline" onClick={() => { setLoading(true); setRefreshKey((current) => current + 1); }} type="button">Refresh</button>

@@ -15,7 +15,7 @@ function OperatorDashboardContent() {
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Welcome, Dr. {user?.name}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">Review your appointment queue and manage the availability patients can book.</p>
       </section>
-      <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="schedule">
+      <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="queue">
         <AppointmentsList compact role="operator" />
       </section>
       <OperatorAnalyticsPanel />
