@@ -138,7 +138,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
 
   return (
     <main className="flex min-h-screen items-center justify-center px-3 py-3 px-4 sm:px-6">
-      <section className="w-full max-w-md rounded-[2rem] border border-amber-900/10 bg-white/95 p-4 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-4 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl">
+      <section className={`w-full ${isRegistration ? "max-w-xl" : "max-w-md"} rounded-[2rem] border border-amber-900/10 bg-white/95 p-4 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-4 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl">
         <Link
           className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-teal-800"
           href="/"
@@ -244,74 +244,101 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </>
         )}
 
-        <form className="mt-2 space-y-2.5" onSubmit={handleSubmit}>
-          {isRegistration && (
-            <label className="block text-sm font-medium text-slate-700">
-              Full name
-              <input
-                autoComplete="name"
-                className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-                maxLength={100}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Your name"
-                required
-                value={name}
-              />
-            </label>
-          )}
+        <form className="mt-3 space-y-3" onSubmit={handleSubmit}>
+          {isRegistration ? (
+            <>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Full name
+                  <input
+                    autoComplete="name"
+                    className="mt-1.5 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
+                    maxLength={100}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder="Your name"
+                    required
+                    value={name}
+                  />
+                </label>
 
-          <label className="block text-sm font-medium text-slate-700">
-            Email address
-            <input
-              autoComplete="email"
-              className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              required
-              type="email"
-              value={email}
-            />
-          </label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Email address
+                  <input
+                    autoComplete="email"
+                    className="mt-1.5 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="you@example.com"
+                    required
+                    type="email"
+                    value={email}
+                  />
+                </label>
 
-          <label className="block text-sm font-medium text-slate-700">
-            Password
-            <input
-              autoComplete={isRegistration ? "new-password" : "current-password"}
-              className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-              minLength={isRegistration ? 6 : undefined}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 6 characters"
-              required
-              type="password"
-              value={password}
-            />
-            {isRegistration && (
-              <span className="mt-2 block text-xs leading-5 text-slate-500">
-                Use at least 6 characters, including uppercase and lowercase
-                letters.
-              </span>
-            )}
-          </label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Password
+                  <input
+                    autoComplete="new-password"
+                    className="mt-1.5 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
+                    minLength={6}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="Min 6 chars (A-Z & a-z)"
+                    required
+                    type="password"
+                    value={password}
+                  />
+                </label>
 
-          {isRegistration && (
-            <label className="block text-sm font-medium text-slate-700">
-              Confirm password
-              <input
-                autoComplete="new-password"
-                className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-                minLength={6}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Re-enter your password"
-                required
-                type="password"
-                value={confirmPassword}
-              />
-            </label>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Confirm password
+                  <input
+                    autoComplete="new-password"
+                    className="mt-1.5 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
+                    minLength={6}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    placeholder="Re-enter password"
+                    required
+                    type="password"
+                    value={confirmPassword}
+                  />
+                </label>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Use at least 6 characters, including uppercase and lowercase letters.
+              </p>
+            </>
+          ) : (
+            <>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Email address
+                <input
+                  autoComplete="email"
+                  className="mt-1.5 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  required
+                  type="email"
+                  value={email}
+                />
+              </label>
+
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                Password
+                <input
+                  autoComplete="current-password"
+                  className="mt-1.5 block h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                  required
+                  type="password"
+                  value={password}
+                />
+              </label>
+            </>
           )}
 
           {error && (
             <p
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800"
               role="alert"
             >
               {error}
@@ -319,7 +346,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           )}
 
           <button
-            className="flex w-full items-center justify-center rounded-xl bg-teal-700 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-700/20 disabled:cursor-wait disabled:opacity-60"
+            className="flex h-10 w-full items-center justify-center rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white transition hover:bg-teal-800 focus:outline-none focus:ring-4 focus:ring-teal-700/20 disabled:cursor-wait disabled:opacity-60"
             disabled={isSubmitting}
             type="submit"
           >
@@ -335,7 +362,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </button>
         </form>
 
-        <div className="my-6 flex items-center gap-2" aria-hidden="true">
+        <div className="my-3.5 flex items-center gap-2" aria-hidden="true">
           <span className="h-px flex-1 bg-slate-200" />
           <span className="text-xs font-medium uppercase tracking-wide text-slate-500">
             or
@@ -343,7 +370,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           <span className="h-px flex-1 bg-slate-200" />
         </div>
         <button
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-700/10 disabled:cursor-wait disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white h-10 px-5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-teal-700/10 disabled:cursor-wait disabled:opacity-60"
           disabled={isSubmitting}
           onClick={() => void handleGoogleSignIn()}
           type="button"
