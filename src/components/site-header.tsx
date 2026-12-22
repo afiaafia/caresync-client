@@ -42,6 +42,8 @@ const getHashServerSnapshot = () => "";
 
 export function SiteHeader() {
   const { user, signOut } = useAuth();
+  const pathname = usePathname();
+  const isWorkspaceRoute = Boolean(pathname && (pathname.startsWith("/dashboard") || pathname.startsWith("/appointments") || pathname.startsWith("/profile")));
   const { notify } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -184,6 +186,7 @@ export function SiteHeader() {
     }
   };
 
+  if (isWorkspaceRoute) return null;
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
       <div className="mx-auto mt-3 flex min-h-18 max-w-7xl items-center justify-between gap-5 rounded-[2rem] border border-amber-900/10 bg-white/85 px-4 shadow-[0_12px_35px_rgba(30,27,75,0.08)] backdrop-blur-xl sm:rounded-3xl sm:px-6 dark:border-amber-400/20 dark:bg-[#0D1224]/85">
