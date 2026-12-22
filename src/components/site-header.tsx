@@ -5,7 +5,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Calendar, ChevronDown, LayoutDashboard, LogOut, Moon, Sun, UserCog } from "lucide-react";
 
 import { Avatar } from "@/components/avatar";
 import { useAuth } from "@/context/auth-context";
@@ -52,6 +52,22 @@ export function SiteHeader() {
     () => true,
     () => false,
   );
+  const [navStatus, setNavStatus] = React.useState<{ emoji: string; text: string } | null>(null);
+  React.useEffect(() => {
+    const sync = () => {
+      try {
+        const raw = window.localStorage.getItem("caresync-profile-thought");
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && (p.text || p.emoji)) { setNavStatus({ emoji: p.emoji || "🩺", text: p.text || "" }); return; }
+        }
+      } catch {}
+      setNavStatus(null);
+    };
+    sync();
+    const id = window.setInterval(sync, 2000);
+    return () => window.clearInterval(id);
+  }, []);
   const [signingOut, setSigningOut] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const mobileMenuOpen = mobileMenuOpenForPath === pathname;
@@ -184,39 +200,97 @@ export function SiteHeader() {
                 aria-expanded={accountMenuOpen}
                 aria-controls="account-menu"
                 aria-haspopup="menu"
-                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-3 text-left hover:border-teal-300"
+                className={`group flex items-center gap-2.5 rounded-full border border-amber-900/15 bg-white/95 py-1.5 pl-1.5 pr-3.5 text-left shadow-[0_4px_16px_rgba(30,27,75,0.06)] transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-500/50 hover:shadow-[0_8px_24px_rgba(217,119,6,0.18)] dark:border-amber-400/25 dark:bg-slate-900/95 dark:hover:border-amber-400 ${accountMenuOpen ? "border-amber-500/60 ring-2 ring-amber-400/25" : ""}`}
                 onClick={() => setAccountMenuOpen((open) => !open)}
                 type="button"
               >
-                <Avatar className="size-9 text-sm" image={user.image} name={user.name} />
-                <span className="max-w-32">
-                  <span className="block truncate text-sm font-semibold text-slate-900">{user.name}</span>
-                  <span className="block text-xs text-slate-500">{roleLabels[user.role]}</span>
+                <span className="relative shrink-0">
+                  <Avatar className="size-9 text-sm ring-2 ring-amber-500/35 transition-transform duration-300 group-hover:scale-105 dark:ring-amber-400/40" image={user.image} name={user.name} />
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-0.5 -right-0.5 flex size-3 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow-sm dark:border-slate-900"
+                  />
                 </span>
-                <span aria-hidden="true" className="text-slate-500">⌄</span>
+                <span className="max-w-36">
+                  <span className="block truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-indigo-950 dark:text-white dark:group-hover:text-amber-300">{user.name}</span>
+                  <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-indigo-950/[0.06] px-2 py-0.2 text-[10px] font-bold uppercase tracking-wider text-indigo-900 dark:bg-amber-400/15 dark:text-amber-300">
+                    {navStatus?.text ? `${navStatus.emoji} ${navStatus.text}` : roleLabels[user.role]}
+                  </span>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`size-4 text-slate-400 transition-transform duration-300 group-hover:text-amber-600 dark:text-slate-400 dark:group-hover:text-amber-300 ${accountMenuOpen ? "rotate-180 text-amber-600" : ""}`}
+                />
               </button>
+
               {accountMenuOpen && (
                 <div
                   id="account-menu"
-                  className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
+                  className="absolute right-0 top-full z-50 mt-2.5 w-64 overflow-hidden rounded-3xl border border-amber-900/12 bg-white/95 p-2 shadow-[0_24px_50px_rgba(30,27,75,0.16)] backdrop-blur-xl dark:border-amber-400/20 dark:bg-slate-900/95"
                   role="menu"
                 >
-                  <Link className="menu-link" href={dashboardPaths[user.role]} onClick={() => setAccountMenuOpen(false)} role="menuitem">
-                    {user.role === "operator" ? "Schedule queue" : "Dashboard"}
-                  </Link>
-                  <Link className="menu-link" href={user.role === "user" ? "/appointments" : dashboardPaths[user.role]} onClick={() => setAccountMenuOpen(false)} role="menuitem">
-                    {user.role === "user" ? "My appointments" : "Schedule"}
-                  </Link>
-                  <Link className="menu-link" href="/profile" onClick={() => setAccountMenuOpen(false)} role="menuitem">Profile settings</Link>
-                  <button
-                    className="menu-link w-full text-left text-rose-700 disabled:opacity-50"
-                    disabled={signingOut}
-                    onClick={() => void handleSignOut()}
-                    role="menuitem"
-                    type="button"
-                  >
-                    {signingOut ? "Signing out…" : "Log out"}
-                  </button>
+                  <div className="mb-1.5 rounded-2xl border border-amber-900/10 bg-gradient-to-br from-[#faf9f6] to-[#f3efe6] p-3 dark:border-amber-400/15 dark:from-slate-800/90 dark:to-slate-900">
+                    <div className="flex items-center gap-2.5">
+                      <Avatar className="size-10 shrink-0 text-sm ring-2 ring-amber-500/35" image={user.image} name={user.name} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-slate-950 dark:text-white">{user.name}</p>
+                        <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">{user.email}</p>
+                      </div>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 border-t border-amber-900/10 pt-2 dark:border-slate-700/80">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#1e1b4b] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-slate-950">
+                        {roleLabels[user.role]}
+                      </span>
+                      {navStatus?.text && (
+                        <span className="truncate text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                          {navStatus.emoji} {navStatus.text}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-0.5">
+                    <Link
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition-all duration-200 hover:translate-x-1 hover:bg-indigo-950/[0.05] hover:text-indigo-950 dark:text-slate-200 dark:hover:bg-amber-400/10 dark:hover:text-amber-300"
+                      href={dashboardPaths[user.role]}
+                      onClick={() => setAccountMenuOpen(false)}
+                      role="menuitem"
+                    >
+                      <LayoutDashboard className="size-3.5 text-indigo-700 dark:text-amber-300" />
+                      {user.role === "operator" ? "Schedule queue" : "Dashboard"}
+                    </Link>
+                    <Link
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition-all duration-200 hover:translate-x-1 hover:bg-indigo-950/[0.05] hover:text-indigo-950 dark:text-slate-200 dark:hover:bg-amber-400/10 dark:hover:text-amber-300"
+                      href={user.role === "user" ? "/appointments" : dashboardPaths[user.role]}
+                      onClick={() => setAccountMenuOpen(false)}
+                      role="menuitem"
+                    >
+                      <Calendar className="size-3.5 text-teal-700 dark:text-amber-300" />
+                      {user.role === "user" ? "My appointments" : "Schedule"}
+                    </Link>
+                    <Link
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition-all duration-200 hover:translate-x-1 hover:bg-indigo-950/[0.05] hover:text-indigo-950 dark:text-slate-200 dark:hover:bg-amber-400/10 dark:hover:text-amber-300"
+                      href="/profile"
+                      onClick={() => setAccountMenuOpen(false)}
+                      role="menuitem"
+                    >
+                      <UserCog className="size-3.5 text-amber-700 dark:text-amber-300" />
+                      Profile settings
+                    </Link>
+                  </div>
+
+                  <div className="mt-1.5 border-t border-slate-200/70 pt-1.5 dark:border-slate-800">
+                    <button
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 transition-all duration-200 hover:translate-x-1 hover:bg-rose-50 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                      disabled={signingOut}
+                      onClick={() => void handleSignOut()}
+                      role="menuitem"
+                      type="button"
+                    >
+                      <LogOut className="size-3.5" />
+                      {signingOut ? "Signing out…" : "Log out"}
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
