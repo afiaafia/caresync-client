@@ -365,7 +365,7 @@ function ProfileSettingsForm() {
               onClick={() => setAvatarMenuOpen((open) => !open)}
               type="button"
             >
-              <Pencil className="size-4" />
+              <Pencil className="size-3" />
             </button>
 
             {avatarMenuOpen && (
