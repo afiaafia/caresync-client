@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Eye, Pencil, Trash2, Upload, X } from "lucide-react";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { Avatar } from "@/components/avatar";
@@ -66,6 +67,79 @@ function ProfileSettingsForm() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingDoctor, setSavingDoctor] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const [thoughtOpen, setThoughtOpen] = useState(false);
+  const [thoughtEmoji, setThoughtEmoji] = useState("🩺");
+  const [thoughtText, setThoughtText] = useState("");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("caresync-profile-thought");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.emoji) setThoughtEmoji(parsed.emoji);
+        if (typeof parsed.text === "string") setThoughtText(parsed.text);
+      }
+    } catch {}
+  }, []);
+
+  const saveThought = (emoji: string, text: string) => {
+    setThoughtEmoji(emoji);
+    setThoughtText(text);
+    try {
+      window.localStorage.setItem("caresync-profile-thought", JSON.stringify({ emoji, text }));
+    } catch {}
+  };
+  const [avatarLightboxOpen, setAvatarLightboxOpen] = useState(false);
+  const quickFileInputRef = useRef<HTMLInputElement | null>(null);
+  const avatarContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!avatarMenuOpen && !thoughtOpen) return;
+    const handleOutside = (event: MouseEvent) => {
+      if (avatarContainerRef.current && !avatarContainerRef.current.contains(event.target as Node)) {
+        setAvatarMenuOpen(false);
+        setThoughtOpen(false);
+      }
+    };
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAvatarMenuOpen(false);
+        setThoughtOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [avatarMenuOpen, thoughtOpen]);
+
+  const handleQuickAvatarUpload = async (file: File) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      notify("Choose a JPEG, PNG, or WebP image.", "error");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      notify("Profile image must be 5 MB or smaller.", "error");
+      return;
+    }
+    setAvatarMenuOpen(false);
+    setUploadingAvatar(true);
+    setAvatarUploadProgress(0);
+    try {
+      const result = await apiUpload<{ image: string }>("/api/users/me/avatar", file, setAvatarUploadProgress);
+      setImage(result.image);
+      setDoctor((cur) => (cur ? { ...cur, avatarUrl: result.image } : cur));
+      await refreshSession();
+      notify("Profile photo updated.", "success");
+    } catch (err) {
+      notify(getApiErrorMessage(err), "error");
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarUploadProgress, setAvatarUploadProgress] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -212,8 +286,147 @@ function ProfileSettingsForm() {
       <p className="mt-2 text-sm leading-6 text-slate-600">Keep your account details current. Your email and account role are managed securely by CareSync.</p>
 
       <form className="mt-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={(event) => void saveProfile(event)}>
-        <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-          <Avatar className="size-14 text-lg" image={image.trim()} name={name} />
+        <div className="flex items-center gap-5 border-b border-slate-100 pt-3 pb-5">
+          <div className="relative mt-6 shrink-0" ref={avatarContainerRef}>
+            {/* Floating Thought / Status Bubble (Facebook / GitHub style) */}
+            <div className="absolute -top-8 left-0 z-20 whitespace-nowrap">
+              <button
+                aria-label="Set status or share a thought"
+                className="group relative flex items-center gap-1.5 rounded-full border border-amber-900/15 bg-white/95 px-3 py-1 text-[11px] font-medium text-slate-700 shadow-[0_6px_18px_rgba(30,27,75,0.12)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:text-indigo-950 dark:border-amber-400/25 dark:bg-slate-900/95 dark:text-slate-200 dark:hover:border-amber-400"
+                onClick={() => {
+                  setAvatarMenuOpen(false);
+                  setThoughtOpen((o) => !o);
+                }}
+                type="button"
+              >
+                <span className="text-xs">{thoughtEmoji}</span>
+                <span className="max-w-[125px] truncate">
+                  {thoughtText.trim() || "Add status…"}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1 left-6 size-2 rotate-45 border-b border-r border-amber-900/15 bg-white dark:border-amber-400/25 dark:bg-slate-900"
+                />
+              </button>
+
+              {thoughtOpen && (
+                <div className="absolute left-0 top-full z-40 mt-2 w-64 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-amber-300">
+                    CareSync Status
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {[
+                      { e: "🩺", t: "Consulting" },
+                      { e: "🏠", t: "Working from home" },
+                      { e: "✨", t: "Feeling great" },
+                      { e: "📅", t: "Available today" },
+                      { e: "🌿", t: "Wellness focus" },
+                    ].map((preset) => (
+                      <button
+                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
+                          thoughtText === preset.t
+                            ? "border-indigo-700 bg-indigo-50 font-semibold text-indigo-900 dark:border-amber-400 dark:bg-amber-400/15 dark:text-amber-300"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                        }`}
+                        key={preset.t}
+                        onClick={() => {
+                          saveThought(preset.e, preset.t);
+                          setThoughtOpen(false);
+                        }}
+                        type="button"
+                      >
+                        <span>{preset.e}</span>
+                        <span>{preset.t}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="mt-2.5 flex items-center gap-1.5">
+                    <input
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                      maxLength={40}
+                      onChange={(e) => saveThought(thoughtEmoji, e.target.value)}
+                      placeholder="Set a quick status…"
+                      type="text"
+                      value={thoughtText}
+                    />
+                    {thoughtText && (
+                      <button
+                        className="rounded-xl px-2 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400"
+                        onClick={() => {
+                          saveThought("🩺", "");
+                          setThoughtOpen(false);
+                        }}
+                        type="button"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Avatar className="size-20 text-xl ring-2 ring-amber-500/30 shadow-md" image={image.trim()} name={name} />
+            <input
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void handleQuickAvatarUpload(file);
+                e.target.value = "";
+              }}
+              ref={quickFileInputRef}
+              type="file"
+            />
+            <button
+              aria-label="Edit profile picture"
+              className="absolute -bottom-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full border-[1.5px] border-white bg-[#1e1b4b] text-amber-300 shadow-sm transition-transform duration-200 hover:scale-110 dark:border-slate-900 dark:bg-amber-400 dark:text-slate-950"
+              onClick={() => setAvatarMenuOpen((open) => !open)}
+              type="button"
+            >
+              <Pencil className="size-2.5" />
+            </button>
+
+            {avatarMenuOpen && (
+              <div className="absolute left-0 top-full z-30 mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
+                {image.trim() && (
+                  <button
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                    onClick={() => {
+                      setAvatarMenuOpen(false);
+                      setAvatarLightboxOpen(true);
+                    }}
+                    type="button"
+                  >
+                    <Eye className="size-3.5 text-indigo-700 dark:text-amber-300" />
+                    View Full Photo
+                  </button>
+                )}
+                <button
+                  className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  onClick={() => quickFileInputRef.current?.click()}
+                  type="button"
+                >
+                  <Upload className="size-3.5 text-teal-700 dark:text-amber-300" />
+                  {uploadingAvatar ? "Uploading…" : "Change / Upload Photo"}
+                </button>
+                {image.trim() && (
+                  <button
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
+                    onClick={() => {
+                      setImage("");
+                      setAvatarMenuOpen(false);
+                      notify("Photo cleared. Click Save changes to confirm.", "success");
+                    }}
+                    type="button"
+                  >
+                    <Trash2 className="size-3.5" />
+                    Remove Photo
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
           <div><h2 className="font-semibold text-slate-950">Personal details</h2><p className="text-sm text-slate-600">{profile.email}</p></div>
         </div>
         <label className="block text-sm font-medium text-slate-700">
@@ -321,6 +534,26 @@ function ProfileSettingsForm() {
           </p>
           <button className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={savingDoctor} type="submit">{savingDoctor ? "Saving…" : "Save specialist profile"}</button>
         </form>
+      )}
+      {avatarLightboxOpen && image.trim() && (
+        <div
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          onClick={() => setAvatarLightboxOpen(false)}
+          role="dialog"
+        >
+          <div className="relative max-h-[85vh] max-w-lg overflow-hidden rounded-3xl border border-white/20 bg-slate-900 p-2 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <button
+              aria-label="Close photo preview"
+              className="absolute right-4 top-4 flex size-9 items-center justify-center rounded-full bg-slate-950/75 text-white transition hover:bg-slate-900"
+              onClick={() => setAvatarLightboxOpen(false)}
+              type="button"
+            >
+              <X className="size-4" />
+            </button>
+            <img alt={name || "Profile photo"} className="max-h-[80vh] w-auto rounded-2xl object-contain" src={image.trim()} />
+          </div>
+        </div>
       )}
     </main>
   );
