@@ -249,7 +249,7 @@ export function SiteHeader() {
                 <span className="max-w-36">
                   <span className="block truncate text-sm font-semibold text-slate-900 transition-colors group-hover:text-indigo-950 dark:text-white dark:group-hover:text-amber-300">{user.name}</span>
                   <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-indigo-950/[0.06] px-2 py-0.2 text-[10px] font-bold uppercase tracking-wider text-indigo-900 dark:bg-amber-400/15 dark:text-amber-300">
-                    {navStatus?.text ? `${navStatus.emoji} ${navStatus.text}` : roleLabels[user.role]}
+                    {roleLabels[user.role]}
                   </span>
                 </span>
                 <ChevronDown

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Eye, Pencil, Trash2, Upload, X } from "lucide-react";
+import { CheckCircle2, CloudUpload, Eye, Loader2, Pencil, ShieldCheck, Sparkles, Trash2, Upload, X } from "lucide-react";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { Avatar } from "@/components/avatar";
@@ -149,6 +149,18 @@ function ProfileSettingsForm() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarUploadProgress, setAvatarUploadProgress] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [showUrlField, setShowUrlField] = useState(false);
+
+  const completionFields = [
+    Boolean(name.trim()),
+    Boolean(phone.trim()),
+    Boolean(image.trim()),
+    Boolean(profile?.dateOfBirth),
+    Boolean(profile?.gender && profile.gender !== "prefer_not_to_say"),
+    Boolean(profile?.address?.trim()),
+  ];
+  const profileCompletion = Math.round((completionFields.filter(Boolean).length / completionFields.length) * 100);
   const [error, setError] = useState<string | null>(null);
 
   const loadProfile = useCallback(async () => {
@@ -292,86 +304,32 @@ function ProfileSettingsForm() {
       <p className="mt-2 text-sm leading-6 text-slate-600">Keep your account details current. Your email and account role are managed securely by CareSync.</p>
 
       <form className="mt-7 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8" onSubmit={(event) => void saveProfile(event)}>
-        <div className="flex items-center gap-5 border-b border-slate-100 pt-3 pb-5">
+        <div className="mb-6 rounded-2xl border border-amber-900/12 bg-gradient-to-r from-[#faf9f6] via-white to-[#f4f1ea] p-4 shadow-sm dark:border-amber-400/20 dark:from-slate-800/80 dark:via-slate-900 dark:to-slate-800/80">
+          <div className="flex items-center justify-between gap-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-950 dark:text-amber-300">
+              <Sparkles className="size-3.5 text-amber-600 dark:text-amber-400" />
+              Profile Strength
+            </span>
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${profileCompletion === 100 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-indigo-950/10 text-indigo-950 dark:bg-amber-400/15 dark:text-amber-300"}`}>
+              {profileCompletion === 100 && <CheckCircle2 className="size-3.5" />}
+              {profileCompletion}% Complete
+            </span>
+          </div>
+          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-800">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#1e1b4b] via-indigo-600 to-amber-500 transition-all duration-500 ease-out dark:from-amber-400 dark:to-emerald-400"
+              style={{ width: `${profileCompletion}%` }}
+            />
+          </div>
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+            {profileCompletion === 100
+              ? "🎉 Everything is set! Your profile is ready for instant doctor booking."
+              : "Complete your contact and personal details below for faster appointment booking."}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pt-3 pb-5 dark:border-slate-800">
           <div className="relative mt-6 shrink-0" ref={avatarContainerRef}>
-            {/* Floating Thought / Status Bubble (Facebook / GitHub style) */}
-            <div className="absolute -top-8 left-0 z-20 whitespace-nowrap">
-              <button
-                aria-label="Set status or share a thought"
-                className="group relative flex items-center gap-1.5 rounded-full border border-amber-900/15 bg-white/95 px-3 py-1 text-[11px] font-medium text-slate-700 shadow-[0_6px_18px_rgba(30,27,75,0.12)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-400 hover:text-indigo-950 dark:border-amber-400/25 dark:bg-slate-900/95 dark:text-slate-200 dark:hover:border-amber-400"
-                onClick={() => {
-                  setAvatarMenuOpen(false);
-                  setThoughtOpen((o) => !o);
-                }}
-                type="button"
-              >
-                <span className="text-xs">{thoughtEmoji}</span>
-                <span className="max-w-[125px] truncate">
-                  {thoughtText.trim() || "Add status…"}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-1 left-6 size-2 rotate-45 border-b border-r border-amber-900/15 bg-white dark:border-amber-400/25 dark:bg-slate-900"
-                />
-              </button>
-
-              {thoughtOpen && (
-                <div className="absolute left-0 top-full z-40 mt-2 w-64 rounded-2xl border border-slate-200/90 bg-white/95 p-3 shadow-2xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-amber-300">
-                    CareSync Status
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {[
-                      { e: "🩺", t: "Consulting" },
-                      { e: "💻", t: "Online consultation" },
-                      { e: "✨", t: "Feeling great" },
-                      { e: "📅", t: "Available today" },
-                      { e: "🌿", t: "Wellness focus" },
-                    ].map((preset) => (
-                      <button
-                        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition ${
-                          thoughtText === preset.t
-                            ? "border-indigo-700 bg-indigo-50 font-semibold text-indigo-900 dark:border-amber-400 dark:bg-amber-400/15 dark:text-amber-300"
-                            : "border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-                        }`}
-                        key={preset.t}
-                        onClick={() => {
-                          saveThought(preset.e, preset.t);
-                          setThoughtOpen(false);
-                        }}
-                        type="button"
-                      >
-                        <span>{preset.e}</span>
-                        <span>{preset.t}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-2.5 flex items-center gap-1.5">
-                    <input
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs text-slate-800 outline-none focus:border-indigo-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                      maxLength={40}
-                      onChange={(e) => saveThought(thoughtEmoji, e.target.value)}
-                      placeholder="Set a quick status…"
-                      type="text"
-                      value={thoughtText}
-                    />
-                    {thoughtText && (
-                      <button
-                        className="rounded-xl px-2 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400"
-                        onClick={() => {
-                          saveThought("🩺", "");
-                          setThoughtOpen(false);
-                        }}
-                        type="button"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
             <Avatar className="size-20 text-xl ring-2 ring-amber-500/30 shadow-md" image={image.trim()} name={name} />
             <input
               accept="image/jpeg,image/png,image/webp"
@@ -433,7 +391,11 @@ function ProfileSettingsForm() {
               </div>
             )}
           </div>
-          <div><h2 className="font-semibold text-slate-950">Personal details</h2><p className="text-sm text-slate-600">{profile.email}</p></div>
+          <div className="flex-1 min-w-[180px]"><h2 className="font-semibold text-slate-950 dark:text-white">Personal details</h2><p className="text-sm text-slate-600 dark:text-slate-400">{profile.email}</p></div>
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300">
+            <ShieldCheck className="size-3.5" />
+            {user?.role === "operator" ? "Verified Specialist" : user?.role === "admin" ? "System Administrator" : "Verified Member"}
+          </div>
         </div>
         <label className="block text-sm font-medium text-slate-700">
           Full name
@@ -443,11 +405,37 @@ function ProfileSettingsForm() {
           Phone
           <input autoComplete="tel" className="field-control" maxLength={32} minLength={5} onChange={(event) => setPhone(event.target.value)} placeholder="Add a contact number" value={phone} />
         </label>
-        <label className="block text-sm font-medium text-slate-700">
-          Avatar image URL
-          <input className="field-control" maxLength={2048} onChange={(event) => setImage(event.target.value)} placeholder="https://…" type="url" value={image} />
-          <span className="mt-2 block text-xs leading-5 text-slate-500">Use an existing image URL or upload a JPEG, PNG, or WebP image (maximum 5 MB; upload requires the server&apos;s ImgBB configuration).</span>
-        </label>
+        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">Profile Photo</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Upload a clear photo (JPG, PNG, or WebP, max 5 MB)</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                className="rounded-xl bg-[#1e1b4b] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-900 dark:bg-amber-400 dark:text-slate-950"
+                disabled={uploadingAvatar}
+                onClick={() => quickFileInputRef.current?.click()}
+                type="button"
+              >
+                {uploadingAvatar ? `Uploading ${avatarUploadProgress}%…` : "Upload New Photo"}
+              </button>
+              <button
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                onClick={() => setShowUrlField((v) => !v)}
+                type="button"
+              >
+                {showUrlField ? "Hide Link" : "Use Image Link"}
+              </button>
+            </div>
+          </div>
+          {showUrlField && (
+            <label className="mt-3 block text-xs font-medium text-slate-600 dark:text-slate-300">
+              Paste image link (URL)
+              <input className="field-control mt-1" maxLength={2048} onChange={(event) => setImage(event.target.value)} placeholder="https://…" type="url" value={image} />
+            </label>
+          )}
+        </div>
         <div className="rounded-xl border border-slate-200 bg-white/70 p-4">
           <label className="block text-sm font-medium text-slate-700">Upload a profile image<input accept="image/jpeg,image/png,image/webp" className="field-control" onChange={(event) => {
             const file = event.target.files?.[0] ?? null;
@@ -488,7 +476,7 @@ function ProfileSettingsForm() {
           Address
           <textarea className="field-control min-h-20 resize-y" maxLength={300} onChange={(event) => setProfile({ ...profile, address: event.target.value || null })} value={profile.address ?? ""} />
         </label>
-        <button className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={savingProfile} type="submit">{savingProfile ? "Saving…" : "Save profile"}</button>
+        <button className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50" disabled={savingProfile} type="submit">{savingProfile ? "Saving your details…" : "Save Changes"}</button>
       </form>
 
       {user?.role === "operator" && doctor && (
