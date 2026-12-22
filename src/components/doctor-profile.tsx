@@ -224,55 +224,82 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
             </section>
           </div>
 
-          <aside aria-labelledby="availability-heading" className="h-fit self-start rounded-[2rem] border border-amber-900/15 bg-white/90 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl lg:sticky lg:top-24 sm:p-6 dark:bg-[#0d1428]/90" id="availability">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-xl font-semibold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2>
-              <p className="shrink-0 text-xl font-bold text-[#1e1b4b] dark:text-amber-300">৳{formatMoney(doctor.consultationFee)}</p>
+          <aside aria-labelledby="availability-heading" className="h-fit self-start rounded-[2rem] border border-amber-900/15 bg-white/95 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl lg:sticky lg:top-24 sm:p-6 dark:border-amber-400/20 dark:bg-[#0d1428]/95" id="availability">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+              <h2 className="text-lg font-bold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2>
+              <p className="shrink-0 text-xl font-extrabold text-[#1e1b4b] dark:text-amber-300">৳{formatMoney(doctor.consultationFee)}</p>
             </div>
             {status === "unauthenticated" ? (
               <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900"><Link className="font-semibold underline" href={`/login?next=${encodeURIComponent(`/doctors/${doctorId}`)}`}>Sign in</Link> with a patient account to book.</p>
             ) : status === "authenticated" && user?.role !== "user" ? (
               <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">Appointments can only be booked from a patient account.</p>
             ) : availableSlots.length ? (
-              <div className="mt-5 space-y-4">
-                <div>
-                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">Select Available Date &amp; Time</p>
-                  <div className="mt-2 max-h-48 space-y-2 overflow-y-auto pr-1" role="radiogroup" aria-label="Available consultation slots">
+              <div className="mt-4 space-y-3.5">
+                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+                  <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Select Available Date &amp; Time</p>
+                  <div className="mt-2.5 max-h-52 space-y-2 overflow-y-auto pr-1" role="radiogroup" aria-label="Available consultation slots">
                     {availableSlots.map((slot) => {
                       const id = recordId(slot);
                       const selected = selectedSlotId === id;
+                      const startObj = new Date(slot.startsAt);
+                      const endObj = new Date(slot.endsAt);
+                      const dateStr = startObj.toLocaleDateString("en-CA");
+                      const timeStr = `${startObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })} - ${endObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })}`;
                       return (
-                        <button aria-checked={selected} className={`flex min-h-11 w-full items-center gap-3 rounded-xl border p-2.5 text-left transition-all ${selected ? "border-[#1e3a8a] bg-[#1e3a8a]/[0.07] ring-2 ring-amber-400/45" : "border-slate-200 hover:border-amber-400/50"}`} key={id} onClick={() => setSelectedSlotId(id)} role="radio" type="button">
-                          <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${selected ? "border-[#1e3a8a] bg-[#1e3a8a] text-amber-300" : "border-slate-300"}`}>{selected && <Check className="size-3" />}</span>
-                          <span className="min-w-0 flex-1"><span className="block text-xs font-semibold text-slate-900 dark:text-white">{formatDateTime(slot.startsAt)}</span><span className="text-[10px] text-slate-500">Until {new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(slot.endsAt))}</span></span>
-                          <span className="rounded-full bg-amber-100 px-2 py-1 text-[10px] font-bold text-amber-900">{slot.mode === "online" ? "Online" : "In-Person"}</span>
+                        <button
+                          aria-checked={selected}
+                          className={`flex w-full items-center gap-3 rounded-xl border bg-white px-3 py-2.5 text-left transition-all dark:bg-slate-950/80 ${
+                            selected
+                              ? "border-[#1e3a8a] ring-2 ring-amber-400/45 shadow-sm"
+                              : "border-slate-200/90 hover:border-amber-400/60 dark:border-slate-800"
+                          }`}
+                          key={id}
+                          onClick={() => setSelectedSlotId(id)}
+                          role="radio"
+                          type="button"
+                        >
+                          <span className={`grid size-4 shrink-0 place-items-center rounded-full border ${selected ? "border-[#1e3a8a] bg-[#1e3a8a] text-white" : "border-slate-300 dark:border-slate-600"}`}>
+                            {selected && <span className="size-1.5 rounded-full bg-white" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-xs font-bold text-slate-900 dark:text-white">{dateStr}</span>
+                            <span className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300">
+                              <span className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${slot.mode === "online" ? "bg-sky-500/15 text-sky-700 dark:text-sky-300" : "bg-amber-500/15 text-amber-800 dark:text-amber-300"}`}>
+                                {slot.mode === "online" ? "Online" : "In-Person"}
+                              </span>
+                              <span>{timeStr}</span>
+                            </span>
+                          </span>
+                          <span className="shrink-0 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                            Available
+                          </span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Contact Phone
-                  <input className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white/70 px-3 text-sm outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/45" onChange={(event) => setPhone(event.target.value)} placeholder="+880..." value={phone} />
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">Contact Phone
+                  <input className="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/60" onChange={(event) => setPhone(event.target.value)} placeholder="+880 1XXX-XXXXXX" value={phone} />
                 </label>
 
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Primary Symptoms / Reason for Visit
-                  <span className="relative mt-2 block">
-                    <textarea className="w-full resize-y rounded-xl border border-slate-200/80 bg-white/65 px-3 pb-11 pt-3 text-sm outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/45" maxLength={1000} onChange={(event) => setReason(event.target.value)} placeholder="Brief reason for the visit" rows={2} value={reason} />
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">Primary Symptoms / Reason for Visit
+                  <span className="relative mt-1.5 block">
+                    <textarea className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 pb-9 pt-2.5 text-xs outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/60" maxLength={1000} onChange={(event) => setReason(event.target.value)} placeholder="Describe your primary symptoms…" rows={2} value={reason} />
                     <QuickTextControls value={reason} clearLabel="Clear symptoms" fillLabel="Quick fill symptoms" onClear={() => setReason("")} onFill={() => setReason("Persistent headache and mild fever for the last 2 days; seeking specialist evaluation.")} />
                   </span>
                 </label>
 
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">Relevant Medical History (Optional)
-                  <span className="relative mt-2 block">
-                    <textarea className="w-full resize-y rounded-xl border border-slate-200/80 bg-white/65 px-3 pb-11 pt-3 text-sm outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/45" maxLength={500} onChange={(event) => setMedicalHistory(event.target.value)} placeholder="Conditions, medications, allergies…" rows={2} value={medicalHistory} />
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">Relevant Medical History (Optional)
+                  <span className="relative mt-1.5 block">
+                    <textarea className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 pb-9 pt-2.5 text-xs outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/60" maxLength={500} onChange={(event) => setMedicalHistory(event.target.value)} placeholder="Past conditions, allergies, or current medications…" rows={2} value={medicalHistory} />
                     <QuickTextControls value={medicalHistory} clearLabel="Clear medical history" fillLabel="Quick fill medical history" onClear={() => setMedicalHistory("")} onFill={() => setMedicalHistory("No known chronic conditions or drug allergies; currently taking no regular medication.")} />
                   </span>
                 </label>
 
                 {user?.role === "user" && (
-                  <button className="min-h-11 w-full rounded-xl bg-gradient-to-r from-[#1e1b4b] via-[#1e3a8a] to-[#1e1b4b] px-4 py-3 text-sm font-semibold text-amber-100 shadow-[0_12px_28px_rgba(30,27,75,0.22)] ring-1 ring-amber-400/30 transition-all hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60" disabled={bookingSlot !== null || status !== "authenticated" || !selectedSlotId} onClick={() => void bookSelectedSlot()} type="button">
-                    {bookingSlot ? "Booking…" : doctor.consultationFee > 0 ? "Confirm & Pay via SSLCommerz ✨" : "Confirm Slot & Opening Checkout"}
+                  <button className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1e1b4b] via-[#1e3a8a] to-[#1e1b4b] px-4 py-2.5 text-xs font-bold text-amber-100 shadow-[0_12px_28px_rgba(30,27,75,0.22)] ring-1 ring-amber-400/30 transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60" disabled={bookingSlot !== null || status !== "authenticated" || !selectedSlotId} onClick={() => void bookSelectedSlot()} type="button">
+                    {bookingSlot ? "Securing Slot & Opening Checkout…" : doctor.consultationFee > 0 ? "Securing Slot & Opening Checkout →" : "Confirm Slot & Book"}
                   </button>
                 )}
               </div>
