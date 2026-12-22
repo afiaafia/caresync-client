@@ -187,7 +187,7 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
                 <Heart className={`size-4 ${saved ? "fill-current" : ""}`} />Save
               </button>
               <div className="flex items-start gap-5 pr-20">
-                <div className="h-32 w-28 shrink-0 overflow-hidden rounded-2xl border border-amber-900/15 bg-slate-100 shadow-sm dark:border-amber-400/20">
+                <div className="h-40 w-36 shrink-0 overflow-hidden rounded-2xl border border-amber-900/15 bg-slate-100 shadow-sm dark:border-amber-400/20">
                   {doctor.avatarUrl ? <img alt={`Dr. ${doctor.firstName} ${doctor.lastName}`} className="h-full w-full rounded-2xl object-cover object-top" src={doctor.avatarUrl} /> : <div className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#1e1b4b] to-[#1e3a8a] text-2xl font-semibold text-amber-300">{initials}</div>}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -299,7 +299,7 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
 
                 {user?.role === "user" && (
                   <button className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1e1b4b] via-[#1e3a8a] to-[#1e1b4b] px-4 py-2.5 text-xs font-bold text-amber-100 shadow-[0_12px_28px_rgba(30,27,75,0.22)] ring-1 ring-amber-400/30 transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60" disabled={bookingSlot !== null || status !== "authenticated" || !selectedSlotId} onClick={() => void bookSelectedSlot()} type="button">
-                    {bookingSlot ? "Securing Slot & Opening Checkout…" : doctor.consultationFee > 0 ? "Securing Slot & Opening Checkout →" : "Confirm Slot & Book"}
+                    {bookingSlot ? "Securing Slot & Opening Checkout…" : doctor.consultationFee > 0 ? "Confirm & Book Slot →" : "Confirm Slot & Book"}
                   </button>
                 )}
               </div>
