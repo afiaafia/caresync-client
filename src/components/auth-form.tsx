@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Activity, Upload } from "lucide-react";
+import { Heart, Upload } from "lucide-react";
 import { apiGet, apiPatch, apiPost, recordId, type Department } from "@/lib/api";
 
 import { useAuth } from "@/context/auth-context";
@@ -149,9 +149,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       <section className="w-full max-w-xl rounded-[2rem] border border-amber-900/10 bg-white/95 p-7 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-10 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl">
         {isRegistration ? (
           <div className="text-center">
-            <Link className="mx-auto inline-flex size-10 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 border border-teal-200/80 shadow-sm" href="/">
-              <Activity className="size-5" />
-            </Link>
+            <Link className="mx-auto inline-flex size-10 items-center justify-center rounded-2xl bg-[#1e1b4b] text-amber-300 shadow-sm ring-1 ring-amber-400/30" href="/"><Heart className="size-5" /></Link>
             <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">Create your CareSync Account</h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Register as a Patient to book verified specialists, or as a Doctor / Operator to manage consultations.</p>
             <div aria-label="Registration role" className="mt-3.5 grid grid-cols-2 gap-2.5 text-left" role="radiogroup">
