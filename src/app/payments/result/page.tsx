@@ -16,7 +16,7 @@ export default function PaymentResultPage(props: {
   searchParams: Promise<{ status?: string; paymentId?: string }>;
 }) {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-2xl flex-1 px-4 py-16"><LoadingState label="Checking payment…" /></main>}>
+    <Suspense fallback={<main className="mx-auto flex min-h-[70vh] w-full max-w-[440px] items-center px-4"><LoadingState label="Checking payment…" /></main>}>
       <PaymentResultPageContent searchParams={props.searchParams} />
     </Suspense>
   );

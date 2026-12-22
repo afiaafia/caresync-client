@@ -7,11 +7,9 @@ import {
   Award,
   BriefcaseMedical,
   Building2,
-  Check,
   Heart,
   Languages,
   MapPin,
-  RotateCcw,
   ShieldCheck,
   Sparkles,
   Star,
@@ -25,7 +23,6 @@ import { getApiErrorMessage } from "@/lib/auth-api";
 import {
   apiGet,
   apiPost,
-  formatDateTime,
   formatMoney,
   populatedDepartmentName,
   recordId,
@@ -37,13 +34,11 @@ import {
 const SAVED_DOCTOR_KEY = "caresync-saved-doctors";
 
 function QuickTextControls({
-  value,
   clearLabel,
   fillLabel,
   onClear,
   onFill,
 }: {
-  value: string;
   clearLabel: string;
   fillLabel: string;
   onClear: () => void;
@@ -184,7 +179,7 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
               </button>
               <div className="flex items-start gap-5 pr-20">
                 <div className="h-40 w-36 shrink-0 overflow-hidden rounded-2xl border border-amber-900/15 bg-slate-100 shadow-sm dark:border-amber-400/20">
-                  {doctor.avatarUrl ? <img alt={`Dr. ${doctor.firstName} ${doctor.lastName}`} className="h-full w-full rounded-2xl object-cover object-top" src={doctor.avatarUrl} /> : <div className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#1e1b4b] to-[#1e3a8a] text-2xl font-semibold text-amber-300">{initials}</div>}
+                  {doctor.avatarUrl ? <Avatar alt={`Dr. ${doctor.firstName} ${doctor.lastName}`} className="h-full w-full !rounded-2xl object-cover object-top" image={doctor.avatarUrl} name={`${doctor.firstName} ${doctor.lastName}`} size={144} /> : <div className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#1e1b4b] to-[#1e3a8a] text-2xl font-semibold text-amber-300">{initials}</div>}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap gap-2 pr-16">
@@ -282,14 +277,14 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
                 <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">Primary Symptoms / Reason for Visit
                   <span className="relative mt-1.5 block">
                     <textarea className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 pb-9 pt-2.5 text-xs outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/60" maxLength={1000} onChange={(event) => setReason(event.target.value)} placeholder="Describe your primary symptoms…" rows={2} value={reason} />
-                    <QuickTextControls value={reason} clearLabel="Clear symptoms" fillLabel="Quick fill symptoms" onClear={() => setReason("")} onFill={() => setReason("Persistent headache and mild fever for the last 2 days; seeking specialist evaluation.")} />
+                    <QuickTextControls clearLabel="Clear symptoms" fillLabel="Quick fill symptoms" onClear={() => setReason("")} onFill={() => setReason("Persistent headache and mild fever for the last 2 days; seeking specialist evaluation.")} />
                   </span>
                 </label>
 
                 <label className="block text-xs font-bold text-slate-800 dark:text-slate-200">Relevant Medical History (Optional)
                   <span className="relative mt-1.5 block">
                     <textarea className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 pb-9 pt-2.5 text-xs outline-none focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/60" maxLength={500} onChange={(event) => setMedicalHistory(event.target.value)} placeholder="Past conditions, allergies, or current medications…" rows={2} value={medicalHistory} />
-                    <QuickTextControls value={medicalHistory} clearLabel="Clear medical history" fillLabel="Quick fill medical history" onClear={() => setMedicalHistory("")} onFill={() => setMedicalHistory("No known chronic conditions or drug allergies; currently taking no regular medication.")} />
+                    <QuickTextControls clearLabel="Clear medical history" fillLabel="Quick fill medical history" onClear={() => setMedicalHistory("")} onFill={() => setMedicalHistory("No known chronic conditions or drug allergies; currently taking no regular medication.")} />
                   </span>
                 </label>
 
