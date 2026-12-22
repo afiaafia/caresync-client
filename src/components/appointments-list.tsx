@@ -206,13 +206,13 @@ export function AppointmentsList({
             const id = recordId(appointment);
             const isFuture = new Date(appointment.startsAt) > new Date();
             return (
-              <li className="rounded-2xl border border-slate-200/90 bg-slate-50/80 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900/60">
+              <li className="rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-950">{doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : role === "user" ? "CareSync specialist" : `Patient ${appointment.patientId}`}</p>
-                    {doctor?.specialization && <p className="mt-1 text-sm text-teal-800">Department: {doctor.specialization}</p>}
+                    {doctor?.specialization && <p className="text-xs font-medium text-teal-800">Department: {doctor.specialization}</p>}
                     <p className="mt-1 text-xs font-medium text-slate-700">{formatDateTime(appointment.startsAt)}</p>
-                    <p className="mt-1 text-xs text-slate-500">{appointment.consultationMode === "online" ? "Online visit" : "In-person visit"} · Fee: {appointment.consultationFee === undefined ? "Not recorded" : `৳${appointment.consultationFee}`}</p>
+                    <p className="text-xs text-slate-500">{appointment.consultationMode === "online" ? "Online visit" : "In-person visit"} · Fee: {appointment.consultationFee === undefined ? "Not recorded" : `৳${appointment.consultationFee}`}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       {role === "user" && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${appointment.paymentStatus === "paid" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>{appointment.paymentStatus === "paid" ? "Paid" : "Unpaid"}</span>}
                       <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold capitalize text-slate-700">{appointment.status === "booked" && appointment.paymentStatus === "paid" ? "confirmed" : appointment.status}</span>
