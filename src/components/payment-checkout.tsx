@@ -99,7 +99,7 @@ function CheckoutForm({ appointmentId }: { appointmentId: string }) {
   const amount = appointment.consultationFee ?? doctor?.consultationFee ?? 0;
 
   return (
-    <main className="relative flex-1 overflow-hidden px-3 py-8 sm:px-6 lg:py-4 px-4">
+    <main className="relative flex-1 overflow-hidden px-3 py-3 sm:px-6 lg:py-4 px-4">
       <div aria-hidden="true" className="pointer-events-none absolute left-[8%] top-20 h-72 w-72 rounded-full bg-indigo-500/10 blur-[90px]" />
       <div aria-hidden="true" className="pointer-events-none absolute bottom-16 right-[8%] h-72 w-72 rounded-full bg-amber-400/10 blur-[90px]" />
       <section className="relative mx-auto max-w-[420px] rounded-[2.25rem] border border-amber-900/12 bg-white/90 p-4 shadow-[0_24px_60px_rgba(30,27,75,0.12)] backdrop-blur-2xl sm:p-4 dark:border-amber-400/20 dark:bg-[#0d1428]/90">
