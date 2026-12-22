@@ -139,7 +139,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen w-full min-w-0 overflow-x-hidden bg-[#faf9f6] dark:bg-[#060812]">
-      <aside className="hidden lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:flex lg:flex-col lg:justify-between lg:border-r lg:border-amber-900/12 lg:bg-white/95 lg:p-4 dark:lg:bg-[#0d1428]/95">
+      <aside className="hidden h-fit self-start rounded-[1.75rem] border border-amber-900/12 bg-white/95 p-4 shadow-[0_20px_50px_rgba(30,27,75,0.06)] backdrop-blur-xl lg:sticky lg:top-24 lg:w-64 lg:shrink-0 dark:border-amber-400/20 dark:bg-[#0d1428]/95">
         <div className="min-h-0">
           <div className="border-b border-amber-900/10 pb-4 dark:border-amber-400/15"><Brand /></div>
           <nav aria-label="Workspace navigation" className="mt-5 space-y-1">{primary.map(navLink)}</nav>
@@ -158,24 +158,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
       </nav>
 
       <div className="flex min-w-0 flex-1 flex-col pt-14 lg:pt-0">
-        <header className="h-14 shrink-0 border-b border-amber-900/10 bg-white/80 px-4 backdrop-blur sm:px-6 dark:bg-[#0d1428]/80">
-          <div className="flex h-full items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#1e1b4b] text-sm font-bold text-amber-200 dark:bg-amber-400 dark:text-slate-950">
-                {(user?.name?.trim()[0] ?? "U").toUpperCase()}
-              </span>
-              <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">{user?.name ?? "CareSync User"}</span>
-              <span className="rounded-full bg-amber-400/20 px-2.5 py-1 text-[10px] font-bold text-amber-900 dark:text-amber-300">{roleLabel}</span>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} className="grid size-10 place-items-center rounded-full border border-slate-200 text-slate-700 hover:bg-amber-50 dark:border-slate-700 dark:text-amber-300">
-                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
-              <Link href="/" className="hidden min-h-10 items-center rounded-xl border border-amber-900/15 px-3 text-sm font-semibold text-[#1e1b4b] hover:bg-amber-50 sm:flex dark:border-amber-400/20 dark:text-amber-300">View Public Site ↗</Link>
-            </div>
-          </div>
-        </header>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        
+        <main className="min-w-0 flex-1 [&>*:first-child]:!mt-0">{children}</main>
       </div>
     </div>
   );
