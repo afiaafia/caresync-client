@@ -147,67 +147,35 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   return (
     <main className="flex min-h-screen items-center justify-center px-3 py-10 sm:px-6">
       <section className="w-full max-w-xl rounded-[2rem] border border-amber-900/10 bg-white/95 p-7 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-10 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl">
-        <Link
-          className="inline-flex items-center gap-2 text-sm font-semibold tracking-wide text-teal-800"
-          href="/"
-        >
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-700 text-sm font-bold text-white"
-          >
-            C
-          </span>
-          CareSync
-        </Link>
-
         {isRegistration ? (
-          <>
-            <h1 className="mt-8 text-2xl font-semibold tracking-tight text-slate-950">
-              Create your account
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Choose how you will use CareSync.
-            </p>
-
-            <div
-              aria-label="Registration role"
-              className="mt-6 grid grid-cols-2 gap-3"
-              role="radiogroup"
-            >
+          <div className="text-center">
+            <Link className="mx-auto inline-flex size-10 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 border border-teal-200/80 shadow-sm" href="/">
+              <Activity className="size-5" />
+            </Link>
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">Create your CareSync Account</h1>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Register as a Patient to book verified specialists, or as a Doctor / Operator to manage consultations.</p>
+            <div aria-label="Registration role" className="mt-3.5 grid grid-cols-2 gap-2.5 text-left" role="radiogroup">
               {([
-                ["user", "Patient", "Appointments, records, and care"],
-                ["operator", "Doctor / Specialist", "Consultations and patient care"],
-              ] as const).map(([role, label, description]) => {
+                ["user", "Patient (User)", "Book consultations & AI triage"],
+                ["operator", "Doctor / Specialist", "Publish slots & manage queue"],
+              ] as const).map(([role, label, desc]) => {
                 const selected = registrationRole === role;
                 return (
                   <button
                     aria-checked={selected}
-                    className={`rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-4 focus:ring-teal-700/15 ${
-                      selected
-                        ? "border-teal-700 bg-teal-50 shadow-sm"
-                        : "border-slate-200 bg-white hover:border-slate-300"
-                    }`}
+                    className={`rounded-xl border px-3.5 py-2.5 transition ${selected ? "border-teal-700 bg-teal-50/70 ring-2 ring-teal-700/15" : "border-slate-200 bg-white hover:border-slate-300"}`}
                     key={role}
                     onClick={() => setRegistrationRole(role)}
                     role="radio"
                     type="button"
                   >
-                    <span className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold ${selected ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-700"}`}>
-                      {role === "user" ? "P" : "D"}
-                    </span>
-                    <span className="block text-sm font-semibold text-slate-950">{label}</span>
-                    <span className="mt-1 block text-xs leading-5 text-slate-500">{description}</span>
+                    <span className="block text-xs font-bold text-slate-950">{label}</span>
+                    <span className="block text-[11px] text-slate-500">{desc}</span>
                   </button>
                 );
               })}
             </div>
-
-            <div className="mt-4 rounded-xl border border-teal-100 bg-teal-50 px-4 py-3 text-xs leading-5 text-teal-950">
-              {registrationRole === "operator"
-                ? "Doctors will submit license credentials for admin approval after registration."
-                : "Create a patient account to book appointments and manage your care."}
-            </div>
-          </>
+          </div>
         ) : (
           <>
             <h1 className="mt-8 text-2xl font-semibold tracking-tight text-slate-950">
@@ -275,9 +243,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
                 ? "Creating account…"
                 : "Signing in…"
               : isRegistration
-                ? registrationRole === "operator"
-                  ? "Create doctor account"
-                  : "Create patient account"
+                ? "Create Account"
                 : "Sign in"}
           </button>
         </form>
