@@ -12,6 +12,7 @@ export interface DoctorFilters {
   q?: string;
   department?: string;
   location?: string;
+  saved?: string;
 }
 
 export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilters }) {
@@ -30,6 +31,8 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
   const [sort, setSort] = useState("name_asc");
   const [page, setPage] = useState(1);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const savedOnly = initialFilters.saved === "1";
+  const visibleDoctors = useMemo(() => { if (!savedOnly || typeof window === "undefined") return doctors; try { const ids = JSON.parse(window.localStorage.getItem("caresync-saved-doctors") ?? "[]"); return Array.isArray(ids) ? doctors.filter((d) => ids.includes(recordId(d))) : []; } catch { return []; } }, [doctors, savedOnly]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [pages, setPages] = useState(0);
   const [total, setTotal] = useState(0);
@@ -37,7 +40,7 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
   const [error, setError] = useState<string | null>(null);
 
   const params = useMemo(() => {
-    const search = new URLSearchParams({ page: String(page), limit: "12", sort });
+    const search = new URLSearchParams({ page: String(page), limit: savedOnly ? "100" : "12", sort });
     if (applied.query.trim()) search.set("q", applied.query.trim());
     if (applied.department) search.set("department", applied.department);
     if (applied.location.trim()) search.set("location", applied.location.trim());
@@ -176,10 +179,10 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
         <div className="mt-5"><AsyncStateBoundary state="loading" /></div>
       ) : error ? (
         <div className="mt-5"><AsyncStateBoundary state="error" message={error} /></div>
-      ) : doctors.length ? (
+      ) : visibleDoctors.length ? (
         <>
           <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {doctors.map((doctor) => <DoctorCard doctor={doctor} key={recordId(doctor)} />)}
+            {visibleDoctors.map((doctor) => <DoctorCard doctor={doctor} key={recordId(doctor)} />)}
           </div>
           {pages > 1 && (
             <nav aria-label="Directory pages" className="mt-8 flex items-center justify-center gap-3">
