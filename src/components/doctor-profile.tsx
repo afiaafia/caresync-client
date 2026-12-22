@@ -204,7 +204,7 @@ export function DoctorProfile({
             <p className="rounded-2xl border border-amber-200/50 bg-amber-50/60 p-4 text-xs leading-5 text-amber-950 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100">CareSync is not an emergency service. If you have an urgent medical concern, contact your local emergency service immediately.</p>
           </div>
 
-          <aside aria-labelledby="availability-heading" className="rounded-[2rem] border border-amber-900/15 bg-white/90 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl lg:sticky lg:top-24 sm:p-6 dark:bg-[#0d1428]/90" id="availability">
+          <aside aria-labelledby="availability-heading" className="rounded-[2rem] border border-amber-900/15 bg-white/90 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl self-start h-fit lg:sticky lg:top-24 sm:p-6 dark:bg-[#0d1428]/90" id="availability">
             <div className="flex items-stretch justify-between gap-3">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1e3a8a] dark:text-amber-300">Consultation</p><h2 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2></div>
               <div className="shrink-0 text-right"><p className="text-xl font-bold text-[#1e1b4b] dark:text-amber-300">৳{formatMoney(doctor.consultationFee)}</p></div>
