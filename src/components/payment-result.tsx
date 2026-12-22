@@ -15,7 +15,11 @@ import {
 } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
-function formatSchedule(appointment: Appointment) {
+function formatSchedule(startsAt?: string, endsAt?: string) {
+  if (!startsAt) return "Confirmed Consultation Slot";
+  const startDate = startDate;
+  if (Number.isNaN(startDate.getTime())) return "Confirmed Consultation Slot";
+  const endDate = endsAt ? (endDate && !Number.isNaN(endDate.getTime()) ? endDate : startDate) : null;
   const start = new Date(appointment.startsAt);
   const end = new Date(appointment.endsAt);
   const date = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" }).format(start);
