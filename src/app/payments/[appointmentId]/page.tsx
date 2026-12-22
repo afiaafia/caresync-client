@@ -16,7 +16,7 @@ export default function PaymentCheckoutPage(props: {
   params: Promise<{ appointmentId: string }>;
 }) {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10"><LoadingState label="Preparing secure checkout…" /></main>}>
+    <Suspense fallback={<main className="mx-auto w-full max-w-[390px] flex-1 px-3 py-5"><LoadingState label="Preparing secure checkout…" /></main>}>
       <PaymentCheckoutPageContent params={props.params} />
     </Suspense>
   );
