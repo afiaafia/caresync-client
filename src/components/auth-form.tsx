@@ -149,7 +149,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       <section className="w-full max-w-xl rounded-[2rem] border border-amber-900/10 bg-white/95 p-7 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-10 dark:border-amber-400/15 dark:bg-[#0D1224]/90 dark:backdrop-blur-xl">
         {isRegistration ? (
           <div className="text-center">
-            <Link className="mx-auto inline-flex size-10 items-center justify-center rounded-2xl bg-[#1e1b4b] text-amber-300 shadow-sm ring-1 ring-amber-400/30" href="/"><Heart className="size-5" /></Link>
+            <Link aria-label="CareSync Home" className="group relative mx-auto inline-flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1e1b4b] via-[#1e3a8a] to-[#1e1b4b] text-amber-300 shadow-[0_10px_25px_rgba(30,27,75,0.22)] ring-1 ring-amber-400/40 transition-all duration-300 hover:-translate-y-0.5 hover:scale-105 hover:shadow-[0_14px_32px_rgba(245,158,11,0.25)] hover:ring-amber-300" href="/"><span aria-hidden="true" className="absolute inset-0 rounded-2xl bg-amber-400/15 opacity-0 transition-opacity duration-300 group-hover:opacity-100" /><Heart className="relative size-5 transition-transform duration-300 group-hover:scale-110 group-hover:fill-amber-300/20" /></Link>
             <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-slate-950 dark:text-white">Create your CareSync Account</h1>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Register as a Patient to book verified specialists, or as a Doctor / Operator to manage consultations.</p>
             <div aria-label="Registration role" className="mt-3.5 grid grid-cols-2 gap-2.5 text-left" role="radiogroup">
