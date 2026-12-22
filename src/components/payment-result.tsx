@@ -17,7 +17,7 @@ import { getApiErrorMessage } from "@/lib/auth-api";
 
 function formatSchedule(startsAt?: string, endsAt?: string) {
   if (!startsAt) return "Confirmed Consultation Slot";
-  const startDate = startDate;
+  const startDate = new Date(startsAt);
   if (Number.isNaN(startDate.getTime())) return "Confirmed Consultation Slot";
   const endDate = endsAt ? (endDate && !Number.isNaN(endDate.getTime()) ? endDate : startDate) : null;
   const start = new Date(appointment.startsAt);
