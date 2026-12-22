@@ -110,9 +110,15 @@ function ProfileSettingsForm() {
     };
     document.addEventListener("mousedown", handleOutside);
     document.addEventListener("keydown", handleEsc);
+    const handleBlur = () => {
+      setAvatarMenuOpen(false);
+      setThoughtOpen(false);
+    };
+    window.addEventListener("blur", handleBlur);
     return () => {
       document.removeEventListener("mousedown", handleOutside);
       document.removeEventListener("keydown", handleEsc);
+      window.removeEventListener("blur", handleBlur);
     };
   }, [avatarMenuOpen, thoughtOpen]);
 
