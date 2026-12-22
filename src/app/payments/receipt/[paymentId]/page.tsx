@@ -16,8 +16,10 @@ export default function Page(props: {
   params: Promise<{ paymentId: string }>;
 }) {
   return (
-    <Suspense fallback={<main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10"><LoadingState label="Preparing payment receipt…" /></main>}>
-      <PaymentReceiptPageContent params={props.params} />
-    </Suspense>
+    <div className="receipt-print-page flex min-h-0 flex-1">
+      <Suspense fallback={<main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10"><LoadingState label="Preparing payment receipt…" /></main>}>
+        <PaymentReceiptPageContent params={props.params} />
+      </Suspense>
+    </div>
   );
 }

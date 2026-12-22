@@ -403,8 +403,65 @@ textarea {
 }
 
 @media print {
-  header, footer, nav, button { display: none !important; }
-  body, body *, main, section, div { visibility: visible !important; opacity: 1 !important; backdrop-filter: none !important; }
-  body, main { background: #ffffff !important; color: #0f172a !important; }
-  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  @page {
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  .dark,
+  .dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    color-scheme: light;
+  }
+
+  header,
+  footer,
+  nav,
+  button,
+  .no-print,
+  .no-print * {
+    display: none !important;
+  }
+
+  .receipt-print-page,
+  .receipt-card,
+  .receipt-card * {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+
+  .receipt-print-page {
+    min-height: auto !important;
+    background: #ffffff !important;
+    animation: none !important;
+  }
+
+  .receipt-card {
+    animation: none !important;
+  }
+
+  .receipt-card,
+  .receipt-card * {
+    background: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .receipt-card,
+  .receipt-card * {
+    color: #0f172a !important;
+  }
+
+  .receipt-card {
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 }
