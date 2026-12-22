@@ -95,7 +95,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-6 overflow-x-hidden px-3 py-6 sm:px-6 lg:flex-row lg:items-start lg:py-8">
-      <nav aria-label="Workspace navigation" className="rounded-[1.75rem] border border-amber-900/12 bg-white/95 p-3.5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] backdrop-blur-xl lg:sticky lg:top-24 lg:min-h-[calc(100vh-8rem)] lg:w-64 lg:shrink-0 lg:p-5 dark:border-amber-400/20 dark:bg-[#0d1428]/95">
+      <nav aria-label="Workspace navigation" className="rounded-[1.75rem] border border-amber-900/12 bg-white/95 p-3.5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] backdrop-blur-xl lg:sticky lg:top-28 lg:mt-4 lg:min-h-[calc(100vh-9rem)] lg:w-64 lg:shrink-0 lg:p-5 dark:border-amber-400/20 dark:bg-[#0d1428]/95">
         <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto pb-1 lg:max-h-[calc(100vh-5rem)] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0">
           <div className="hidden lg:block border-b border-amber-900/10 pb-4 dark:border-amber-400/15"><Link href="/" className="flex items-center gap-2.5"><span className="flex size-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#1e1b4b] to-[#2e2a6e] text-xs font-bold text-amber-300">C</span><span className="font-serif text-lg font-bold text-[#1e1b4b] dark:text-amber-300">CareSync</span></Link>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Workspace</p>

@@ -41,7 +41,7 @@ function PatientDashboardContent() {
   const totalPaidAmount = payments.filter((payment) => payment.status === "paid").reduce((total, payment) => total + payment.amount, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pt-4">
       <section className="relative overflow-hidden rounded-[2rem] border border-amber-300/25 bg-gradient-to-br from-[#1e1b4b] via-[#1e3a8a] to-[#0f172a] p-7 text-white shadow-[0_20px_50px_rgba(30,27,75,0.18)] sm:p-9">
         <svg aria-hidden="true" className="absolute inset-y-0 right-0 h-full w-[55%] text-white/[0.07]" fill="none" viewBox="0 0 500 220">
           <path d="M0 118h78l24-52 35 104 38-78 28 26h297" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="7" />
