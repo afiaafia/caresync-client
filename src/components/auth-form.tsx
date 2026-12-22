@@ -252,69 +252,9 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
           </>
         )}
 
-        <form className="mt-7 space-y-5" onSubmit={handleSubmit}><div className={isRegistration ? "grid grid-cols-1 gap-3 sm:grid-cols-2" : "space-y-3"}>{isRegistration && (
-            <label className="block text-sm font-medium text-slate-700">
-              Full name
-              <input
-                autoComplete="name"
-                className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-                maxLength={100}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Your name"
-                required
-                value={name}
-              />
-            </label>
-          )}
+        <form className="mt-3 space-y-2.5" onSubmit={handleSubmit}>
+          {isRegistration ? (<><div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"><label className="block text-xs font-semibold text-slate-700">Full Name *<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-teal-700" onChange={(e)=>setName(e.target.value)} placeholder="Dr. / Patient Name" required value={name}/></label><label className="block text-xs font-semibold text-slate-700">Email Address *<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-teal-700" onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com" required type="email" value={email}/></label><label className="block text-xs font-semibold text-slate-700">Password *<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-teal-700" minLength={6} onChange={(e)=>setPassword(e.target.value)} placeholder="Min 6 chars (A-Z & a-z)" required type="password" value={password}/></label><label className="block text-xs font-semibold text-slate-700">Phone Number<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-teal-700" onChange={(e)=>setPhone(e.target.value)} placeholder="+88017..." value={phone}/></label></div><div><label className="block text-xs font-semibold text-slate-700">Profile Image URL (or Upload via ImgBB)</label><div className="mt-1 flex items-center gap-2"><input className="h-9 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none focus:border-teal-700" onChange={(e)=>setAvatarUrl(e.target.value)} placeholder="https://ibb.co..." value={avatarUrl}/><input accept="image/*" className="hidden" onChange={async(e)=>{const file=e.target.files?.[0];if(!file)return;setUploadingAvatar(true);try{const fd=new FormData();fd.append("image",file);const r=await fetch("/api/upload/avatar",{method:"POST",body:fd});const d=await r.json();if(d?.url)setAvatarUrl(d.url);}finally{setUploadingAvatar(false);}}} ref={fileRef} type="file"/><button className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100" disabled={uploadingAvatar} onClick={()=>fileRef.current?.click()} type="button"><Upload className="size-3.5"/>{uploadingAvatar?"Uploading...":"Upload"}</button></div></div>{registrationRole==="operator"&&(<div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5"><p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Specialist Credentials</p><div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2"><label className="block text-xs font-semibold text-slate-700">Department<select className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-2.5 text-xs outline-none" onChange={(e)=>setDepartmentId(e.target.value)} value={departmentId}>{departments.length?departments.map((d)=><option key={recordId(d)} value={recordId(d)}>{d.name}</option>):<option value="">Cardiology</option>}</select></label><label className="block text-xs font-semibold text-slate-700">Specialty Title<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none" onChange={(e)=>setSpecialization(e.target.value)} placeholder="e.g. Consultant Cardiologist" value={specialization}/></label><label className="block text-xs font-semibold text-slate-700">BMDC / License Number<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none" onChange={(e)=>setLicenseNumber(e.target.value)} placeholder="BMDC-A-12345" value={licenseNumber}/></label><label className="block text-xs font-semibold text-slate-700">Consultation Fee (BDT)<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none" onChange={(e)=>setConsultationFee(e.target.value)} type="number" value={consultationFee}/></label><label className="block text-xs font-semibold text-slate-700">Clinic Affiliation<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none" onChange={(e)=>setClinicAffiliation(e.target.value)} placeholder="Clinic or Hospital Name" value={clinicAffiliation}/></label><label className="block text-xs font-semibold text-slate-700">City<input className="mt-1 block h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs outline-none" onChange={(e)=>setCity(e.target.value)} placeholder="Dhaka" value={city}/></label></div></div>)}</>) : (<><label className="block text-sm font-medium text-slate-700">Email address<input autoComplete="email" className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none focus:border-teal-700" onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com" required type="email" value={email}/></label><label className="block text-sm font-medium text-slate-700">Password<input autoComplete="current-password" className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none focus:border-teal-700" onChange={(e)=>setPassword(e.target.value)} placeholder="At least 6 characters" required type="password" value={password}/></label></>)}
 
-          <label className="block text-sm font-medium text-slate-700">
-            Email address
-            <input
-              autoComplete="email"
-              className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-              required
-              type="email"
-              value={email}
-            />
-          </label>
-
-          <label className="block text-sm font-medium text-slate-700">
-            Password
-            <input
-              autoComplete={isRegistration ? "new-password" : "current-password"}
-              className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-              minLength={isRegistration ? 6 : undefined}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="At least 6 characters"
-              required
-              type="password"
-              value={password}
-            />
-            {isRegistration && (
-              <span className="mt-2 block text-xs leading-5 text-slate-500">
-                Use at least 6 characters, including uppercase and lowercase
-                letters.
-              </span>
-            )}
-          </label>
-
-          {isRegistration && (
-            <label className="block text-sm font-medium text-slate-700">
-              Confirm password
-              <input
-                autoComplete="new-password"
-                className="mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-teal-700 focus:ring-4 focus:ring-teal-700/10"
-                minLength={6}
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                placeholder="Re-enter your password"
-                required
-                type="password"
-                value={confirmPassword}
-              />
-            </label>
-          )}</div>
 
           {error && (
             <p
