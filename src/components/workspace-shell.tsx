@@ -96,7 +96,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-6 overflow-x-hidden px-3 py-6 sm:px-6 lg:flex-row lg:items-start lg:py-8">
-      <nav aria-label="Workspace navigation" className="h-fit self-start rounded-[1.75rem] border border-amber-900/12 bg-white/95 p-3.5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] backdrop-blur-xl lg:sticky lg:top-28 lg:w-64 lg:shrink-0 lg:p-5 dark:border-amber-400/20 dark:bg-[#0d1428]/95">
+      <nav aria-label="Workspace navigation" className="h-fit self-start rounded-[1.75rem] border border-amber-900/12 bg-white/95 p-3.5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] backdrop-blur-xl lg:sticky lg:top-24 -mt-3 lg:w-64 lg:shrink-0 lg:p-5 dark:border-amber-400/20 dark:bg-[#0d1428]/95">
         <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
           <div className="hidden border-b border-amber-900/10 pb-4 lg:block dark:border-amber-400/15">
             <Link href="/" className="group flex items-center gap-2.5">
