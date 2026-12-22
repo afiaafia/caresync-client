@@ -29,7 +29,7 @@ export default function DashboardPage() {
         <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Email</dt><dd className="mt-1 break-all text-sm font-medium text-slate-900">{user?.email}</dd></div>
         <div><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Account role</dt><dd className="mt-1 text-sm font-medium text-slate-900">{user ? roleLabels[user.role] : ""}</dd></div>
       </dl>
-      <Link className="mt-8 inline-flex rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800" href={dashboardPath}>Open my dashboard</Link>
+      <Link className="mt-8 inline-flex rounded-xl bg-gradient-to-r from-[#1e1b4b] via-[#1e3a8a] to-[#1e1b4b] text-amber-100 ring-1 ring-amber-400/30 px-5 py-3 text-sm font-semibold text-white hover:bg-gradient-to-r from-[#1e1b4b] via-[#1e3a8a] to-[#1e1b4b] text-amber-100 ring-1 ring-amber-400/30" href={dashboardPath}>Open my dashboard</Link>
     </section>
   );
 }
