@@ -1,3 +1,4 @@
+export const instant = false;
 import AdminDashboard from "@/components/admin-dashboard";
 
 export default function AdminDashboardPage() {
