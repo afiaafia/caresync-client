@@ -53,6 +53,34 @@ export function SiteHeader() {
     () => false,
   );
   const [navStatus, setNavStatus] = React.useState<{ emoji: string; text: string } | null>(null);
+  const [presenceState, setPresenceState] = React.useState<"online" | "away" | "offline">("online");
+
+  React.useEffect(() => {
+    const updatePresence = () => {
+      if (!user) {
+        setPresenceState("offline");
+        return;
+      }
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        setPresenceState("offline");
+        return;
+      }
+      if (typeof document !== "undefined" && document.hidden) {
+        setPresenceState("away");
+        return;
+      }
+      setPresenceState("online");
+    };
+    updatePresence();
+    window.addEventListener("online", updatePresence);
+    window.addEventListener("offline", updatePresence);
+    document.addEventListener("visibilitychange", updatePresence);
+    return () => {
+      window.removeEventListener("online", updatePresence);
+      window.removeEventListener("offline", updatePresence);
+      document.removeEventListener("visibilitychange", updatePresence);
+    };
+  }, [user]);
   React.useEffect(() => {
     const sync = () => {
       try {
@@ -208,7 +236,14 @@ export function SiteHeader() {
                   <Avatar className="size-9 text-sm ring-2 ring-amber-500/35 transition-transform duration-300 group-hover:scale-105 dark:ring-amber-400/40" image={user.image} name={user.name} />
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-0.5 -right-0.5 flex size-3 items-center justify-center rounded-full border-2 border-white bg-emerald-500 shadow-sm dark:border-slate-900"
+                    title={presenceState === "online" ? "Online now" : presenceState === "away" ? "Away (tab inactive)" : "Offline"}
+                    className={`absolute -bottom-0.5 -right-0.5 flex size-3 items-center justify-center rounded-full border-2 border-white shadow-sm transition-colors duration-300 dark:border-slate-900 ${
+                      presenceState === "online"
+                        ? "bg-emerald-500 ring-2 ring-emerald-400/40"
+                        : presenceState === "away"
+                          ? "bg-amber-400"
+                          : "bg-slate-400"
+                    }`}
                   />
                 </span>
                 <span className="max-w-36">
@@ -238,7 +273,8 @@ export function SiteHeader() {
                       </div>
                     </div>
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-amber-900/10 pt-2 dark:border-slate-700/80">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#1e1b4b] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-slate-950">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1e1b4b] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 dark:bg-amber-400 dark:text-slate-950">
+                        <span className={`size-1.5 rounded-full ${presenceState === "online" ? "bg-emerald-400 animate-pulse" : presenceState === "away" ? "bg-amber-300" : "bg-slate-400"}`} />
                         {roleLabels[user.role]}
                       </span>
                       {navStatus?.text && (
