@@ -9,7 +9,6 @@ import { SiteHeader } from "@/components/site-header";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isWorkspace = pathname.startsWith("/dashboard") || pathname.startsWith("/appointments") || pathname.startsWith("/profile");
   return (
     <>
       {true && (
