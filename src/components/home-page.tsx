@@ -243,7 +243,7 @@ export function HomePage() {
                         <Avatar className="h-20 w-20 shrink-0 rounded-2xl ring-2 ring-amber-500/20" image={doctor.avatarUrl} name={`${doctor.firstName} ${doctor.lastName}`} size="xl" />
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-semibold text-slate-950 dark:text-white">{doctor.isDemo ? "" : "Dr. "}{doctor.firstName} {doctor.lastName}</h3>
+                            <h3 className="font-semibold text-slate-950 dark:text-white">Dr. {doctor.firstName} {doctor.lastName}</h3>
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"><BadgeCheck className="size-3" />★ Verified</span>
                             <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/70 bg-amber-50/90 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">★ {(doctor.averageRating && doctor.averageRating > 0 ? doctor.averageRating : 4.9).toFixed(1)}</span>
                           </div>
@@ -419,7 +419,6 @@ export function HomePage() {
                     <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-xl bg-white text-lg font-semibold text-teal-800 shadow-sm">{["♡", "⌁", "✚", "◉", "◇", "＋"][index % 6]}</span>
                   )}
                   <h3 className="mt-4 font-semibold text-slate-950 group-hover:text-teal-900">{item.name}</h3>
-                  {item.isDemo && <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-amber-900">Demo department</p>}
                   <p className="mt-1 line-clamp-2 text-sm leading-5 text-slate-600">{item.description || `Browse verified ${item.name.toLowerCase()} specialists.`}</p>
                 </Link>
               ))}

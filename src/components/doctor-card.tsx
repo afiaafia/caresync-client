@@ -65,9 +65,7 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
     window.dispatchEvent(new Event("saved-doctors-change"));
   };
 
-  const isDemo = doctor.isDemo === true;
   const isVerified =
-    !isDemo &&
     doctor.verificationStatus === "verified" &&
     doctor.registrationStatus === "approved" &&
     doctor.isActive !== false;
@@ -121,11 +119,6 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
               </span>
             )}
           </div>
-          {isDemo && (
-            <span className="absolute right-3 top-12 rounded-full bg-amber-50/90 px-2.5 py-1 text-[10px] font-bold text-amber-900 backdrop-blur-md">
-              DEMO · unverified
-            </span>
-          )}
           <button
             aria-label="Save specialist"
             aria-pressed={saved}
@@ -187,23 +180,12 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
             ৳{doctor.consultationFee}
           </p>
         </div>
-        {isDemo ? (
-          <button
-            aria-disabled="true"
-            className="cursor-not-allowed rounded-xl bg-slate-200 px-4 py-2 text-xs font-semibold text-slate-500"
-            disabled
-            type="button"
-          >
-            View &amp; Book
-          </button>
-        ) : (
-          <Link
-            className="rounded-xl bg-gradient-to-r from-[#1e1b4b] to-[#1e3a8a] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 dark:from-amber-400 dark:to-amber-500 dark:text-slate-950"
-            href={`/doctors/${recordId(doctor)}`}
-          >
-            View &amp; Book
-          </Link>
-        )}
+        <Link
+          className="rounded-xl bg-gradient-to-r from-[#1e1b4b] to-[#1e3a8a] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 dark:from-amber-400 dark:to-amber-500 dark:text-slate-950"
+          href={`/doctors/${recordId(doctor)}`}
+        >
+          View &amp; Book
+        </Link>
       </div>
     </motion.article>
   );

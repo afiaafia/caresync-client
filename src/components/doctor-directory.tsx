@@ -119,7 +119,7 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
       <MotionSection className="max-w-3xl">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">CareSync directory</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Find a specialist</h1>
-        <p className="mt-3 text-sm leading-6 text-slate-600">Search verified specialist profiles and review real appointment availability. Clearly separated demo profiles are fictional, unverified, and cannot be booked. Consultation fees are listed in BDT.</p>
+        <p className="mt-3 text-sm leading-6 text-slate-600">Search verified specialist profiles, compare clinical credentials, and review real appointment availability. Consultation fees are listed in BDT.</p>
       </MotionSection>
 
       <MotionSection delay={0.08}>

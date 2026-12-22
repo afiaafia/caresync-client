@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { Award, BriefcaseMedical, Building2, Check, Heart, Languages, MapPin, ShieldCheck, Star } from "lucide-react";
+import { Award, BriefcaseMedical, Building2, Check, Heart, Languages, MapPin, RotateCcw, ShieldCheck, Sparkles, Star } from "lucide-react";
 
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
 import { Avatar } from "@/components/avatar";
@@ -26,10 +26,8 @@ const SAVED_DOCTOR_KEY = "caresync-saved-doctors";
 
 export function DoctorProfile({
   doctorId,
-  isDemoProfile = false,
 }: {
   doctorId: string;
-  isDemoProfile?: boolean;
 }) {
   const { user, status } = useAuth();
   const router = useRouter();
@@ -42,16 +40,12 @@ export function DoctorProfile({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [bookingSlot, setBookingSlot] = useState<string | null>(null);
-  const profilePath = isDemoProfile
-    ? `/api/doctors/demo/${encodeURIComponent(doctorId)}`
-    : `/api/doctors/${encodeURIComponent(doctorId)}`;
+  const profilePath = `/api/doctors/${encodeURIComponent(doctorId)}`;
 
   const loadProfile = useCallback(async () => {
     try {
       const doctorData = await apiGet<Doctor>(profilePath);
-      const slotPage = isDemoProfile
-        ? { data: [] as Slot[] }
-        : await apiGet<{ data: Slot[] }>(`/api/doctors/${encodeURIComponent(doctorId)}/slots?limit=100&page=1`);
+      const slotPage = await apiGet<{ data: Slot[] }>(`/api/doctors/${encodeURIComponent(doctorId)}/slots?limit=100&page=1`);
       setDoctor(doctorData);
       setSlots(slotPage.data);
       setError(null);
@@ -60,15 +54,13 @@ export function DoctorProfile({
     } finally {
       setLoading(false);
     }
-  }, [doctorId, isDemoProfile, profilePath]);
+  }, [doctorId, profilePath]);
 
   useEffect(() => {
     let active = true;
     Promise.all([
       apiGet<Doctor>(profilePath),
-      isDemoProfile
-        ? Promise.resolve({ data: [] as Slot[] })
-        : apiGet<{ data: Slot[] }>(`/api/doctors/${encodeURIComponent(doctorId)}/slots?limit=100&page=1`),
+      apiGet<{ data: Slot[] }>(`/api/doctors/${encodeURIComponent(doctorId)}/slots?limit=100&page=1`),
     ])
       .then(([doctorData, slotPage]) => {
         if (!active) return;
@@ -85,7 +77,7 @@ export function DoctorProfile({
     return () => {
       active = false;
     };
-  }, [doctorId, isDemoProfile, profilePath]);
+  }, [doctorId, profilePath]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -114,10 +106,6 @@ export function DoctorProfile({
 
   const bookSelectedSlot = async () => {
     if (!doctor) return;
-    if (doctor.isDemo) {
-      notify("Fictional demo profiles cannot be booked.", "info");
-      return;
-    }
     if (!user || user.role !== "user") {
       notify("Sign in with a patient account to book an appointment.", "info");
       return;
@@ -157,12 +145,6 @@ export function DoctorProfile({
       <div aria-hidden="true" className="pointer-events-none absolute bottom-20 right-[4%] h-80 w-80 rounded-full bg-amber-400/10 blur-[100px]" />
       <div className="relative mx-auto w-full max-w-7xl">
         <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-[#1e3a8a] hover:underline dark:text-amber-300" href="/doctors">← Back to specialists</Link>
-        {doctor.isDemo && (
-          <aside className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950" role="note">
-            <strong>DEMO PROFILE — NOT A REAL CLINICIAN.</strong> This fictional profile has no verified credentials or patient ratings. It is inactive and cannot be booked.
-          </aside>
-        )}
-
         <div className="mt-5 grid items-stretch gap-7 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_430px]">
           <div className="space-y-6">
             <section className="rounded-[2.25rem] border border-amber-900/12 bg-white/75 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-2xl sm:p-8 dark:border-amber-400/20 dark:bg-[#0d1428]/75">
@@ -175,16 +157,14 @@ export function DoctorProfile({
                       <div className="grid h-full w-full place-items-center rounded-2xl bg-gradient-to-br from-[#1e1b4b] to-[#1e3a8a] text-3xl font-semibold text-amber-300">{initials}</div>
                     )}
                   </div>
-                  {!isDemoProfile && (
-                    <button aria-label={saved ? "Remove specialist from saved doctors" : "Save specialist"} aria-pressed={saved} className={`absolute -right-3 -bottom-3 grid size-11 place-items-center rounded-full border backdrop-blur-xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 ${saved ? "border-amber-400 bg-amber-400 text-[#1e1b4b]" : "border-amber-300/60 bg-white/90 text-[#1e3a8a] dark:bg-[#0d1428]/90"}`} onClick={toggleSaved} type="button">
-                      <Heart className={`size-5 ${saved ? "fill-current" : ""}`} />
-                    </button>
-                  )}
+                  <button aria-label={saved ? "Remove specialist from saved doctors" : "Save specialist"} aria-pressed={saved} className={`absolute -right-3 -bottom-3 grid size-11 place-items-center rounded-full border backdrop-blur-xl shadow-lg transition-all duration-300 hover:-translate-y-0.5 ${saved ? "border-amber-400 bg-amber-400 text-[#1e1b4b]" : "border-amber-300/60 bg-white/90 text-[#1e3a8a] dark:bg-[#0d1428]/90"}`} onClick={toggleSaved} type="button">
+                    <Heart className={`size-5 ${saved ? "fill-current" : ""}`} />
+                  </button>
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap gap-2">
                     <span className="rounded-full bg-[#1e1b4b]/10 px-3 py-1 text-xs font-bold text-[#1e3a8a] dark:bg-amber-400/10 dark:text-amber-300">{populatedDepartmentName(doctor.department) || doctor.specialization}</span>
-                    {!doctor.isDemo && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300"><ShieldCheck className="size-3.5" />Verified Specialist</span>}
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300"><ShieldCheck className="size-3.5" />Verified Specialist</span>
                   </div>
                   <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl dark:text-white">Dr. {doctor.firstName} {doctor.lastName}</h1>
                   <p className="mt-1 text-base font-medium text-[#1e3a8a] dark:text-amber-300">{doctor.specialization}</p>
@@ -194,7 +174,7 @@ export function DoctorProfile({
                     <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300"><BriefcaseMedical className="size-4 text-[#1e3a8a] dark:text-amber-300" />{doctor.yearsOfExperience} yrs exp</span>
                   </div>
                   <div className="mt-5 grid gap-3 text-sm text-slate-600 sm:grid-cols-2 dark:text-slate-300">
-                    <div className="flex gap-2"><Award className="mt-0.5 size-4 shrink-0 text-amber-600" /><span><span className="block text-xs text-slate-500">Registration</span>{doctor.isDemo ? "Fictional demo" : doctor.licenseNumber || "Not provided"}</span></div>
+                    <div className="flex gap-2"><Award className="mt-0.5 size-4 shrink-0 text-amber-600" /><span><span className="block text-xs text-slate-500">Registration</span>{doctor.licenseNumber || "Not provided"}</span></div>
                     <div className="flex gap-2"><Building2 className="mt-0.5 size-4 shrink-0 text-amber-600" /><span><span className="block text-xs text-slate-500">Affiliation</span>{doctor.clinicAffiliation || "Not provided"}</span></div>
                     <div className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0 text-amber-600" /><span><span className="block text-xs text-slate-500">Location</span>{doctor.location || "Not provided"}</span></div>
                     <div className="flex gap-2"><Languages className="mt-0.5 size-4 shrink-0 text-amber-600" /><span><span className="block text-xs text-slate-500">Languages</span>{doctor.languages?.join(", ") || "Not provided"}</span></div>
@@ -226,13 +206,11 @@ export function DoctorProfile({
 
           <aside aria-labelledby="availability-heading" className="rounded-[2rem] border border-amber-900/15 bg-white/90 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl lg:sticky lg:top-24 sm:p-6 dark:bg-[#0d1428]/90" id="availability">
             <div className="flex items-stretch justify-between gap-3">
-              <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1e3a8a] dark:text-amber-300">{doctor.isDemo ? "Demonstration profile" : "Consultation"}</p><h2 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2></div>
+              <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1e3a8a] dark:text-amber-300">Consultation</p><h2 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2></div>
               <div className="shrink-0 text-right"><p className="text-xl font-bold text-[#1e1b4b] dark:text-amber-300">৳{formatMoney(doctor.consultationFee)}</p></div>
             </div>
 
-            {doctor.isDemo ? (
-              <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">This is demonstration data. No appointment availability or booking is offered.</p>
-            ) : status === "unauthenticated" ? (
+            {status === "unauthenticated" ? (
               <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900"><Link className="font-semibold underline" href={`/login?next=${encodeURIComponent(`/doctors/${doctorId}`)}`}>Sign in</Link> with a patient account to book.</p>
             ) : status === "authenticated" && user?.role !== "user" ? (
               <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">Appointments can only be booked from a patient account.</p>
@@ -253,7 +231,13 @@ export function DoctorProfile({
                 </div>
                 <label className="mt-5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                   Primary Symptoms / Reason for Visit
-                  <textarea className="mt-2 min-h-24 w-full resize-y rounded-2xl border border-slate-200/80 bg-white/65 px-4 py-3 text-sm outline-none backdrop-blur-xl transition-all focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/45 dark:text-white" maxLength={1000} onChange={(event) => setReason(event.target.value)} placeholder="Share a brief reason for your visit" value={reason} />
+                  <span className="relative mt-2 block">
+                    <textarea className="min-h-24 w-full resize-y rounded-2xl border border-slate-200/80 bg-white/65 px-4 pb-12 pt-3 text-sm outline-none backdrop-blur-xl transition-all focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/45 dark:text-white" maxLength={1000} onChange={(event) => setReason(event.target.value)} placeholder="Share a brief reason for your visit" value={reason} />
+                    <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full border border-amber-400/35 bg-white/85 p-1 shadow-[0_8px_22px_rgba(30,27,75,0.12)] backdrop-blur-xl dark:bg-[#0d1428]/90">
+                      <button aria-label="Quick fill symptoms" className="grid size-8 place-items-center rounded-full text-[#1e3a8a] transition hover:bg-amber-100 hover:text-[#1e1b4b] dark:text-amber-300" onClick={() => setReason("Persistent headache and mild fever for the last 2 days; seeking specialist evaluation.")} type="button"><Sparkles className="size-4" /></button>
+                      <button aria-label="Clear symptoms" className={`grid size-8 place-items-center rounded-full transition ${reason ? "text-rose-600 hover:bg-rose-50" : "pointer-events-none text-slate-300 opacity-50"}`} disabled={!reason} onClick={() => setReason("")} type="button"><RotateCcw className="size-4" /></button>
+                    </span>
+                  </span>
                 </label>
                 {user?.role === "user" ? (
                   <button className="mt-4 min-h-11 w-full rounded-xl bg-gradient-to-r from-[#1e1b4b] via-[#1e3a8a] to-[#1e1b4b] px-4 py-3 text-sm font-semibold text-amber-100 shadow-[0_12px_28px_rgba(30,27,75,0.22)] ring-1 ring-amber-400/30 transition-all duration-300 hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-60" disabled={bookingSlot !== null || status !== "authenticated" || !selectedSlotId} onClick={() => void bookSelectedSlot()} type="button">

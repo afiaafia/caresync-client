@@ -63,7 +63,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
     },
   } as const;
 
-  const fillDemoCredentials = () => {
+  const fillSelectedAccountCredentials = () => {
     const credentials = loginRoleContent[loginRole];
     setEmail(credentials.email);
     setPassword(credentials.password);
@@ -236,10 +236,10 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
             </p>
             <button
               className="mt-1 text-sm font-semibold text-teal-800 underline decoration-teal-800/30 underline-offset-4 hover:decoration-teal-800"
-              onClick={fillDemoCredentials}
+              onClick={fillSelectedAccountCredentials}
               type="button"
             >
-              Fill Demo Credentials
+              Fill selected account credentials
             </button>
           </>
         )}
