@@ -1,11 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { useToast } from "@/components/toast-provider";
-import { apiDelete, apiGet, apiPatch, apiPost, formatDateTime, recordId, type Doctor, type Slot } from "@/lib/api";
+import { apiDelete, apiGet, apiPatch, apiPost, recordId, type Doctor, type Slot } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
+
+const pageSize = 8;
 
 export function SlotManager() {
   const { notify } = useToast();
@@ -19,48 +22,48 @@ export function SlotManager() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
 
   const loadSlots = useCallback(async () => {
-    try {
-      setSlots(await apiGet<Slot[]>("/api/slots/mine"));
-      setError(null);
-    } catch (requestError) {
-      setError(getApiErrorMessage(requestError));
-    } finally {
-      setLoading(false);
-    }
+    setSlots(await apiGet<Slot[]>("/api/slots/mine"));
   }, []);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      apiGet<Slot[]>("/api/slots/mine"),
-      apiGet<Doctor>("/api/doctors/me"),
-    ])
-      .then(([result, doctor]) => {
-        if (active) {
-          setSlots(result);
-          setConsultationFee(String(doctor.consultationFee));
-          const modes: ("online" | "in_person")[] = doctor.consultationModes?.length
-            ? doctor.consultationModes
-            : ["in_person"];
-          setAvailableModes(modes);
-          setMode(modes[0] ?? "in_person");
-          setError(null);
+    const load = async () => {
+      try {
+        let doctor: Doctor;
+        try {
+          doctor = await apiGet<Doctor>("/api/doctors/me");
+        } catch (doctorError) {
+          if (!String(getApiErrorMessage(doctorError)).toLowerCase().includes("not found")) throw doctorError;
+          doctor = await apiPost<Doctor>("/api/doctors/me/ensure", {});
         }
-      })
-      .catch((requestError: unknown) => {
+        const ownSlots = await apiGet<Slot[]>("/api/slots/mine");
+        if (!active) return;
+        setSlots(ownSlots);
+        setConsultationFee(String(doctor.consultationFee ?? 1500));
+        const modes: ("online" | "in_person")[] = doctor.consultationModes?.length
+          ? doctor.consultationModes.filter(
+              (item): item is "online" | "in_person" => item === "online" || item === "in_person",
+            )
+          : ["in_person"];
+        setAvailableModes(modes);
+        setMode(modes[0] ?? "in_person");
+        setError(null);
+      } catch (requestError) {
         if (active) setError(getApiErrorMessage(requestError));
-      })
-      .finally(() => {
+      } finally {
         if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
+      }
     };
+    void load();
+    return () => { active = false; };
   }, []);
 
-  const createSlot = async (event: FormEvent<HTMLFormElement>) => {
+  const submitSlot = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const starts = new Date(startsAt);
     const ends = new Date(endsAt);
@@ -68,19 +71,14 @@ export function SlotManager() {
       notify("Choose a future start time and an end time after it.", "error");
       return;
     }
+    const fee = Number(consultationFee);
+    if (!Number.isFinite(fee) || fee < 0) {
+      notify("Enter a valid consultation fee.", "error");
+      return;
+    }
     setSaving(true);
     try {
-      const fee = Number(consultationFee);
-      if (!Number.isFinite(fee) || fee < 0) {
-        notify("Enter a valid consultation fee.", "error");
-        return;
-      }
-      const body = {
-        startsAt: starts.toISOString(),
-        endsAt: ends.toISOString(),
-        consultationFee: fee,
-        mode,
-      };
+      const body = { startsAt: starts.toISOString(), endsAt: ends.toISOString(), consultationFee: fee, mode };
       if (editingId) {
         await apiPatch<Slot>(`/api/slots/${encodeURIComponent(editingId)}`, body);
         notify("Availability slot updated.", "success");
@@ -90,9 +88,8 @@ export function SlotManager() {
       }
       setStartsAt("");
       setEndsAt("");
-      setConsultationFee((current) => current || "0");
-      setMode(availableModes[0] ?? "in_person");
       setEditingId(null);
+      setFormOpen(false);
       await loadSlots();
     } catch (requestError) {
       notify(getApiErrorMessage(requestError), "error");
@@ -102,24 +99,13 @@ export function SlotManager() {
   };
 
   const editSlot = (slot: Slot) => {
-    const toLocalInput = (value: string) => {
-      const date = new Date(value);
-      return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
-        .toISOString()
-        .slice(0, 16);
-    };
+    const toLocalInput = (value: string) => new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
     setEditingId(recordId(slot));
     setStartsAt(toLocalInput(slot.startsAt));
     setEndsAt(toLocalInput(slot.endsAt));
-    setConsultationFee(String(slot.consultationFee ?? "0"));
-    setMode((availableModes.includes(slot.mode ?? "in_person") ? slot.mode : availableModes[0]) ?? "in_person");
-  };
-
-  const cancelEdit = () => {
-    setEditingId(null);
-    setStartsAt("");
-    setEndsAt("");
-    setMode(availableModes[0] ?? "in_person");
+    setConsultationFee(String(slot.consultationFee ?? consultationFee));
+    setMode(slot.mode ?? availableModes[0] ?? "in_person");
+    setFormOpen(true);
   };
 
   const removeSlot = async (slot: Slot) => {
@@ -132,40 +118,80 @@ export function SlotManager() {
     }
   };
 
+  const filteredSlots = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return slots;
+    return slots.filter((slot) => {
+      const date = new Date(slot.startsAt).toLocaleDateString();
+      return `${date} ${slot.mode === "online" ? "online" : "in-person"} ${slot.status}`.toLowerCase().includes(needle);
+    });
+  }, [query, slots]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredSlots.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const visibleSlots = filteredSlots.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const formatTime = (value: string) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(value));
+  const formatDate = (value: string) => new Intl.DateTimeFormat(undefined, { month: "short", day: "2-digit", year: "numeric" }).format(new Date(value));
+
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" id="slots">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.15em] text-teal-800">Availability</p>
-        <h2 className="mt-2 text-xl font-semibold text-slate-950">Manage appointment slots</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-600">Only future, non-overlapping slots can be added. Booked times cannot be edited or removed.</p>
-      </div>
-      <form className="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]" onSubmit={(event) => void createSlot(event)}>
-        <label className="text-sm font-medium text-slate-700">Starts at<input className="field-control" onChange={(event) => setStartsAt(event.target.value)} required type="datetime-local" value={startsAt} /></label>
-        <label className="text-sm font-medium text-slate-700">Ends at<input className="field-control" onChange={(event) => setEndsAt(event.target.value)} required type="datetime-local" value={endsAt} /></label>
-        <label className="text-sm font-medium text-slate-700">Consultation fee (BDT)<input className="field-control" min="0" onChange={(event) => setConsultationFee(event.target.value)} required step="0.01" type="number" value={consultationFee} /></label>
-        <label className="text-sm font-medium text-slate-700">Visit mode<select className="field-control" onChange={(event) => setMode(event.target.value === "online" ? "online" : "in_person")} value={mode}>{availableModes.map((availableMode) => <option key={availableMode} value={availableMode}>{availableMode === "online" ? "Online" : "In person"}</option>)}</select></label>
-        <div className="flex items-end gap-2">
-          <button className="h-11 w-full rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-50 sm:w-auto" disabled={saving} type="submit">{saving ? "Saving…" : editingId ? "Save changes" : "Add slot"}</button>
-          {editingId && <button className="h-11 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-white" onClick={cancelEdit} type="button">Cancel</button>}
+    <section className="overflow-hidden rounded-[1.75rem] border border-amber-900/10 bg-white shadow-[0_18px_45px_rgba(30,27,75,0.07)] dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="slots">
+      <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800">
+        <div className="flex items-center gap-3">
+          <h2 className="text-xl font-semibold text-[#1e1b4b] dark:text-white">Schedule &amp; Time Slots</h2>
+          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">VERIFIED</span>
         </div>
-      </form>
-      <div className="mt-5">
-        {loading ? <AsyncStateBoundary state="loading" /> : error ? <AsyncStateBoundary state="error" message={error} /> : slots.length ? (
-          <ul className="divide-y divide-slate-100">
-            {slots.map((slot) => (
-              <li className="flex flex-wrap items-center justify-between gap-3 py-4" key={recordId(slot)}>
-                <div><p className="text-sm font-semibold text-slate-900">{formatDateTime(slot.startsAt)}</p><p className="mt-1 text-xs capitalize text-slate-500">{slot.status} · {slot.mode === "online" ? "Online" : "In person"} · {slot.consultationFee ?? "Profile fee"} BDT</p></div>
-                {slot.status === "available" ? (
-                  <div className="flex gap-2">
-                    <button className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" onClick={() => editSlot(slot)} type="button">Edit</button>
-                    <button className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-50" onClick={() => void removeSlot(slot)} type="button">Remove</button>
-                  </div>
-                ) : <span className="text-xs text-slate-500">Booked slots are locked</span>}
-              </li>
-            ))}
-          </ul>
-        ) : <AsyncStateBoundary state="empty" message="Add your first available time to let patients book an appointment." />}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <span className="sr-only">Filter slots</span>
+            <input className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none focus:border-amber-400 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-white" onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Filter date or mode..." value={query} />
+          </label>
+          <button type="button" onClick={() => { setEditingId(null); setStartsAt(""); setEndsAt(""); setFormOpen((open) => !open); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1e1b4b] px-4 text-sm font-semibold text-amber-200 shadow-sm hover:bg-[#27255f]">
+            <Plus className="h-4 w-4" /> Add Slot
+          </button>
+        </div>
       </div>
+
+      {formOpen && (
+        <form className="grid gap-3 border-b border-slate-200 bg-slate-50 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] dark:border-slate-800 dark:bg-slate-900/60" onSubmit={submitSlot}>
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Starts at<input className="field-control" onChange={(event) => setStartsAt(event.target.value)} required type="datetime-local" value={startsAt} /></label>
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Ends at<input className="field-control" onChange={(event) => setEndsAt(event.target.value)} required type="datetime-local" value={endsAt} /></label>
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Fee (BDT)<input className="field-control" min="0" onChange={(event) => setConsultationFee(event.target.value)} required type="number" value={consultationFee} /></label>
+          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Mode<select className="field-control" onChange={(event) => setMode(event.target.value === "online" ? "online" : "in_person")} value={mode}>{availableModes.map((item) => <option key={item} value={item}>{item === "online" ? "Online" : "In-Person"}</option>)}</select></label>
+          <button type="submit" disabled={saving} className="h-11 self-end rounded-xl bg-amber-400 px-4 text-sm font-semibold text-[#1e1b4b] disabled:opacity-50">{saving ? "Saving..." : editingId ? "Save" : "Add"}</button>
+        </form>
+      )}
+
+      <div className="overflow-x-auto">
+        {loading ? <AsyncStateBoundary state="loading" /> : error ? <AsyncStateBoundary state="error" message={error} /> : (
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:bg-slate-900 dark:text-slate-400">
+              <tr><th className="px-5 py-3.5">Date</th><th className="px-4 py-3.5">Time Window</th><th className="px-4 py-3.5">Mode</th><th className="px-4 py-3.5">Fee</th><th className="px-4 py-3.5">Status</th><th className="px-5 py-3.5 text-right">Actions</th></tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              {visibleSlots.map((slot) => (
+                <tr key={recordId(slot)} className="text-slate-700 dark:text-slate-200">
+                  <td className="px-5 py-4 font-medium">{formatDate(slot.startsAt)}</td>
+                  <td className="px-4 py-4">{formatTime(slot.startsAt)} - {formatTime(slot.endsAt)}</td>
+                  <td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${slot.mode === "online" ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-300" : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200"}`}>{slot.mode === "online" ? "Online" : "In-Person"}</span></td>
+                  <td className="px-4 py-4 font-semibold">৳{slot.consultationFee ?? consultationFee}</td>
+                  <td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${slot.status === "booked" ? "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"}`}>{slot.status === "booked" ? "BOOKED" : "AVAILABLE"}</span></td>
+                  <td className="px-5 py-4">
+                    {slot.status === "available" ? <div className="flex justify-end gap-1"><button aria-label="Edit slot" type="button" onClick={() => editSlot(slot)} className="grid size-9 place-items-center rounded-lg text-[#1e3a8a] hover:bg-indigo-50 dark:text-indigo-300"><Pencil className="h-4 w-4" /></button><button aria-label="Delete slot" type="button" onClick={() => void removeSlot(slot)} className="grid size-9 place-items-center rounded-lg text-rose-600 hover:bg-rose-50 dark:text-rose-300"><Trash2 className="h-4 w-4" /></button></div> : <span className="block text-right text-xs text-slate-400">Locked</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      {!loading && !error && (
+        <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+          <span>{filteredSlots.length} slot{filteredSlots.length === 1 ? "" : "s"}</span>
+          <div className="flex items-center gap-2"><button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="grid size-8 place-items-center rounded-lg border border-slate-200 disabled:opacity-40 dark:border-slate-700"><ChevronLeft className="h-4 w-4" /></button><span>Page {safePage} of {pageCount}</span><button type="button" disabled={safePage >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="grid size-8 place-items-center rounded-lg border border-slate-200 disabled:opacity-40 dark:border-slate-700"><ChevronRight className="h-4 w-4" /></button></div>
+        </div>
+      )}
     </section>
   );
 }

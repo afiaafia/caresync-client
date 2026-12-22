@@ -361,7 +361,7 @@ function ProfileSettingsForm() {
             />
             <button
               aria-label="Edit profile picture"
-              className="absolute -bottom-0.5 -right-0.5 !h-auto !w-auto !min-h-0 !min-w-0 !border-0 !bg-transparent !p-0 !shadow-none text-slate-600 transition-colors duration-200 hover:text-[#1e1b4b] dark:text-amber-300"
+              className="absolute -bottom-0.5 -right-0.5 flex !h-5 !w-5 !min-h-0 !min-w-0 items-center justify-center rounded-full border border-slate-300 bg-white !p-0 text-slate-700 shadow-sm hover:border-[#1e1b4b] hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300"
               onClick={() => setAvatarMenuOpen((open) => !open)}
               type="button"
             >
