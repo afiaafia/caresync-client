@@ -42,7 +42,7 @@ const getHashServerSnapshot = () => "";
 
 export function SiteHeader() {
   const { user, signOut } = useAuth();
-  const pathname = usePathname();
+  
   const isWorkspaceRoute = Boolean(pathname && (pathname.startsWith("/dashboard") || pathname.startsWith("/appointments") || pathname.startsWith("/profile")));
   const { notify } = useToast();
   const router = useRouter();
