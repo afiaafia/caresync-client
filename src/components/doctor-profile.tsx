@@ -163,12 +163,12 @@ export function DoctorProfile({
           </aside>
         )}
 
-        <div className="mt-5 grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_430px]">
+        <div className="mt-5 grid items-stretch gap-7 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_430px]">
           <div className="space-y-6">
             <section className="rounded-[2.25rem] border border-amber-900/12 bg-white/75 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-2xl sm:p-8 dark:border-amber-400/20 dark:bg-[#0d1428]/75">
               <div className="flex flex-col gap-6 sm:flex-row">
                 <div className="relative mx-auto shrink-0 sm:mx-0">
-                  <div className="w-full sm:w-64 aspect-[16/10] rounded-2xl object-cover object-top shadow-md border border-amber-900/15">
+                  <div className="w-full sm:w-56 h-56 sm:h-full min-h-[210px] rounded-2xl object-cover object-top shadow-md border border-amber-900/15">
                     {doctor.avatarUrl ? (
                       <Avatar className="h-full w-full !rounded-2xl object-cover object-top" image={doctor.avatarUrl} name={`${doctor.firstName} ${doctor.lastName}`} size={160} />
                     ) : (
@@ -225,7 +225,7 @@ export function DoctorProfile({
           </div>
 
           <aside aria-labelledby="availability-heading" className="rounded-[2rem] border border-amber-900/15 bg-white/90 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl lg:sticky lg:top-24 sm:p-6 dark:bg-[#0d1428]/90" id="availability">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-stretch justify-between gap-3">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1e3a8a] dark:text-amber-300">{doctor.isDemo ? "Demonstration profile" : "Consultation"}</p><h2 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2></div>
               <div className="shrink-0 text-right"><p className="text-xl font-bold text-[#1e1b4b] dark:text-amber-300">৳{formatMoney(doctor.consultationFee)}</p></div>
             </div>
