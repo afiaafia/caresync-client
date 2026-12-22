@@ -309,17 +309,7 @@ textarea {
   }
 }
 
-@media print {
-  header,
-  footer,
-  .no-print {
-    display: none !important;
-  }
 
-  body {
-    background: white;
-  }
-}
 
 @keyframes brand-flow {
   0% { background-position: 0% 50%; }
@@ -410,4 +400,11 @@ textarea {
   border-color: rgba(251, 191, 36, 0.18);
   background: rgba(13, 18, 36, 0.88);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+@media print {
+  header, footer, nav, button { display: none !important; }
+  body, body *, main, section, div { visibility: visible !important; opacity: 1 !important; backdrop-filter: none !important; }
+  body, main { background: #ffffff !important; color: #0f172a !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
