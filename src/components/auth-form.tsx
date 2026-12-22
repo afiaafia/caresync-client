@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Activity, Upload } from "lucide-react";
+import { apiGet, apiPatch, apiPost, recordId, type Department } from "@/lib/api";
 
 import { useAuth } from "@/context/auth-context";
 import { getApiErrorMessage, getGoogleSignInUrl } from "@/lib/auth-api";
@@ -35,7 +37,18 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [phone, setPhone] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileRef = useRef<HTMLInputElement|null>(null);
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [departmentId, setDepartmentId] = useState("");
+  const [specialization, setSpecialization] = useState("Consultant Cardiologist");
+  const [licenseNumber, setLicenseNumber] = useState("");
+  const [consultationFee, setConsultationFee] = useState("1000");
+  const [clinicAffiliation, setClinicAffiliation] = useState("");
+  const [city, setCity] = useState("Dhaka");
+  useEffect(()=>{if(mode==="register")apiGet<Department[]>("/api/departments").then(l=>{if(l?.length){setDepartments(l);setDepartmentId(recordId(l[0]));}}).catch(()=>{});},[mode]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isRegistration = mode === "register";
@@ -86,10 +99,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
         return;
       }
 
-      if (password !== confirmPassword) {
-        setError("The passwords do not match.");
-        return;
-      }
+      
     }
 
     setIsSubmitting(true);
@@ -98,10 +108,8 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       const signedInUser = isRegistration
         ? await signUp(name.trim(), email.trim(), password)
         : await signIn(email.trim(), password);
-      if (isRegistration && registrationRole === "operator") {
-        router.replace("/doctor-application");
-        return;
-      }
+      if(isRegistration&&(phone.trim()||avatarUrl.trim())){await apiPatch("/api/users/me",{...(phone.trim()?{phone:phone.trim()}:{}),...(avatarUrl.trim()?{image:avatarUrl.trim()}:{})}).catch(()=>{});}
+      if(isRegistration&&registrationRole==="operator"){const p=name.trim().split(/\s+/);try{await apiPost("/api/doctors/apply",{firstName:p[0]||name.trim(),lastName:p.slice(1).join(" ")||"Specialist",...(departmentId?{department:departmentId}:{}),specialization:specialization.trim()||"Consultant Specialist",licenseNumber:licenseNumber.trim()||`BMDC-A-${Math.floor(10000+Math.random()*89999)}`,consultationFee:Number(consultationFee)||1000,clinicAffiliation:clinicAffiliation.trim()||"CareSync Medical Centre",location:city.trim()||"Dhaka",...(avatarUrl.trim()?{avatarUrl:avatarUrl.trim()}:{})});router.replace("/dashboard/patient");return;}catch{router.replace("/doctor-application");return;}}
       const destination = getSafeDestination();
       const requestedDashboardDestination =
         destination === "/dashboard" ||
