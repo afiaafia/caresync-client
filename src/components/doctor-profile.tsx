@@ -204,7 +204,7 @@ export function DoctorProfile({
             <p className="rounded-2xl border border-amber-200/50 bg-amber-50/60 p-4 text-xs leading-5 text-amber-950 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100">CareSync is not an emergency service. If you have an urgent medical concern, contact your local emergency service immediately.</p>
           </div>
 
-          <aside aria-labelledby="availability-heading" className="rounded-[2rem] border border-amber-900/15 bg-white/90 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl self-start h-fit lg:sticky lg:top-24 sm:p-6 dark:bg-[#0d1428]/90" id="availability">
+          <aside aria-labelledby="availability-heading" className="rounded-[2rem] border border-amber-900/15 bg-white/90 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl self-start h-fit self-start h-fit lg:sticky lg:top-24 sm:p-6 dark:bg-[#0d1428]/90" id="availability">
             <div className="flex items-stretch justify-between gap-3">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#1e3a8a] dark:text-amber-300">Consultation</p><h2 className="mt-1 text-xl font-semibold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2></div>
               <div className="shrink-0 text-right"><p className="text-xl font-bold text-[#1e1b4b] dark:text-amber-300">৳{formatMoney(doctor.consultationFee)}</p></div>
@@ -232,7 +232,47 @@ export function DoctorProfile({
                 <label className="mt-5 block text-sm font-medium text-slate-700 dark:text-slate-200">
                   Primary Symptoms / Reason for Visit
                   <span className="relative mt-2 block">
-                    <textarea className="min-h-24 w-full resize-y rounded-2xl border border-slate-200/80 bg-white/65 px-4 pb-12 pt-3 text-sm outline-none backdrop-blur-xl transition-all focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/45 dark:text-white" maxLength={1000} onChange={(event) => setReason(event.target.value)} placeholder="Share a brief reason for your visit" value={reason} />
+                    <div className="relative">
+                <textarea className="min-h-24 w-full resize-y rounded-2xl border border-slate-200/80 bg-white/65 px-4 pb-12 pt-3 text-sm outline-none backdrop-blur-xl transition-all focus:border-amber-500/60 focus:ring-4 focus:ring-amber-500/15 dark:border-slate-700 dark:bg-slate-950/45 dark:text-white" maxLength={1000} onChange={(event) => setReason(event.target.value)} placeholder="Share a brief reason for your visit" value={reason} />
+                <div className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full border border-emerald-500/25 bg-white/95 px-1.5 py-0.5 shadow-sm backdrop-blur-sm dark:border-amber-400/25 dark:bg-slate-900/95">
+                  <button
+                    aria-label="Auto-fill sample symptom"
+                    className="flex size-5 items-center justify-center rounded-full bg-teal-600 text-[10px] font-bold text-white transition hover:scale-110 hover:bg-teal-700"
+                    onClick={() => {
+                      const next = symptomPresets[Math.floor(Math.random() * symptomPresets.length)];
+                      const setterMatch = c.match(/onChange={(event)s*=>s*([a-zA-Z0-9_]+)(event.target.value)}/);
+                      if (setterMatch) {
+                        const ta = document.querySelector("textarea");
+                        if (ta) {
+                          const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+                          nativeSetter?.call(ta, next);
+                          ta.dispatchEvent(new Event("input", { bubbles: true }));
+                        }
+                      }
+                    }}
+                    title="Auto-fill symptom note"
+                    type="button"
+                  >
+                    ✨
+                  </button>
+                  <button
+                    aria-label="Clear symptom note"
+                    className="flex size-5 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white transition hover:scale-110 hover:bg-emerald-700"
+                    onClick={() => {
+                      const ta = document.querySelector("textarea");
+                      if (ta) {
+                        const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value")?.set;
+                        nativeSetter?.call(ta, "");
+                        ta.dispatchEvent(new Event("input", { bubbles: true }));
+                      }
+                    }}
+                    title="Clear note"
+                    type="button"
+                  >
+                    G
+                  </button>
+                </div>
+              </div>
                     <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full border border-amber-400/35 bg-white/85 p-1 shadow-[0_8px_22px_rgba(30,27,75,0.12)] backdrop-blur-xl dark:bg-[#0d1428]/90">
                       <button aria-label="Quick fill symptoms" className="grid size-8 place-items-center rounded-full text-[#1e3a8a] transition hover:bg-amber-100 hover:text-[#1e1b4b] dark:text-amber-300" onClick={() => setReason("Persistent headache and mild fever for the last 2 days; seeking specialist evaluation.")} type="button"><Sparkles className="size-4" /></button>
                       <button aria-label="Clear symptoms" className={`grid size-8 place-items-center rounded-full transition ${reason ? "text-rose-600 hover:bg-rose-50" : "pointer-events-none text-slate-300 opacity-50"}`} disabled={!reason} onClick={() => setReason("")} type="button"><RotateCcw className="size-4" /></button>
