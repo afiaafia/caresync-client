@@ -262,6 +262,13 @@ function DepartmentManager() {
 }
 
 function AdminDashboardContent() {
+  const [tab, setTab] = useState("");
+  useEffect(() => {
+    const sync = () => setTab(window.location.hash.replace("#", ""));
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
   const { user } = useAuth();
   return (
     <div className="space-y-6">
@@ -270,12 +277,14 @@ function AdminDashboardContent() {
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Welcome, {user?.name}</h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">Review doctor credentials and manage the departments used by the specialist directory.</p>
       </section>
-      <DoctorApplications />
-      <DepartmentManager />
-      <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
-        <AppointmentsList compact role="admin" />
-      </section>
-      <AdminTools />
+      {(!tab || tab === "approvals") && <DoctorApplications />}
+      {tab === "departments" && <DepartmentManager />}
+      {!tab && (
+        <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
+          <AppointmentsList compact role="admin" />
+        </section>
+      )}
+      {tab === "users" && <AdminTools />}
     </div>
   );
 }

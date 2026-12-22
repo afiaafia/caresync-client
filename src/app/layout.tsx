@@ -1,4 +1,5 @@
 import Script from "next/script";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthProvider } from "@/context/auth-context";
@@ -42,7 +43,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Script id="caresync-theme-init" strategy="afterInteractive">{"(function(){try{var t=localStorage.getItem('caresync-theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}})();"}</Script>
         <ToastProvider>
           <AuthProvider>
-            <SiteShell>{children}</SiteShell>
+            <Suspense fallback={null}>
+              <SiteShell>{children}</SiteShell>
+            </Suspense>
           </AuthProvider>
         </ToastProvider>
       </body>
