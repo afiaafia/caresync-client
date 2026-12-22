@@ -99,48 +99,57 @@ function downloadReceiptPdf(lines: string[], filename: string) {
   const amountLine = lines.find((l) => /\d+\s*BDT/i.test(l)) || "700 BDT";
 
   const cmds: string[] = [
-    // Outer ivory card background & border
-    "0.985 0.98 0.965 rg 36 250 523 552 re f",
-    "0.85 0.72 0.45 RG 1.5 w 36 250 523 552 re S",
-    // Royal Sapphire top banner
-    "0.118 0.106 0.294 rg 36 702 523 100 re f",
-    // Gold accent stripe under header
-    "0.96 0.62 0.04 rg 36 698 523 4 re f",
-    // Brand & Title in header
-    "BT /F2 20 Tf 0.99 0.85 0.45 rg 60 762 Td (CareSync Concierge Health) Tj ET",
-    "BT /F1 11 Tf 0.88 0.91 0.98 rg 60 742 Td (OFFICIAL CONSULTATION PAYMENT RECEIPT) Tj ET",
-    // Emerald PAID pill badge on top right
-    "0.063 0.725 0.506 rg 468 746 68 24 re f",
-    "BT /F2 10 Tf 1 1 1 rg 488 754 Td (PAID) Tj ET",
-    // Status headline
-    "BT /F2 15 Tf 0.118 0.106 0.294 rg 60 664 Td (Payment Confirmed) Tj ET",
-    "BT /F1 10 Tf 0.38 0.42 0.50 rg 60 648 Td (Verified via SSLCommerz Secure Payment Gateway) Tj ET",
-    // Divider line
-    "0.88 0.89 0.92 RG 1 w 60 634 m 535 634 l S",
-    // Left Column: Patient & Transaction
-    "BT /F2 9 Tf 0.55 0.42 0.12 rg 60 612 Td (PATIENT DETAILS) Tj ET",
-    `BT /F2 12 Tf 0.06 0.09 0.16 rg 60 595 Td (${esc(patientName)}) Tj ET`,
-    `BT /F1 10 Tf 0.35 0.40 0.48 rg 60 580 Td (${esc(patientEmail)}) Tj ET`,
-    "BT /F2 9 Tf 0.55 0.42 0.12 rg 60 546 Td (TRANSACTION REFERENCE) Tj ET",
-    `BT /F1 10 Tf 0.06 0.09 0.16 rg 60 530 Td (${esc(txRef)}) Tj ET`,
-    "BT /F2 9 Tf 0.55 0.42 0.12 rg 60 496 Td (PROVIDER REFERENCE) Tj ET",
-    `BT /F1 10 Tf 0.06 0.09 0.16 rg 60 480 Td (${esc(providerRef)}) Tj ET`,
-    // Right Column: Specialist & Date
-    "BT /F2 9 Tf 0.55 0.42 0.12 rg 320 612 Td (CONSULTING SPECIALIST) Tj ET",
-    `BT /F2 12 Tf 0.06 0.09 0.16 rg 320 595 Td (${esc(specialist)}) Tj ET`,
-    "BT /F2 9 Tf 0.55 0.42 0.12 rg 320 546 Td (PAYMENT DATE & TIME) Tj ET",
-    `BT /F1 10 Tf 0.06 0.09 0.16 rg 320 530 Td (${esc(payDate)}) Tj ET`,
-    "BT /F2 9 Tf 0.55 0.42 0.12 rg 320 496 Td (RECEIPT ID) Tj ET",
-    `BT /F1 10 Tf 0.06 0.09 0.16 rg 320 480 Td (${esc(receiptId)}) Tj ET`,
-    // Highlighted Total Paid Box
-    "0.93 0.94 0.98 rg 60 392 475 62 re f",
-    "0.118 0.227 0.541 RG 1 w 60 392 475 62 re S",
-    "BT /F2 10 Tf 0.118 0.106 0.294 rg 78 426 Td (TOTAL AMOUNT PAID) Tj ET",
-    "BT /F1 10 Tf 0.35 0.40 0.48 rg 78 410 Td (Consultation Fee - Verified & Settled) Tj ET",
-    `BT /F2 18 Tf 0.118 0.106 0.294 rg 435 415 Td (${esc(amountLine)}) Tj ET`,
-    // Footer note inside receipt
-    "BT /F1 9 Tf 0.42 0.46 0.53 rg 60 356 Td (Thank you for choosing CareSync. This is a computer-generated official receipt.) Tj ET",
-    "BT /F1 9 Tf 0.42 0.46 0.53 rg 60 342 Td (For clinical support or rescheduling, visit your CareSync Patient Dashboard.) Tj ET",
+    // Compact centered receipt card (x=88, y=380, w=420, h=405)
+    "0.99 0.985 0.97 rg 88 380 420 405 re f",
+    "0.82 0.70 0.45 RG 1.2 w 88 380 420 405 re S",
+    // Compact Royal Sapphire top header
+    "0.118 0.106 0.294 rg 88 725 420 60 re f",
+    "0.96 0.62 0.04 rg 88 722 420 3 re f",
+    "BT /F2 15 Tf 0.99 0.85 0.45 rg 104 758 Td (CareSync Concierge Health) Tj ET",
+    "BT /F1 8.5 Tf 0.88 0.91 0.98 rg 104 743 Td (OFFICIAL CONSULTATION PAYMENT RECEIPT) Tj ET",
+    // Small emerald PAID pill
+    "0.063 0.725 0.506 rg 444 746 48 18 re f",
+    "BT /F2 8.5 Tf 1 1 1 rg 457 752 Td (PAID) Tj ET",
+
+    // Structured 2-column Table Grid (x=104 to 492, w=388, mid=298)
+    "0.84 0.86 0.90 RG 0.8 w",
+    // Row 1: Patient & Specialist (y=656 to 708, h=52)
+    "0.96 0.97 0.99 rg 104 656 388 52 re f",
+    "104 656 388 52 re S",
+    "298 656 m 298 708 l S",
+    "BT /F2 7.5 Tf 0.52 0.40 0.12 rg 112 696 Td (PATIENT DETAILS) Tj ET",
+    `BT /F2 10 Tf 0.06 0.09 0.16 rg 112 682 Td (${esc(patientName)}) Tj ET`,
+    `BT /F1 8 Tf 0.35 0.40 0.48 rg 112 669 Td (${esc(patientEmail)}) Tj ET`,
+    "BT /F2 7.5 Tf 0.52 0.40 0.12 rg 306 696 Td (CONSULTING SPECIALIST) Tj ET",
+    `BT /F2 10 Tf 0.06 0.09 0.16 rg 306 682 Td (${esc(specialist)}) Tj ET`,
+
+    // Row 2: Transaction Ref & Payment Date (y=612 to 656, h=44)
+    "104 612 388 44 re S",
+    "298 612 m 298 656 l S",
+    "BT /F2 7.5 Tf 0.52 0.40 0.12 rg 112 643 Td (TRANSACTION REFERENCE) Tj ET",
+    `BT /F1 8.5 Tf 0.06 0.09 0.16 rg 112 628 Td (${esc(txRef)}) Tj ET`,
+    "BT /F2 7.5 Tf 0.52 0.40 0.12 rg 306 643 Td (PAYMENT DATE & TIME) Tj ET",
+    `BT /F1 8.5 Tf 0.06 0.09 0.16 rg 306 628 Td (${esc(payDate)}) Tj ET`,
+
+    // Row 3: Provider Ref & Receipt ID (y=568 to 612, h=44)
+    "0.96 0.97 0.99 rg 104 568 388 44 re f",
+    "104 568 388 44 re S",
+    "298 568 m 298 612 l S",
+    "BT /F2 7.5 Tf 0.52 0.40 0.12 rg 112 599 Td (PROVIDER REFERENCE) Tj ET",
+    `BT /F1 8.5 Tf 0.06 0.09 0.16 rg 112 584 Td (${esc(providerRef)}) Tj ET`,
+    "BT /F2 7.5 Tf 0.52 0.40 0.12 rg 306 599 Td (RECEIPT ID) Tj ET",
+    `BT /F1 8.5 Tf 0.06 0.09 0.16 rg 306 584 Td (${esc(receiptId)}) Tj ET`,
+
+    // Row 4: Total Amount Paid Box (y=514 to 568, h=54)
+    "0.92 0.94 0.98 rg 104 514 388 54 re f",
+    "0.118 0.227 0.541 RG 1 w 104 514 388 54 re S",
+    "BT /F2 8.5 Tf 0.118 0.106 0.294 rg 114 547 Td (TOTAL AMOUNT PAID) Tj ET",
+    "BT /F1 8 Tf 0.35 0.40 0.48 rg 114 532 Td (Consultation Fee - Verified via SSLCommerz) Tj ET",
+    `BT /F2 14 Tf 0.118 0.106 0.294 rg 422 536 Td (${esc(amountLine)}) Tj ET`,
+
+    // Compact Footer inside card
+    "BT /F1 7.5 Tf 0.42 0.46 0.53 rg 104 492 Td (Computer-generated official CareSync receipt. Valid without signature.) Tj ET",
+    "BT /F1 7.5 Tf 0.42 0.46 0.53 rg 104 480 Td (Manage bookings anytime from your CareSync Patient Dashboard.) Tj ET",
   ];
 
   const stream = cmds.join("\n");
@@ -153,7 +162,7 @@ function downloadReceiptPdf(lines: string[], filename: string) {
     "6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj",
   ];
   let pdf = "%PDF-1.4\n";
-  const offsets: number[] = [0];
+  const offsets: number[] =;
   for (const obj of objects) {
     offsets.push(pdf.length);
     pdf += obj + "\n";
