@@ -361,11 +361,11 @@ function ProfileSettingsForm() {
             />
             <button
               aria-label="Edit profile picture"
-              className="absolute -bottom-3 -right-3 flex size-11 items-center justify-center rounded-full border-2 border-white bg-[#1e1b4b] text-amber-300 shadow-sm transition-transform duration-200 hover:scale-105 dark:border-slate-900 dark:bg-amber-400 dark:text-slate-950"
+              className="absolute -bottom-0.5 -right-0.5 !h-5 !w-5 !min-h-0 !min-w-0 flex items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 shadow-sm transition-transform duration-200 hover:scale-105 hover:border-[#1e1b4b] hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300"
               onClick={() => setAvatarMenuOpen((open) => !open)}
               type="button"
             >
-              <Pencil className="size-3" />
+              <Pencil className="h-3 w-3" strokeWidth={1.75} />
             </button>
 
             {avatarMenuOpen && (
