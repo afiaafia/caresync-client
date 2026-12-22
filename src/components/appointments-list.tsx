@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CalendarDays, Search } from "lucide-react";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { useToast } from "@/components/toast-provider";
@@ -130,7 +131,15 @@ export function AppointmentsList({
       )}
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter appointments">
         {(["all", "booked", "in_progress", "completed", "cancelled"] as const).map((value) => (
-          <button aria-pressed={filter === value} className={`rounded-full px-4 py-2 text-sm font-medium capitalize ${filter === value ? "bg-teal-800 text-white" : "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"}`} key={value} onClick={() => { setPage(1); setFilter(value); setLoading(true); }} type="button">{value === "booked" ? "Upcoming / booked" : value === "in_progress" ? "In progress" : value === "all" ? "All visits" : value}</button>
+          <button
+            aria-pressed={filter === value}
+            className={`rounded-full px-4 py-2 text-sm font-medium transition-all duration-300 ${filter === value ? "bg-gradient-to-r from-[#1e1b4b] to-[#1e3a8a] text-white shadow-[0_8px_20px_rgba(30,58,138,0.22)]" : "border border-slate-200 bg-white text-slate-600 hover:border-amber-300/70 hover:bg-amber-50/50 hover:shadow-[0_6px_18px_rgba(245,158,11,0.12)]"}`}
+            key={value}
+            onClick={() => { setPage(1); setFilter(value); setLoading(true); }}
+            type="button"
+          >
+            {value === "booked" ? "Upcoming / Booked" : value === "in_progress" ? "In Progress" : value === "all" ? "All Visits" : value === "completed" ? "Completed" : "Cancelled"}
+          </button>
         ))}
       </div>
       <p className="mt-4 text-xs text-slate-500">{total} {total === 1 ? "appointment" : "appointments"}</p>
@@ -184,7 +193,12 @@ export function AppointmentsList({
           })}
         </ul>
       ) : (
-        <div className="mt-4"><AsyncStateBoundary state="empty" message={role === "user" ? "When you book a visit with a verified specialist, it will appear here." : "There are no appointments matching this view."} /></div>
+        <div className="mt-5 rounded-[1.5rem] border border-dashed border-amber-300/50 bg-gradient-to-br from-[#1e1b4b]/[0.03] to-amber-50/70 px-5 py-8 text-center">
+          <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-amber-300/50 bg-white text-[#1e3a8a] shadow-sm"><CalendarDays className="h-5 w-5" /></span>
+          <p className="mt-4 text-sm font-semibold text-slate-900">{role === "user" ? "Your care journey starts with one visit." : "No appointments match this view."}</p>
+          <p className="mt-1 text-sm text-slate-500">{role === "user" ? "Book a specialist to see your appointments here." : "Appointments in this status will appear here."}</p>
+          {role === "user" && <Link className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1e1b4b]" href="/doctors"><Search className="h-4 w-4" /> Browse Specialists →</Link>}
+        </div>
       )}
       {pages > 1 && (
         <nav aria-label="Appointment pages" className="mt-5 flex items-center justify-center gap-3">

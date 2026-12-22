@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CreditCard, Search } from "lucide-react";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import {
@@ -81,7 +82,14 @@ export function PaymentHistory({ compact = false }: { compact?: boolean }) {
               })}</tbody>
             </table>
           </div>
-        ) : <AsyncStateBoundary state="empty" message="No payment transactions have been recorded." />}
+        ) : (
+          <div className="rounded-[1.5rem] border border-dashed border-amber-300/50 bg-gradient-to-br from-[#1e1b4b]/[0.03] to-amber-50/70 px-5 py-8 text-center">
+            <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl border border-amber-300/50 bg-white text-[#1e3a8a] shadow-sm"><CreditCard className="h-5 w-5" /></span>
+            <p className="mt-4 text-sm font-semibold text-slate-900">Your payment history starts with a visit.</p>
+            <p className="mt-1 text-sm text-slate-500">Completed specialist bookings and payments will appear here.</p>
+            <Link className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1e1b4b]" href="/doctors"><Search className="h-4 w-4" /> Browse Specialists →</Link>
+          </div>
+        )}
       </div>
       {pages > 1 && <div className="mt-4 flex items-center justify-center gap-3"><button className="rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-40" disabled={page <= 1 || loading} onClick={() => { setLoading(true); setPage((value) => value - 1); }} type="button">Previous</button><span className="text-sm text-slate-600">Page {page} of {pages}</span><button className="rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:opacity-40" disabled={page >= pages || loading} onClick={() => { setLoading(true); setPage((value) => value + 1); }} type="button">Next</button></div>}
     </section>

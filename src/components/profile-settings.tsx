@@ -73,14 +73,17 @@ function ProfileSettingsForm() {
   const [thoughtText, setThoughtText] = useState("");
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("caresync-profile-thought");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.emoji) setThoughtEmoji(parsed.emoji);
-        if (typeof parsed.text === "string") setThoughtText(parsed.text);
-      }
-    } catch {}
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem("caresync-profile-thought");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.emoji) setThoughtEmoji(parsed.emoji);
+          if (typeof parsed.text === "string") setThoughtText(parsed.text);
+        }
+      } catch {}
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const saveThought = (emoji: string, text: string) => {
