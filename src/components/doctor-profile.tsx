@@ -52,7 +52,7 @@ function QuickTextControls({
   return (
     <span className="absolute bottom-2 right-2 flex items-center gap-0.5 rounded-full border border-amber-900/12 bg-white/80 p-0.5 shadow-[0_2px_10px_rgba(30,27,75,0.06)] backdrop-blur-md dark:border-amber-400/20 dark:bg-slate-900/80">
       <button aria-label={fillLabel} className="grid size-6 place-items-center rounded-full text-indigo-900/80 transition hover:bg-indigo-950/10 hover:text-indigo-950 dark:text-amber-300/85 dark:hover:bg-amber-400/15" onClick={onFill} title={fillLabel} type="button"><Sparkles className="size-3" /></button>
-      <button aria-label={clearLabel} className="grid size-6 place-items-center rounded-full text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-500/10 dark:text-emerald-300" onClick={value ? onClear : onFill} title="Quick Fill / Reset" type="button">G</button>
+      <button aria-label={clearLabel} className="grid size-6 place-items-center rounded-full text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-500/10 dark:text-emerald-300" onClick={onClear} title={clearLabel} type="button">G</button>
     </span>
   );
 }
