@@ -50,13 +50,9 @@ function QuickTextControls({
   onFill: () => void;
 }) {
   return (
-    <span className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full border border-amber-400/35 bg-white/90 p-1 shadow-sm backdrop-blur-xl dark:bg-[#0d1428]/90">
-      <button aria-label={fillLabel} className="grid size-7 place-items-center rounded-full text-[#1e3a8a] transition hover:bg-amber-100 dark:text-amber-300" onClick={onFill} type="button">
-        <Sparkles className="size-3.5" />
-      </button>
-      <button aria-label={clearLabel} className={`grid size-7 place-items-center rounded-full transition ${value ? "text-rose-600 hover:bg-rose-50" : "pointer-events-none text-slate-300"}`} disabled={!value} onClick={onClear} type="button">
-        <RotateCcw className="size-3.5" />
-      </button>
+    <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-full border border-emerald-500/30 bg-white/95 px-1.5 py-0.5 shadow-sm dark:bg-slate-900">
+      <button aria-label={fillLabel} className="grid size-5 place-items-center rounded-full bg-teal-600 text-[10px] font-bold text-white transition hover:scale-110" onClick={onFill} title={fillLabel} type="button">✦</button>
+      <button aria-label={clearLabel} className="grid size-5 place-items-center rounded-full bg-emerald-600 text-[10px] font-bold text-white transition hover:scale-110" onClick={onClear} title={clearLabel} type="button">G</button>
     </span>
   );
 }
@@ -224,8 +220,8 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
             </section>
           </div>
 
-          <aside aria-labelledby="availability-heading" className="h-fit self-start rounded-[2rem] border border-amber-900/15 bg-white/95 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl lg:sticky lg:top-24 sm:p-6 dark:border-amber-400/20 dark:bg-[#0d1428]/95" id="availability">
-            <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-4 dark:border-slate-800">
+          <aside aria-labelledby="availability-heading" className="h-fit self-start rounded-[1.75rem] border border-amber-900/15 bg-white/95 p-4 shadow-[0_20px_50px_rgba(30,27,75,0.08)] backdrop-blur-xl lg:sticky lg:top-24 dark:border-amber-400/20 dark:bg-[#0d1428]/95" id="availability">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-3 dark:border-slate-800">
               <h2 className="text-lg font-bold text-slate-950 dark:text-white" id="availability-heading">Book Consultation Slot</h2>
               <p className="shrink-0 text-xl font-extrabold text-[#1e1b4b] dark:text-amber-300">৳{formatMoney(doctor.consultationFee)}</p>
             </div>
@@ -234,10 +230,10 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
             ) : status === "authenticated" && user?.role !== "user" ? (
               <p className="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">Appointments can only be booked from a patient account.</p>
             ) : availableSlots.length ? (
-              <div className="mt-4 space-y-3.5">
+              <div className="mt-3 space-y-2.5">
                 <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-900/60">
                   <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Select Available Date &amp; Time</p>
-                  <div className="mt-2.5 max-h-52 space-y-2 overflow-y-auto pr-1" role="radiogroup" aria-label="Available consultation slots">
+                  <div className="mt-2.5 max-h-44 space-y-1.5 overflow-y-auto pr-1" role="radiogroup" aria-label="Available consultation slots">
                     {availableSlots.map((slot) => {
                       const id = recordId(slot);
                       const selected = selectedSlotId === id;
@@ -248,7 +244,7 @@ export function DoctorProfile({ doctorId }: { doctorId: string }) {
                       return (
                         <button
                           aria-checked={selected}
-                          className={`flex w-full items-center gap-3 rounded-xl border bg-white px-3 py-2.5 text-left transition-all dark:bg-slate-950/80 ${
+                          className={`flex w-full items-center gap-3 rounded-xl border bg-white px-2.5 py-2 text-left transition-all dark:bg-slate-950/80 ${
                             selected
                               ? "border-[#1e3a8a] ring-2 ring-amber-400/45 shadow-sm"
                               : "border-slate-200/90 hover:border-amber-400/60 dark:border-slate-800"
