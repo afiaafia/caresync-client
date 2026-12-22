@@ -99,7 +99,7 @@ function downloadReceiptPdf(lines: string[], filename: string) {
     "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj",
   ];
   let pdf = "%PDF-1.4\n";
-  const offsets =;
+  const offsets: number[] = [0];
   for (const obj of objects) {
     offsets.push(pdf.length);
     pdf += obj + "\n";
