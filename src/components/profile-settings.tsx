@@ -323,7 +323,7 @@ function ProfileSettingsForm() {
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {[
                       { e: "🩺", t: "Consulting" },
-                      { e: "🏠", t: "Working from home" },
+                      { e: "💻", t: "Online consultation" },
                       { e: "✨", t: "Feeling great" },
                       { e: "📅", t: "Available today" },
                       { e: "🌿", t: "Wellness focus" },
