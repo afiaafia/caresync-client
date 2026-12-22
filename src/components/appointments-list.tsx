@@ -191,7 +191,7 @@ export function AppointmentsList({
         ].join(" ").toLowerCase();
         return haystack.includes(search.trim().toLowerCase());
       }).length ? (
-        <ul className="mt-3 grid grid-cols-1 gap-2.5 xl:grid-cols-2">
+        <ul className="mt-3 space-y-2">
           {appointments.filter((appointment) => {
             const doctor = populatedDoctor(appointment.doctor);
             const haystack = [
@@ -225,7 +225,6 @@ export function AppointmentsList({
                         {appointment.patientRating ? <p className="text-sm font-medium text-teal-900">Your rating: {appointment.patientRating} / 5</p> : <div className="mt-3 space-y-3"><div className="flex flex-wrap items-center gap-2"><label className="text-sm font-medium text-slate-700" htmlFor={`rating-${id}`}>Rate your visit</label><select className="field-control mt-0 w-24 py-2" id={`rating-${id}`} onChange={(event) => setRatings((current) => ({ ...current, [id]: event.target.value }))} value={ratings[id] ?? ""}><option value="">Choose</option>{[1, 2, 3, 4, 5].map((score) => <option key={score} value={score}>{score} / 5</option>)}</select></div><label className="block text-sm font-medium text-slate-700">Optional review<textarea className="field-control min-h-20 resize-y" maxLength={1000} onChange={(event) => setReviews((current) => ({ ...current, [id]: event.target.value }))} value={reviews[id] ?? ""} /></label><label className="flex items-start gap-2 text-xs leading-5 text-slate-600"><input checked={publishReviews[id] ?? false} className="mt-1" onChange={(event) => setPublishReviews((current) => ({ ...current, [id]: event.target.checked }))} type="checkbox" />I agree that my review text may be shared publicly without my name.</label><button className="rounded-lg border border-teal-200 px-3 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50 disabled:opacity-50" disabled={!ratings[id] || ratingId !== null} onClick={() => void submitRating(appointment, Number(ratings[id]))} type="button">{ratingId === id ? "Saving…" : "Submit rating"}</button></div>}
                       </div>
                     )}
-                  </div>
                   {(appointment.status === "booked" || appointment.status === "in_progress") && (
                     <div className="flex flex-wrap gap-2" aria-label="Appointment actions">
                       {role === "user" && appointment.status === "booked" && isFuture && (
@@ -251,8 +250,7 @@ export function AppointmentsList({
                       )}
                     </div>
                   )}
-                </div>
-              </li>
+                </div></div></li>
             );
           })}
         </ul>
