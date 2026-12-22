@@ -191,7 +191,7 @@ export function AppointmentsList({
         ].join(" ").toLowerCase();
         return haystack.includes(search.trim().toLowerCase());
       }).length ? (
-        <ul className="mt-3 space-y-2">
+        <ul className="mt-3 grid grid-cols-1 gap-2.5 xl:grid-cols-2">
           {appointments.filter((appointment) => {
             const doctor = populatedDoctor(appointment.doctor);
             const haystack = [
@@ -206,7 +206,7 @@ export function AppointmentsList({
             const id = recordId(appointment);
             const isFuture = new Date(appointment.startsAt) > new Date();
             return (
-              <li className="rounded-2xl border border-slate-200/90 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60" key={id}>
+              <li className="rounded-2xl border border-slate-200/90 bg-slate-50/80 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900/60">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-slate-950">{doctor ? `Dr. ${doctor.firstName} ${doctor.lastName}` : role === "user" ? "CareSync specialist" : `Patient ${appointment.patientId}`}</p>
