@@ -32,12 +32,34 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
   const [page, setPage] = useState(1);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const savedOnly = initialFilters.saved === "1";
-  const visibleDoctors = useMemo(() => { if (!savedOnly || typeof window === "undefined") return doctors; try { const ids = JSON.parse(window.localStorage.getItem("caresync-saved-doctors") ?? "[]"); return Array.isArray(ids) ? doctors.filter((d) => ids.includes(recordId(d))) : []; } catch { return []; } }, [doctors, savedOnly]);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
+  const visibleDoctors = useMemo(() => {
+    if (!savedOnly) return doctors;
+    return doctors.filter((doctor) => savedIds.includes(recordId(doctor)));
+  }, [doctors, savedIds, savedOnly]);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [pages, setPages] = useState(0);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const refreshSavedIds = () => {
+      try {
+        const stored = JSON.parse(window.localStorage.getItem("caresync-saved-doctors") ?? "[]");
+        setSavedIds(Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string") : []);
+      } catch {
+        setSavedIds([]);
+      }
+    };
+    refreshSavedIds();
+    window.addEventListener("saved-doctors-change", refreshSavedIds);
+    window.addEventListener("storage", refreshSavedIds);
+    return () => {
+      window.removeEventListener("saved-doctors-change", refreshSavedIds);
+      window.removeEventListener("storage", refreshSavedIds);
+    };
+  }, []);
 
   const params = useMemo(() => {
     const search = new URLSearchParams({ page: String(page), limit: savedOnly ? "100" : "12", sort });
@@ -47,7 +69,7 @@ export function DoctorDirectory({ initialFilters }: { initialFilters: DoctorFilt
     if (applied.minFee !== "") search.set("minFee", applied.minFee);
     if (applied.maxFee !== "") search.set("maxFee", applied.maxFee);
     return search.toString();
-  }, [applied, page, sort]);
+  }, [applied, page, sort, savedOnly]);
 
   useEffect(() => {
     let active = true;

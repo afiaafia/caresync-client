@@ -54,29 +54,42 @@ function navigationForRole(role?: string): NavItem[] {
   ];
 }
 
-function isActive(pathname: string, href: string, hash: string) {
-  const [path, targetHash] = href.split("#");
+function isActive(pathname: string, href: string, hash: string, search: string) {
+  const [pathAndQuery, targetHash] = href.split("#");
+  const [path, query] = pathAndQuery.split("?");
   if (pathname !== path) return false;
   if (targetHash) return hash === `#${targetHash}`;
-  return !hash;
+  if (query) {
+    const [key, value] = query.split("=");
+    return new URLSearchParams(search).get(key) === value;
+  }
+  return !hash && !(pathname === "/doctors" && new URLSearchParams(search).get("saved") === "1");
 }
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { user, signOut } = useAuth();
   const [hash, setHash] = useState("");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
-    const updateHash = () => setHash(window.location.hash);
-    updateHash();
-    window.addEventListener("hashchange", updateHash);
-    return () => window.removeEventListener("hashchange", updateHash);
+    const updateLocation = () => {
+      setHash(window.location.hash);
+      setSearch(window.location.search);
+    };
+    updateLocation();
+    window.addEventListener("popstate", updateLocation);
+    window.addEventListener("hashchange", updateLocation);
+    return () => {
+      window.removeEventListener("popstate", updateLocation);
+      window.removeEventListener("hashchange", updateLocation);
+    };
   }, [pathname]);
 
   const primary = navigationForRole(user?.role);
 
   const navLink = (item: NavItem) => {
-    const active = isActive(pathname, item.href, hash);
+    const active = isActive(pathname, item.href, hash, search);
     const Icon = item.icon;
     return (
       <Link
@@ -95,8 +108,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-6 overflow-x-hidden px-3 py-6 sm:px-6 lg:flex-row lg:items-start lg:py-8">
-      <nav aria-label="Workspace navigation" className="h-fit self-start rounded-[1.75rem] border border-amber-900/12 bg-white/95 p-3.5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] backdrop-blur-xl lg:sticky lg:top-24 lg:-mt-7 lg:w-64 lg:shrink-0 lg:p-5 dark:border-amber-400/20 dark:bg-[#0d1428]/95">
+    <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-6 overflow-x-hidden px-3 py-8 sm:px-6 lg:flex-row lg:items-start">
+      <nav style={{ marginTop: "-28px" }} aria-label="Workspace navigation" className="h-fit self-start rounded-[1.75rem] border border-amber-900/12 bg-white/95 p-3.5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] backdrop-blur-xl lg:sticky lg:top-24 lg:w-64 lg:shrink-0 lg:p-5 dark:border-amber-400/20 dark:bg-[#0d1428]/95">
         <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
           <div className="hidden border-b border-amber-900/10 pb-4 lg:block dark:border-amber-400/15">
             <Link href="/" className="group flex items-center gap-2.5">
