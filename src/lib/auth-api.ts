@@ -8,6 +8,7 @@ export interface AuthUser {
   email: string;
   role: AuthRole;
   image?: string | null;
+  phone?: string | null;
 }
 
 const apiBaseUrl = (
@@ -98,6 +99,7 @@ const parseAuthUser = (value: unknown): AuthUser => {
     email: value.email,
     role: value.role,
     image: typeof value.image === "string" ? value.image : null,
+    phone: typeof value.phone === "string" ? value.phone : null,
   };
 };
 
