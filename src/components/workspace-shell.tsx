@@ -18,9 +18,10 @@ const quickNavigation: NavItem[] = [
 function navigationForRole(role?: string): NavItem[] {
   if (role === "operator") {
     return [
-      { label: "Specialist Console", href: "/dashboard/operator", icon: LayoutDashboard },
-      { label: "Appointments & Queue", href: "/dashboard/operator#queue", icon: CalendarDays },
-      { label: "Availability Slots", href: "/dashboard/operator#slots", icon: Stethoscope },
+      { label: "Analytics & Earnings", href: "/dashboard/operator", icon: LayoutDashboard },
+      { label: "Schedule & Slots", href: "/dashboard/operator#slots", icon: CalendarDays },
+      { label: "My Patients Queue", href: "/dashboard/operator#queue", icon: Users },
+      { label: "Credentials & Docs", href: "/dashboard/operator#credentials", icon: Stethoscope },
     ];
   }
   if (role === "admin") {
@@ -45,9 +46,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const sync = () => setHash(window.location.hash);
-    sync();
+    const frame = window.requestAnimationFrame(sync);
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, [pathname]);
 
   const primary = navigationForRole(user?.role);
@@ -60,7 +66,18 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     const active = isActive(item.href);
     const Icon = item.icon;
     return (
-      <Link key={item.href} href={item.href} className={`flex min-h-10 shrink-0 items-center gap-2.5 rounded-full px-3.5 py-2 text-sm transition-all duration-300 lg:w-full lg:rounded-xl ${active ? "bg-[#1e1b4b] font-semibold text-amber-200 shadow-sm dark:bg-amber-400 dark:text-slate-950" : "text-slate-600 hover:translate-x-1 hover:bg-amber-50 hover:text-[#1e1b4b] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-amber-300"}`}>
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => {
+          const targetHash = item.href.split("#")[1];
+          setHash(targetHash ? `#${targetHash}` : "");
+          window.setTimeout(() => {
+            window.dispatchEvent(new HashChangeEvent("hashchange"));
+          }, 0);
+        }}
+        className={`flex min-h-10 shrink-0 items-center gap-2.5 rounded-full px-3.5 py-2 text-sm transition-all duration-300 lg:w-full lg:rounded-xl ${active ? "bg-[#1e1b4b] font-semibold text-amber-200 shadow-sm dark:bg-amber-400 dark:text-slate-950" : "text-slate-600 hover:translate-x-1 hover:bg-amber-50 hover:text-[#1e1b4b] dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-amber-300"}`}
+      >
         <Icon className="h-4 w-4 shrink-0" />
         <span className="whitespace-nowrap lg:whitespace-normal">{item.label}</span>
       </Link>

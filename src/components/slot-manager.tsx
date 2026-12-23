@@ -8,8 +8,6 @@ import { useToast } from "@/components/toast-provider";
 import { apiDelete, apiGet, apiPatch, apiPost, recordId, type Doctor, type Slot } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
-const pageSize = 8;
-
 export function SlotManager() {
   const { notify } = useToast();
   const [slots, setSlots] = useState<Slot[]>([]);
@@ -25,6 +23,7 @@ export function SlotManager() {
   const [formOpen, setFormOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(8);
 
   const loadSlots = useCallback(async () => {
     setSlots(await apiGet<Slot[]>("/api/slots/mine"));
@@ -122,7 +121,7 @@ export function SlotManager() {
     const needle = query.trim().toLowerCase();
     if (!needle) return slots;
     return slots.filter((slot) => {
-      const date = new Date(slot.startsAt).toLocaleDateString();
+      const date = new Date(slot.startsAt).toISOString().slice(0, 10);
       return `${date} ${slot.mode === "online" ? "online" : "in-person"} ${slot.status}`.toLowerCase().includes(needle);
     });
   }, [query, slots]);
@@ -141,6 +140,7 @@ export function SlotManager() {
           <h2 className="text-xl font-semibold text-[#1e1b4b] dark:text-white">Schedule &amp; Time Slots</h2>
           <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">VERIFIED</span>
         </div>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Create and manage consultation availability (automatic overlap prevention)</p>
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -188,7 +188,15 @@ export function SlotManager() {
       </div>
       {!loading && !error && (
         <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          <span>{filteredSlots.length} slot{filteredSlots.length === 1 ? "" : "s"}</span>
+          <label className="flex items-center gap-2">Items per page
+            <select
+              className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              value={pageSize}
+              onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}
+            >
+              {[8, 16, 24].map((size) => <option key={size} value={size}>{size}</option>)}
+            </select>
+          </label>
           <div className="flex items-center gap-2"><button type="button" disabled={safePage <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="grid size-8 place-items-center rounded-lg border border-slate-200 disabled:opacity-40 dark:border-slate-700"><ChevronLeft className="h-4 w-4" /></button><span>Page {safePage} of {pageCount}</span><button type="button" disabled={safePage >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="grid size-8 place-items-center rounded-lg border border-slate-200 disabled:opacity-40 dark:border-slate-700"><ChevronRight className="h-4 w-4" /></button></div>
         </div>
       )}
