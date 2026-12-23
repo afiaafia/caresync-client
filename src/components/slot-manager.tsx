@@ -130,24 +130,33 @@ export function SlotManager() {
   const safePage = Math.min(page, pageCount);
   const visibleSlots = filteredSlots.slice((safePage - 1) * pageSize, safePage * pageSize);
 
-  const formatTime = (value: string) => new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date(value));
-  const formatDate = (value: string) => new Intl.DateTimeFormat(undefined, { month: "short", day: "2-digit", year: "numeric" }).format(new Date(value));
+  const formatTime = (value: string) => {
+    const date = new Date(value);
+    return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  };
+  const formatDate = (value: string) => {
+    const date = new Date(value);
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  };
+  const formatFee = (value: number) => `৳${value.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 
   return (
     <section className="overflow-hidden rounded-[1.75rem] border border-amber-900/10 bg-white shadow-[0_18px_45px_rgba(30,27,75,0.07)] dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="slots">
       <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6 dark:border-slate-800">
-        <div className="flex items-center gap-3">
-          <h2 className="text-xl font-semibold text-[#1e1b4b] dark:text-white">Schedule &amp; Time Slots</h2>
-          <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">VERIFIED</span>
-        </div>
+        <div className="flex min-w-0 flex-col">
+          <div className="flex items-center gap-3">
+            <h2 className="whitespace-nowrap text-xl font-bold text-[#1e1b4b] dark:text-white">Schedule &amp; Time Slots</h2>
+            <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">VERIFIED</span>
+          </div>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Create and manage consultation availability (automatic overlap prevention)</p>
+        </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <span className="sr-only">Filter slots</span>
             <input className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none focus:border-amber-400 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-white" onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Filter date or mode..." value={query} />
           </label>
-          <button type="button" onClick={() => { setEditingId(null); setStartsAt(""); setEndsAt(""); setFormOpen((open) => !open); }} className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#1e1b4b] px-4 text-sm font-semibold text-amber-200 shadow-sm hover:bg-[#27255f]">
+          <button type="button" onClick={() => { setEditingId(null); setStartsAt(""); setEndsAt(""); setFormOpen((open) => !open); }} className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#1e1b4b] px-4 text-sm font-semibold text-amber-200 shadow-sm hover:bg-[#27255f]">
             <Plus className="h-4 w-4" /> Add Slot
           </button>
         </div>
@@ -175,10 +184,17 @@ export function SlotManager() {
                   <td className="px-5 py-4 font-medium">{formatDate(slot.startsAt)}</td>
                   <td className="px-4 py-4">{formatTime(slot.startsAt)} - {formatTime(slot.endsAt)}</td>
                   <td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${slot.mode === "online" ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-400/15 dark:text-indigo-300" : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200"}`}>{slot.mode === "online" ? "Online" : "In-Person"}</span></td>
-                  <td className="px-4 py-4 font-semibold">৳{slot.consultationFee ?? consultationFee}</td>
+                  <td className="px-4 py-4 font-semibold">{formatFee(Number(slot.consultationFee ?? consultationFee) || 0)}</td>
                   <td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${slot.status === "booked" ? "bg-amber-100 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"}`}>{slot.status === "booked" ? "BOOKED" : "AVAILABLE"}</span></td>
                   <td className="px-5 py-4">
-                    {slot.status === "available" ? <div className="flex justify-end gap-1"><button aria-label="Edit slot" type="button" onClick={() => editSlot(slot)} className="grid size-9 place-items-center rounded-lg text-[#1e3a8a] hover:bg-indigo-50 dark:text-indigo-300"><Pencil className="h-4 w-4" /></button><button aria-label="Delete slot" type="button" onClick={() => void removeSlot(slot)} className="grid size-9 place-items-center rounded-lg text-rose-600 hover:bg-rose-50 dark:text-rose-300"><Trash2 className="h-4 w-4" /></button></div> : <span className="block text-right text-xs text-slate-400">Locked</span>}
+                    <div className="flex justify-end gap-2">
+                      <button aria-label="Edit slot" type="button" disabled={slot.status === "booked"} onClick={() => editSlot(slot)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button aria-label="Delete slot" type="button" disabled={slot.status === "booked"} onClick={() => void removeSlot(slot)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
