@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { useToast } from "@/components/toast-provider";
@@ -11,8 +11,11 @@ import { getApiErrorMessage } from "@/lib/auth-api";
 export function SlotManager() {
   const { notify } = useToast();
   const [slots, setSlots] = useState<Slot[]>([]);
-  const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
+  const today = new Date();
+  const defaultDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const [slotDate, setSlotDate] = useState(defaultDate);
+  const [startTime, setStartTime] = useState("10:00");
+  const [endTime, setEndTime] = useState("10:30");
   const [consultationFee, setConsultationFee] = useState("");
   const [mode, setMode] = useState<"online" | "in_person">("in_person");
   const [availableModes, setAvailableModes] = useState<("online" | "in_person")[]>(["in_person"]);
@@ -62,8 +65,24 @@ export function SlotManager() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (!formOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFormOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [formOpen]);
+
+  const closeModal = () => {
+    setFormOpen(false);
+    setEditingId(null);
+  };
+
   const submitSlot = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const startsAt = `${slotDate}T${startTime}`;
+    const endsAt = `${slotDate}T${endTime}`;
     const starts = new Date(startsAt);
     const ends = new Date(endsAt);
     if (Number.isNaN(starts.getTime()) || Number.isNaN(ends.getTime()) || starts <= new Date() || ends <= starts) {
@@ -85,8 +104,6 @@ export function SlotManager() {
         await apiPost<Slot>("/api/slots", body);
         notify("Availability slot added.", "success");
       }
-      setStartsAt("");
-      setEndsAt("");
       setEditingId(null);
       setFormOpen(false);
       await loadSlots();
@@ -98,10 +115,16 @@ export function SlotManager() {
   };
 
   const editSlot = (slot: Slot) => {
-    const toLocalInput = (value: string) => new Date(new Date(value).getTime() - new Date(value).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+    const date = new Date(slot.startsAt);
+    const localDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const timeValue = (value: string) => {
+      const item = new Date(value);
+      return `${String(item.getHours()).padStart(2, "0")}:${String(item.getMinutes()).padStart(2, "0")}`;
+    };
     setEditingId(recordId(slot));
-    setStartsAt(toLocalInput(slot.startsAt));
-    setEndsAt(toLocalInput(slot.endsAt));
+    setSlotDate(localDate);
+    setStartTime(timeValue(slot.startsAt));
+    setEndTime(timeValue(slot.endsAt));
     setConsultationFee(String(slot.consultationFee ?? consultationFee));
     setMode(slot.mode ?? availableModes[0] ?? "in_person");
     setFormOpen(true);
@@ -156,20 +179,37 @@ export function SlotManager() {
             <span className="sr-only">Filter slots</span>
             <input className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm outline-none focus:border-amber-400 sm:w-56 dark:border-slate-700 dark:bg-slate-900 dark:text-white" onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Filter date or mode..." value={query} />
           </label>
-          <button type="button" onClick={() => { setEditingId(null); setStartsAt(""); setEndsAt(""); setFormOpen((open) => !open); }} className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#1e1b4b] px-4 text-sm font-semibold text-amber-200 shadow-sm hover:bg-[#27255f]">
+          <button type="button" onClick={() => { setEditingId(null); setSlotDate(defaultDate); setStartTime("10:00"); setEndTime("10:30"); setConsultationFee("1500"); setMode("in_person"); setFormOpen(true); }} className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#1e1b4b] px-4 text-sm font-semibold text-amber-200 shadow-sm hover:bg-[#27255f]">
             <Plus className="h-4 w-4" /> Add Slot
           </button>
         </div>
       </div>
 
       {formOpen && (
-        <form className="grid gap-3 border-b border-slate-200 bg-slate-50 p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] dark:border-slate-800 dark:bg-slate-900/60" onSubmit={submitSlot}>
-          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Starts at<input className="field-control" onChange={(event) => setStartsAt(event.target.value)} required type="datetime-local" value={startsAt} /></label>
-          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Ends at<input className="field-control" onChange={(event) => setEndsAt(event.target.value)} required type="datetime-local" value={endsAt} /></label>
-          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Fee (BDT)<input className="field-control" min="0" onChange={(event) => setConsultationFee(event.target.value)} required type="number" value={consultationFee} /></label>
-          <label className="text-xs font-semibold text-slate-600 dark:text-slate-300">Mode<select className="field-control" onChange={(event) => setMode(event.target.value === "online" ? "online" : "in_person")} value={mode}>{availableModes.map((item) => <option key={item} value={item}>{item === "online" ? "Online" : "In-Person"}</option>)}</select></label>
-          <button type="submit" disabled={saving} className="h-11 self-end rounded-xl bg-amber-400 px-4 text-sm font-semibold text-[#1e1b4b] disabled:opacity-50">{saving ? "Saving..." : editingId ? "Save" : "Add"}</button>
-        </form>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs" onMouseDown={(event) => { if (event.target === event.currentTarget) closeModal(); }}>
+          <form role="dialog" aria-modal="true" aria-labelledby="slot-modal-title" className="w-full max-w-lg overflow-hidden rounded-[1.5rem] border border-amber-900/15 bg-white shadow-[0_24px_80px_rgba(15,23,42,0.35)] dark:border-amber-400/20 dark:bg-[#0D1224]" onSubmit={submitSlot}>
+            <div className="relative border-b border-slate-200 px-6 py-5 dark:border-slate-800">
+              <h3 id="slot-modal-title" className="text-lg font-bold text-[#1e1b4b] dark:text-white">{editingId ? "Edit Consultation Slot" : "Add New Consultation Slot"}</h3>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Doctor ID and clinic affiliation are automatically attached from your session.</p>
+              <button type="button" aria-label="Close dialog" onClick={closeModal} className="absolute right-4 top-4 grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="space-y-4 px-6 py-5">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-200">Date<input className="field-control" type="date" required value={slotDate} onChange={(event) => setSlotDate(event.target.value)} /></label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Start Time<input className="field-control" type="time" required value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label>
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">End Time<input className="field-control" type="time" required value={endTime} onChange={(event) => setEndTime(event.target.value)} /></label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Fee (BDT)<input className="field-control" type="number" min="0" required value={consultationFee} onChange={(event) => setConsultationFee(event.target.value)} /></label>
+                <label className="text-sm font-semibold text-slate-700 dark:text-slate-200">Mode<select className="field-control" value={mode} onChange={(event) => setMode(event.target.value === "online" ? "online" : "in_person")}><option value="online">Online</option><option value="in_person">In-Person</option></select></label>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 border-t border-slate-200 px-6 py-4 dark:border-slate-800">
+              <button type="button" onClick={closeModal} className="h-10 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">Cancel</button>
+              <button type="submit" disabled={saving} className="h-10 rounded-xl bg-[#1e1b4b] px-4 text-sm font-semibold text-amber-200 shadow-sm hover:bg-[#27255f] disabled:opacity-50">{saving ? "Publishing..." : editingId ? "Save Changes" : "Publish Time Slot"}</button>
+            </div>
+          </form>
+        </div>
       )}
 
       <div className="overflow-x-auto">
