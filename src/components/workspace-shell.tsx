@@ -33,12 +33,6 @@ function navigationForRole(role?: string): NavItem[] {
       { label: "All Bookings", href: "/dashboard/admin#bookings", icon: CalendarDays },
       { label: "Transaction Audit", href: "/dashboard/admin#transactions", icon: HeartPulse },
     ];
-  },
-      { label: "Doctor Approvals", href: "/dashboard/admin#approvals", icon: Stethoscope },
-      { label: "User & Role Directory", href: "/dashboard/admin#users", icon: Users },
-      { label: "Departments", href: "/dashboard/admin#departments", icon: Building2 },
-    ];
-  }
   return [
     { label: "Overview", href: "/dashboard/patient", icon: LayoutDashboard },
     { label: "My Appointments", href: "/appointments", icon: CalendarDays },
