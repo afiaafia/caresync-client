@@ -40,6 +40,8 @@ function AiAssistantForm() {
   const [voiceLang, setVoiceLang] = useState<"bn-BD" | "en-US">("bn-BD");
   const [audioLevel, setAudioLevel] = useState(0);
   const recRef = useRef<any>(null);
+  const manualStopRef = useRef(false);
+  const finalChunksRef = useRef("");
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const [messages, setMessages] = useState<ChatTurn[]>([WELCOME_MSG]);
@@ -47,6 +49,7 @@ function AiAssistantForm() {
   const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   const stopVoice = () => {
+    manualStopRef.current = true;
     try { recRef.current?.stop(); } catch {}
     recRef.current = null;
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -65,29 +68,45 @@ function AiAssistantForm() {
       notify("Voice input is not supported in this browser.", "error");
       return;
     }
-    const baseText = input.trim();
-    const rec = new Rec();
-    rec.lang = voiceLang;
-    rec.continuous = false;
-    rec.interimResults = true;
-    rec.maxAlternatives = 1;
-    recRef.current = rec;
+    manualStopRef.current = false;
+    finalChunksRef.current = input.trim();
+    const startSession = () => {
+      if (manualStopRef.current) return;
+      const rec = new Rec();
+      rec.lang = voiceLang;
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      recRef.current = rec;
+      rec.onresult = (e: any) => {
+        let interim = "";
+        let finalized = "";
+        for (let i = 0; i < e.results.length; i++) {
+          const t = e.results[i][0]?.transcript ?? "";
+          if (e.results[i].isFinal) finalized += t + " ";
+          else interim += t;
+        }
+        if (finalized.trim()) {
+          finalChunksRef.current = `${finalChunksRef.current} ${finalized.trim()}`.trim();
+        }
+        const combined = `${finalChunksRef.current} ${interim.trim()}`.trim();
+        if (combined) setInput(combined);
+      };
+      rec.onerror = (e: any) => {
+        if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+          notify(`Microphone notice: ${e.error}`, "error");
+          stopVoice();
+        }
+      };
+      rec.onend = () => {
+        if (!manualStopRef.current) {
+          window.setTimeout(startSession, 180);
+        }
+      };
+      try { rec.start(); } catch {}
+    };
     setListening(true);
-    rec.onresult = (e: any) => {
-      const spoken = Array.from(e.results)
-        .map((r: any) => r[0]?.transcript ?? "")
-        .join(" ")
-        .trim();
-      if (spoken) setInput(baseText ? `${baseText} ${spoken}` : spoken);
-    };
-    rec.onerror = (e: any) => {
-      if (e.error && e.error !== "no-speech" && e.error !== "aborted") {
-        notify(`Microphone notice: ${e.error}`, "error");
-      }
-      stopVoice();
-    };
-    rec.onend = () => stopVoice();
-    rec.start();
+    startSession();
     navigator.mediaDevices?.getUserMedia({ audio: true }).then((stream) => {
       streamRef.current = stream;
       const ctx = new AudioContext();
