@@ -504,6 +504,7 @@ export function HomePage() {
               name: "Nusrat Jahan",
               location: "Dhanmondi, Dhaka · 2 days ago",
               visitTag: "Cardiology Consultation",
+              rating: "5.0",
               avatar: "/patients/nusrat.jpg",
               quote: "I used the AI Health Assistant late at night for chest tightness, got matched with Dr. Farhan Kabir immediately, and completed my SSLCommerz booking in under two minutes.",
             },
@@ -511,6 +512,7 @@ export function HomePage() {
               name: "Tahmid Hasan",
               location: "Agrabad, Chattogram · 5 days ago",
               visitTag: "Neurology Follow-up",
+              rating: "4.9",
               avatar: "/patients/tahmid.jpg",
               quote: "Seeing live consultation slots without waiting in long clinic queues saved my entire workday. My digital prescription and payment receipt were ready right inside my dashboard.",
             },
@@ -518,6 +520,7 @@ export function HomePage() {
               name: "Sadia Afrin",
               location: "Zindabazar, Sylhet · 1 week ago",
               visitTag: "Pediatrics Care",
+              rating: "4.8",
               avatar: "/patients/sadia.jpg",
               quote: "Finding a BMDC-verified pediatrician for my son felt effortless. Dr. Samira explained every medication clearly, and follow-up scheduling was just one click away.",
             },
@@ -525,21 +528,24 @@ export function HomePage() {
               name: "Farhana Rahman",
               location: "Uttara, Dhaka · 1 week ago",
               visitTag: "Dermatology Care",
-              avatar: "/patients/nusrat.jpg",
+              rating: "5.0",
+              avatar: "/patients/farhana.jpg",
               quote: "Comparing consultation fees and reading verified patient ratings helped me pick the right dermatologist on the first try. Very smooth telehealth experience.",
             },
             {
               name: "Mahmudul Islam",
               location: "Rajshahi Sadar · 2 weeks ago",
               visitTag: "Orthopedics Review",
-              avatar: "/patients/tahmid.jpg",
+              rating: "4.7",
+              avatar: "/patients/mahmudul.jpg",
               quote: "Instead of traveling hours for a 10-minute report check, I booked an online slot and got clear exercise and recovery guidance from home.",
             },
             {
               name: "Tasnim Akter",
               location: "Khulna City · 3 weeks ago",
               visitTag: "General Medicine",
-              avatar: "/patients/sadia.jpg",
+              rating: "4.9",
+              avatar: "/patients/tasnim.jpg",
               quote: "Even when I was unsure which department to choose, the symptom triage guided me accurately and saved my entire visit history in one place.",
             },
           ];
@@ -593,7 +599,7 @@ export function HomePage() {
               </div>
               <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs dark:border-slate-800">
                 <span className="font-semibold text-teal-800 dark:text-amber-300">{patient.visitTag}</span>
-                <span className="font-bold text-amber-600">★★★★★ 5.0</span>
+                <span className="font-bold text-amber-600">★★★★★ {patient.rating}</span>
               </div>
             </article>
                 ))}
