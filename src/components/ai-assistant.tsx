@@ -52,9 +52,9 @@ function AiAssistantForm() {
       const targets = [...(result.departments ?? []), ...(result.specialists ?? [])].map((x) => x.toLowerCase());
       const allDocs = docRes.data ?? [];
       const matched = allDocs.filter((d) => {
-        const dName = typeof d.department === "object" && d.department ? d.department.name : "";
-        const hay = `${dName} ${d.specialization ?? ""} ${d.professionalTitle ?? ""}`.toLowerCase();
-        return targets.some((t) => hay.includes(t) || t.split(/\s+/).some((w) => w.length > 4 && hay.includes(w)));
+        const dName = (typeof d.department === "object" && d.department ? d.department.name : "").toLowerCase();
+        const spec = `${dName} ${d.specialization ?? ""}`.toLowerCase();
+        return targets.some((t) => (dName && (t.includes(dName) || dName.includes(t))) || spec.includes(t));
       });
       const suggested = matched.slice(0, 3);
       setMessages((prev) => [
