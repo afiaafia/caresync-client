@@ -34,6 +34,7 @@ const WELCOME_MSG: ChatTurn = {
 function AiAssistantForm() {
   const { notify } = useToast();
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
@@ -90,7 +91,7 @@ function AiAssistantForm() {
           finalChunksRef.current = `${finalChunksRef.current} ${finalized.trim()}`.trim();
         }
         const combined = `${finalChunksRef.current} ${interim.trim()}`.trim();
-        if (combined) setInput(combined);
+        if (combined) { setInput(combined); requestAnimationFrame(() => { if (textareaRef.current) { textareaRef.current.style.height = "auto"; textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 130)}px`; textareaRef.current.scrollTop = textareaRef.current.scrollHeight; } }); }
       };
       rec.onerror = (e: any) => {
         if (e.error === "not-allowed" || e.error === "service-not-allowed") {
@@ -131,6 +132,7 @@ function AiAssistantForm() {
     if (!clean || loading) return;
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: clean, time: nowTime() }]);
     setInput("");
+    if (textareaRef.current) textareaRef.current.style.height = "44px";
     setLoading(true);
     setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
 
@@ -318,7 +320,7 @@ function AiAssistantForm() {
             <button type="button" onClick={toggleVoice} title={listening ? "Stop listening" : "Start continuous voice input"} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${listening ? "animate-pulse border-rose-500 bg-emerald-500 text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
               <Mic className="h-4 w-4" />
             </button>
-            <input className="field-control mt-0 flex-1 bg-white/95 text-xs sm:text-sm dark:bg-slate-900" placeholder="লক্ষণ লিখুন বা মাইক বাটনে চেপে বলুন (EN / বাংলা)..." value={input} onChange={(e) => setInput(e.target.value)} disabled={loading} />
+            <textarea ref={textareaRef} rows={1} className="field-control mt-0 max-h-32 min-h-[44px] flex-1 resize-none overflow-y-auto bg-white/95 py-2.5 text-xs leading-5 sm:text-sm dark:bg-slate-900" placeholder="লক্ষণ লিখুন বা মাইক বাটনে চেপে বলুন (EN / বাংলা)..." value={input} onChange={(e) => { setInput(e.target.value); e.target.style.height = "auto"; e.target.style.height = `${Math.min(e.target.scrollHeight, 130)}px`; }} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void sendPrompt(input); } }} disabled={loading} />
             <button type="submit" disabled={loading || !input.trim()} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[#1e1b4b] to-[#1e3a8a] text-amber-200 shadow-md transition hover:-translate-y-0.5 disabled:opacity-40">
               <Send className="h-4 w-4" />
             </button>
