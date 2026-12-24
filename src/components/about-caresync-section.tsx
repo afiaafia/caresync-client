@@ -1,59 +1,94 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, type MouseEvent } from "react";
 import { ArrowRight, CreditCard, Headphones, ShieldCheck, Sparkles } from "lucide-react";
 
-interface SparkleDot {
-  id: number;
+interface SandGrain {
   x: number;
   y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  alpha: number;
+  color: string;
 }
 
 export function AboutCareSyncSection() {
-  const [pos, setPos] = useState({ x: 50, y: 50, active: false });
-  const [sparks, setSparks] = useState<SparkleDot[]>([]);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const grainsRef = useRef<SandGrain[]>([]);
 
-  const handleMove = (e: MouseEvent<HTMLElement>) => {
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      canvas.width = parent.clientWidth;
+      canvas.height = parent.clientHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    let raf = 0;
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const next: SandGrain[] = [];
+      for (const g of grainsRef.current) {
+        g.x += g.vx;
+        g.y += g.vy;
+        g.vy += 0.045;
+        g.vx *= 0.98;
+        g.alpha -= 0.018;
+        if (g.alpha > 0.02) {
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${g.color}, ${g.alpha})`;
+          ctx.fill();
+          next.push(g);
+        }
+      }
+      grainsRef.current = next;
+      raf = requestAnimationFrame(render);
+    };
+    raf = requestAnimationFrame(render);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  const spawnSand = (e: MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    setPos({ x, y, active: true });
-    if (Math.random() > 0.55) {
-      const id = Date.now() + Math.random();
-      setSparks((prev) => [...prev.slice(-10), { id, x: x + (Math.random() * 24 - 12), y: y + (Math.random() * 24 - 12) }]);
-      window.setTimeout(() => {
-        setSparks((prev) => prev.filter((s) => s.id !== id));
-      }, 650);
+    const palette = ["217, 119, 6", "245, 158, 11", "30, 58, 138", "13, 148, 136"];
+    for (let i = 0; i < 6; i++) {
+      grainsRef.current.push({
+        x: x + (Math.random() * 14 - 7),
+        y: y + (Math.random() * 14 - 7),
+        vx: (Math.random() - 0.5) * 1.6,
+        vy: (Math.random() - 0.7) * 1.4,
+        size: 1.1 + Math.random() * 1.4,
+        alpha: 0.75 + Math.random() * 0.25,
+        color: palette[Math.floor(Math.random() * palette.length)],
+      });
+    }
+    if (grainsRef.current.length > 260) {
+      grainsRef.current = grainsRef.current.slice(-260);
     }
   };
 
   return (
     <section
       id="about"
-      onMouseMove={handleMove}
-      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
+      onMouseMove={spawnSand}
       className="relative mx-3 my-4 overflow-hidden rounded-[1.75rem] border border-white/85 bg-gradient-to-r from-white/85 via-white/75 to-amber-50/45 px-5 py-6 shadow-[0_14px_40px_rgba(30,27,75,0.05)] backdrop-blur-2xl sm:mx-auto sm:my-5 sm:max-w-7xl sm:px-7 sm:py-7 dark:border-amber-400/20 dark:bg-[#0D1224]/85"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-        style={{
-          opacity: pos.active ? 1 : 0,
-          background: `radial-gradient(280px circle at ${pos.x}px ${pos.y}px, rgba(251, 191, 36, 0.16), rgba(30, 58, 138, 0.06) 55%, transparent 80%)`,
-        }}
-      />
-
-      {sparks.map((s) => (
-        <span
-          key={s.id}
-          aria-hidden="true"
-          style={{ left: s.x, top: s.y }}
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 animate-ping text-[10px] text-amber-500"
-        >
-          ✦
-        </span>
-      ))}
+      <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
 
       <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div className="max-w-2xl">
