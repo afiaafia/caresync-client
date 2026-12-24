@@ -90,7 +90,7 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
       label: "Patient",
       subtitle: "Access your appointments, prescriptions, and AI triage",
       email: "patient@caresync.com",
-      password: "Patient@1234",
+      password: "Password123!",
     },
     operator: {
       label: "Doctor / Specialist",
