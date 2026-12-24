@@ -38,12 +38,12 @@ export function AboutCareSyncSection() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const next: SandGrain[] = [];
       for (const g of grainsRef.current) {
-        g.x += g.vx;
+        g.x += g.vx + Math.sin(g.y * 0.08) * 0.12;
         g.y += g.vy;
-        g.vy += 0.012;
+        g.vy += 0.004;
         g.vx *= 0.96;
-        g.vy *= 0.97;
-        g.alpha -= 0.008;
+        g.vy = Math.min(g.vy * 0.985, 0.35);
+        g.alpha -= 0.0045;
         if (g.alpha > 0.02) {
           ctx.beginPath();
           ctx.arc(g.x, g.y, g.size, 0, Math.PI * 2);
@@ -71,8 +71,8 @@ export function AboutCareSyncSection() {
       grainsRef.current.push({
         x: x + (Math.random() * 14 - 7),
         y: y + (Math.random() * 14 - 7),
-        vx: (Math.random() - 0.5) * 0.55,
-        vy: (Math.random() - 0.6) * 0.45,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: 0.08 + Math.random() * 0.14,
         size: 0.75 + Math.random() * 0.75,
         alpha: 0.28 + Math.random() * 0.14,
         color: palette[Math.floor(Math.random() * palette.length)],
