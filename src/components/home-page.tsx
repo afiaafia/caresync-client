@@ -52,7 +52,7 @@ export function HomePage() {
   const [heroPaused, setHeroPaused] = useState(false);
   useEffect(() => {
     if (heroTab !== "doctors" || heroPaused || doctors.length <= 1) return;
-    const id = window.setInterval(() => setHeroDocIdx((i) => (i + 1) % doctors.length), 4000);
+    const id = window.setInterval(() => setHeroDocIdx((i) => (i + 1) % doctors.length), 3200);
     return () => window.clearInterval(id);
   }, [heroTab, heroPaused, doctors.length]);
   const doctor = doctors[heroDocIdx] ?? doctors[0];
@@ -76,11 +76,11 @@ export function HomePage() {
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
-      apiGet<Doctor[]>("/api/doctors/featured", controller.signal),
+      apiGet<ApiPage<Doctor>>("/api/doctors?limit=100", controller.signal),
       apiGet<ApiPage<Department>>("/api/departments?limit=100", controller.signal),
     ])
       .then(([featuredDoctors, departmentPage]) => {
-        setDoctors(featuredDoctors);
+        setDoctors(featuredDoctors.data ?? []);
         setDepartments(departmentPage.data);
       })
       .catch((requestError: unknown) => {
