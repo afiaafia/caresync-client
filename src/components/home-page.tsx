@@ -522,12 +522,18 @@ export function HomePage() {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <img
-                      alt={patient.name}
-                      src={patient.avatar}
-                      referrerPolicy="no-referrer"
-                      className="size-12 shrink-0 rounded-full object-cover ring-2 ring-amber-400/60 ring-offset-2 shadow-sm"
-                    />
+                    {patient.avatar ? (
+                      <img
+                        alt={patient.name}
+                        src={patient.avatar}
+                        referrerPolicy="no-referrer"
+                        className="size-12 shrink-0 rounded-full object-cover ring-2 ring-amber-400/60 ring-offset-2 shadow-sm"
+                      />
+                    ) : (
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1e1b4b] to-[#2e2a6e] text-xs font-bold text-amber-200 ring-2 ring-amber-400/60 ring-offset-2 shadow-sm">
+                        {patient.name.split(" ").map((w) => w[0]).join("")}
+                      </span>
+                    )}
                     <div>
                       <h3 className="text-sm font-bold text-slate-950 dark:text-white">{patient.name}</h3>
                       <p className="text-xs text-slate-500 dark:text-slate-400">{patient.location}</p>
