@@ -56,7 +56,7 @@ function AiAssistantForm() {
         const hay = `${dName} ${d.specialization ?? ""} ${d.professionalTitle ?? ""}`.toLowerCase();
         return targets.some((t) => hay.includes(t) || t.split(/\s+/).some((w) => w.length > 4 && hay.includes(w)));
       });
-      const suggested = (matched.length ? matched : allDocs).slice(0, 3);
+      const suggested = matched.slice(0, 3);
       setMessages((prev) => [
         ...prev,
         { id: `a-${Date.now()}`, role: "assistant", text: result.summary, assessment: result, doctors: suggested },
