@@ -32,8 +32,14 @@ export function MedicalDepartmentsTable() {
       setDepartments(deptRes.data ?? []);
       const counts: Record<string, number> = {};
       for (const doc of docRes.data ?? []) {
-        const dId = typeof doc.department === "object" && doc.department ? recordId(doc.department) : String(doc.department ?? "");
-        if (dId) counts[dId] = (counts[dId] ?? 0) + 1;
+        if (typeof doc.department === "object" && doc.department) {
+          const dId = recordId(doc.department);
+          if (dId) counts[dId] = (counts[dId] ?? 0) + 1;
+          if (doc.department.name) counts[doc.department.name.toLowerCase()] = (counts[doc.department.name.toLowerCase()] ?? 0) + 1;
+        } else if (doc.department) {
+          const k = String(doc.department);
+          counts[k] = (counts[k] ?? 0) + 1;
+        }
       }
       setDoctorCounts(counts);
       setError(null);
@@ -149,10 +155,10 @@ export function MedicalDepartmentsTable() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {filtered.map((dept) => {
                   const id = recordId(dept);
-                  const count = doctorCounts[id] ?? 0;
+                  const count = doctorCounts[id] ?? doctorCounts[dept.name.toLowerCase()] ?? 0;
                   return (
                     <tr key={id} className="transition-colors duration-200 hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
-                      <td className="py-4 pl-2 pr-3 font-semibold text-slate-900 dark:text-white">{dept.name}</td>
+                      <td className="py-4 pl-2 pr-3"><div className="flex items-center gap-3">{dept.imageUrl ? <img alt={dept.name} src={dept.imageUrl} referrerPolicy="no-referrer" className="size-10 shrink-0 rounded-xl border border-slate-200 object-cover shadow-2xs transition-transform duration-300 hover:scale-110 dark:border-slate-700" /> : <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-xs font-bold text-teal-800 dark:bg-slate-800 dark:text-amber-300">{dept.name.slice(0, 2).toUpperCase()}</span>}<span className="font-semibold text-slate-900 dark:text-white">{dept.name}</span></div></td>
                       <td className="max-w-md py-4 pr-3 text-xs text-slate-500 dark:text-slate-400">{dept.description || "Clinical specialty department"}</td>
                       <td className="py-4 pr-3 text-xs font-semibold text-slate-700 dark:text-slate-300">{count} Doctors</td>
                       <td className="py-4 pr-3">
