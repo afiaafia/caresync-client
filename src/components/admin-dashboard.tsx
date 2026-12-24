@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { AppointmentsList } from "@/components/appointments-list";
-import { AdminAnalyticsPanel, SupportInbox, UserRoleManagement } from "@/components/admin-tools";
+import { AdminAnalyticsView, SupportInbox, UserRoleManagement } from "@/components/admin-analytics-view";
+import { SupportInbox, UserRoleManagement } from "@/components/admin-tools";
 import { PaymentHistory } from "@/components/payment-history";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { ProtectedRoute } from "@/components/protected-route";
@@ -277,7 +278,7 @@ function AdminDashboardContent() {
   const { user } = useAuth();
   return (
     <div className="space-y-6">
-      {!tab && <AdminAnalyticsPanel />}
+      {!tab && <AdminAnalyticsView />}
       {tab === "users" && <UserRoleManagement />}
       {tab === "approvals" && <DoctorApplications />}
       {tab === "departments" && <DepartmentManager />}
