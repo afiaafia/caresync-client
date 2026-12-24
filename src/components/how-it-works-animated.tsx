@@ -78,7 +78,7 @@ export function HowItWorksAnimated() {
                     </div>
                     <span className="rounded-lg bg-amber-400 px-2.5 py-1 text-[10px] font-bold text-slate-950">Select Doctor</span>
                   </motion.div>
-                  <motion.div animate={{ x:, y: [0, -14, -14], scale: [1, 0.85, 1] }} transition={{ duration: 1.8, repeat: Infinity }} className="pointer-events-none absolute bottom-2 right-6 text-amber-300 drop-shadow">
+                  <motion.div animate={{ x: [0, -10, -10], y: [0, -14, -14], scale: [1, 0.85, 1] }} transition={{ duration: 1.8, repeat: Infinity }} className="pointer-events-none absolute bottom-2 right-6 text-amber-300 drop-shadow">
                     <MousePointer2 className="h-5 w-5 fill-amber-300" />
                   </motion.div>
                 </motion.div>
