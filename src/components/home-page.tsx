@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, LockKeyhole, MapPin, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
 
+import { HowItWorksAnimated } from "@/components/how-it-works-animated";
 import { AboutCareSyncSection } from "@/components/about-caresync-section";
 import { PatientStoryStack } from "@/components/patient-story-stack";
 import { FeaturedSpotlightCarousel } from "@/components/featured-spotlight-carousel";
@@ -469,23 +470,7 @@ export function HomePage() {
       </section>
 
       <MotionSection className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-16 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-20 dark:border-amber-400/15 dark:bg-[#0D1224]/90" delay={0.08}>
-      <section id="how-it-works">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800">Simple by design</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">How CareSync works</h2>
-          <p className="mt-3 text-sm leading-6 text-slate-600">From finding a specialist to keeping your visit organized, each step is clear.</p>
-        </div>
-        <ol className="relative mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((step, index) => (
-            <li className="relative rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:border-teal-300 hover:shadow-xl hover:shadow-teal-900/10 dark:border-slate-800 dark:bg-slate-900/90" key={step.number}>
-              {index < steps.length - 1 && <span aria-hidden="true" className="absolute left-[calc(100%-1rem)] top-10 hidden h-px w-8 bg-gradient-to-r from-teal-400 to-transparent lg:block" />}
-              <span className="flex size-11 items-center justify-center rounded-2xl bg-teal-50 text-sm font-bold text-teal-800 ring-1 ring-teal-100 dark:bg-teal-950/60 dark:text-teal-300 dark:ring-teal-800">{step.number}</span>
-              <h3 className="mt-4 text-base font-semibold text-slate-950 dark:text-slate-50">{step.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{step.description}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <HowItWorksAnimated />
       </MotionSection>
 
       <PatientStoryStack />
