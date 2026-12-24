@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { AppointmentsList } from "@/components/appointments-list";
+import { DoctorVerificationTable } from "@/components/doctor-verification-table";
 import { AdminAnalyticsView } from "@/components/admin-analytics-view";
 import { SupportInbox, UserRoleManagement } from "@/components/admin-tools";
 import { PaymentHistory } from "@/components/payment-history";
@@ -280,7 +281,7 @@ function AdminDashboardContent() {
     <div className="space-y-6">
       {!tab && <AdminAnalyticsView />}
       {tab === "users" && <UserRoleManagement />}
-      {tab === "approvals" && <DoctorApplications />}
+      {tab === "approvals" && <DoctorVerificationTable />}
       {tab === "departments" && <DepartmentManager />}
       {tab === "bookings" && (
         <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
