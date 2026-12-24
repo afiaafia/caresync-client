@@ -73,7 +73,7 @@ export function PatientStoryStack() {
         <div className="lg:col-span-5">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800 dark:text-amber-300">Patient Stories</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white" id="satisfied-patients-heading">
-            Trusted by thousands of satisfied patients
+            Experiences from verified CareSync patients
           </h2>
           <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
             Swipe through real verified consultation stories from patients across Bangladesh who booked specialists on CareSync.
