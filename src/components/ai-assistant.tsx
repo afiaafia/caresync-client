@@ -43,8 +43,7 @@ function AiAssistantForm() {
   const recRef = useRef<any>(null);
   const manualStopRef = useRef(false);
   const finalChunksRef = useRef("");
-  const streamRef = useRef<MediaStream | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const pulseTimerRef = useRef<number | null>(null);
   const [messages, setMessages] = useState<ChatTurn[]>([WELCOME_MSG]);
 
   const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -53,10 +52,7 @@ function AiAssistantForm() {
     manualStopRef.current = true;
     try { recRef.current?.stop(); } catch {}
     recRef.current = null;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
+    if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
     setAudioLevel(0);
     setListening(false);
   };
@@ -91,7 +87,19 @@ function AiAssistantForm() {
           finalChunksRef.current = `${finalChunksRef.current} ${finalized.trim()}`.trim();
         }
         const combined = `${finalChunksRef.current} ${interim.trim()}`.trim();
-        if (combined) { setInput(combined); requestAnimationFrame(() => { if (textareaRef.current) { textareaRef.current.style.height = "auto"; textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 130)}px`; textareaRef.current.scrollTop = textareaRef.current.scrollHeight; } }); }
+        setAudioLevel(interim.trim() ? 68 : 42);
+        if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+        pulseTimerRef.current = window.setTimeout(() => setAudioLevel(12), 450);
+        if (combined) {
+          setInput(combined);
+          requestAnimationFrame(() => {
+            if (textareaRef.current) {
+              textareaRef.current.style.height = "auto";
+              textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 130)}px`;
+              textareaRef.current.scrollTop = textareaRef.current.scrollHeight;
+            }
+          });
+        }
       };
       rec.onerror = (e: any) => {
         if (e.error === "not-allowed" || e.error === "service-not-allowed") {
@@ -101,30 +109,14 @@ function AiAssistantForm() {
       };
       rec.onend = () => {
         if (!manualStopRef.current) {
-          window.setTimeout(startSession, 180);
+          window.setTimeout(startSession, 40);
         }
       };
       try { rec.start(); } catch {}
     };
     setListening(true);
     startSession();
-    navigator.mediaDevices?.getUserMedia({ audio: true }).then((stream) => {
-      streamRef.current = stream;
-      const ctx = new AudioContext();
-      const src = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 64;
-      src.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      const tick = () => {
-        if (!streamRef.current) { ctx.close().catch(() => {}); return; }
-        analyser.getByteFrequencyData(data);
-        const avg = data.reduce((a, b) => a + b, 0) / data.length;
-        setAudioLevel(Math.min(100, Math.round(avg * 2.2)));
-        rafRef.current = requestAnimationFrame(tick);
-      };
-      tick();
-    }).catch(() => {});
+    setAudioLevel(15);
   };
   const sendPrompt = async (rawText: string) => {
     stopVoice();
