@@ -154,6 +154,8 @@ export interface OperatorAnalytics {
   totalRevenue: number;
   averagePatientRating: number;
   ratedAppointments: number;
+  completedAppointments?: number;
+  monthlyStats?: { month: string; appointments: number; revenue: number }[];
 }
 
 export interface AdminAnalytics {
