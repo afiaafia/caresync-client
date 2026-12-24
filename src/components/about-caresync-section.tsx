@@ -42,7 +42,7 @@ export function AboutCareSyncSection() {
         g.y += g.vy;
         g.vy += 0.045;
         g.vx *= 0.98;
-        g.alpha -= 0.018;
+        g.alpha -= 0.025;
         if (g.alpha > 0.02) {
           ctx.beginPath();
           ctx.arc(g.x, g.y, g.size, 0, Math.PI * 2);
@@ -66,14 +66,14 @@ export function AboutCareSyncSection() {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const palette = ["217, 119, 6", "245, 158, 11", "30, 58, 138", "13, 148, 136"];
-    for (let i = 0; i < 6; i++) {
+    if (Math.random() > 0.65) for (let i = 0; i < 1; i++) {
       grainsRef.current.push({
         x: x + (Math.random() * 14 - 7),
         y: y + (Math.random() * 14 - 7),
         vx: (Math.random() - 0.5) * 1.6,
         vy: (Math.random() - 0.7) * 1.4,
-        size: 1.1 + Math.random() * 1.4,
-        alpha: 0.75 + Math.random() * 0.25,
+        size: 0.75 + Math.random() * 0.75,
+        alpha: 0.28 + Math.random() * 0.14,
         color: palette[Math.floor(Math.random() * palette.length)],
       });
     }
