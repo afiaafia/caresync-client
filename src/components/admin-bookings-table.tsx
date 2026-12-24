@@ -10,7 +10,7 @@ import { getApiErrorMessage } from "@/lib/auth-api";
 export function AdminBookingsTable() {
   const { notify } = useToast();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
-  const [userMap, setUserMap] = useState<Record<string, { name: string; email: string }>>({});
+  const [userMap, setUserMap] = useState<Record<string, { name: string; email: string; image?: string | null }>>({});
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const perPage = 8;
@@ -22,12 +22,12 @@ export function AdminBookingsTable() {
     try {
       const [apptRes, usersRes] = await Promise.all([
         apiGet<ApiPage<Appointment>>("/api/appointments?limit=100"),
-        apiGet<ApiPage<{ id: string; name?: string; email?: string }>>("/api/admin/users?limit=100").catch(() => ({ data: [] })),
+        apiGet<ApiPage<{ id: string; name?: string; email?: string; image?: string | null }>>("/api/admin/users?limit=100").catch(() => ({ data: [] })),
       ]);
       setAppointments(apptRes.data ?? []);
-      const map: Record<string, { name: string; email: string }> = {};
+      const map: Record<string, { name: string; email: string; image?: string | null }> = {};
       for (const u of usersRes.data ?? []) {
-        map[u.id] = { name: u.name || "CareSync Patient", email: u.email || "patient@caresync.com" };
+        map[u.id] = { name: u.name || "CareSync Patient", email: u.email || "patient@caresync.com", image: u.image ?? null };
       }
       setUserMap(map);
       setError(null);
@@ -111,12 +111,30 @@ export function AdminBookingsTable() {
                   return (
                     <tr key={id} className="transition-colors duration-200 hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
                       <td className="py-3.5 pl-2 pr-3">
-                        <p className="font-semibold text-slate-900 dark:text-white">{pat.name}</p>
-                        <p className="text-xs text-slate-400">{pat.email}</p>
+                        <div className="flex items-center gap-2.5">
+                          {pat.image ? (
+                            <img alt={pat.name} src={pat.image} referrerPolicy="no-referrer" className="size-8 shrink-0 rounded-full object-cover ring-2 ring-amber-400/50 ring-offset-1 transition-transform duration-300 hover:scale-110" />
+                          ) : (
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1e1b4b] to-[#2e2a6e] text-[11px] font-bold text-amber-200 ring-2 ring-amber-400/50 ring-offset-1 transition-transform duration-300 hover:scale-110">{(pat.name?.[0] || "P").toUpperCase()}</span>
+                          )}
+                          <div>
+                            <p className="font-semibold text-slate-900 dark:text-white">{pat.name}</p>
+                            <p className="text-xs text-slate-400">{pat.email}</p>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3.5 pr-3">
-                        <p className="font-semibold text-slate-800 dark:text-slate-200">{docName}</p>
-                        <p className="text-xs text-slate-400">{deptName}</p>
+                        <div className="flex items-center gap-2.5">
+                          {doc?.imageUrl ? (
+                            <img alt={docName} src={doc.imageUrl} referrerPolicy="no-referrer" className="size-8 shrink-0 rounded-full object-cover ring-2 ring-teal-500/40 ring-offset-1 transition-transform duration-300 hover:scale-110" />
+                          ) : (
+                            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-[11px] font-bold text-teal-800 ring-2 ring-teal-500/40 ring-offset-1 transition-transform duration-300 hover:scale-110">{(doc?.firstName?.[0] || "D").toUpperCase()}</span>
+                          )}
+                          <div>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">{docName}</p>
+                            <p className="text-xs text-slate-400">{deptName}</p>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3.5 pr-3">
                         <p className="font-mono text-xs font-medium text-slate-700 dark:text-slate-300">{dateStr}</p>
