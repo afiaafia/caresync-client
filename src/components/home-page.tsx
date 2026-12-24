@@ -47,6 +47,7 @@ export function HomePage() {
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
   const [department] = useState("");
+  const docPhotos = doctors.map((d) => (d.imageUrl || (d as unknown as Record<string, string>).image || (d as unknown as Record<string, string>).photoUrl || "")).filter(Boolean);
   const [heroTab, setHeroTab] = useState<"doctors" | "triage" | "metrics">("doctors");
   const [heroDocIdx, setHeroDocIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
@@ -500,21 +501,21 @@ export function HomePage() {
               name: "Nusrat Jahan",
               location: "Dhanmondi, Dhaka · 2 days ago",
               visitTag: "Cardiology Consultation",
-              avatar: doctors[1]?.imageUrl || doctors[0]?.imageUrl || "",
+              avatar: docPhotos[0] || "",
               quote: "I used the AI Health Assistant late at night for chest tightness, got matched with Dr. Farhan Kabir immediately, and completed my SSLCommerz booking in under two minutes.",
             },
             {
               name: "Tahmid Hasan",
               location: "Agrabad, Chattogram · 5 days ago",
               visitTag: "Neurology Follow-up",
-              avatar: doctors[2]?.imageUrl || doctors[1]?.imageUrl || "",
+              avatar: docPhotos[1] || "",
               quote: "Seeing live consultation slots without waiting in long clinic queues saved my entire workday. My digital prescription and payment receipt were ready right inside my dashboard.",
             },
             {
               name: "Sadia Afrin",
               location: "Zindabazar, Sylhet · 1 week ago",
               visitTag: "Pediatrics Care",
-              avatar: doctors[4]?.imageUrl || doctors[2]?.imageUrl || "",
+              avatar: docPhotos[2] || "",
               quote: "Finding a BMDC-verified pediatrician for my son felt effortless. Dr. Samira explained every medication clearly, and follow-up scheduling was just one click away.",
             },
           ].map((patient) => (
