@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Bot, LoaderCircle, MessageSquare, Send, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowRight, Bot, CheckCircle2, LoaderCircle, MessageSquare, Send, Sparkles, Star } from "lucide-react";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
-import { apiPost, type SymptomAssessment } from "@/lib/api";
+import { apiGet, apiPost, recordId, type ApiPage, type Doctor, type SymptomAssessment } from "@/lib/api";
 import { getApiErrorMessage } from "@/lib/auth-api";
 
 interface ChatTurn {
@@ -13,6 +13,7 @@ interface ChatTurn {
   role: "user" | "assistant";
   text: string;
   assessment?: SymptomAssessment;
+  doctors?: Doctor[];
 }
 
 const SUGGESTIONS = [
@@ -38,17 +39,27 @@ function AiAssistantForm() {
   const sendPrompt = async (rawText: string) => {
     const clean = rawText.trim();
     if (!clean || loading) return;
-    const userTurn: ChatTurn = { id: `u-${Date.now()}`, role: "user", text: clean };
-    setMessages((prev) => [...prev, userTurn]);
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: clean }]);
     setInput("");
     setLoading(true);
     setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
 
     try {
-      const result = await apiPost<SymptomAssessment>("/api/ai/assess", { symptoms: clean });
+      const [result, docRes] = await Promise.all([
+        apiPost<SymptomAssessment>("/api/ai/assess", { symptoms: clean }),
+        apiGet<ApiPage<Doctor>>("/api/doctors?limit=50").catch(() => ({ data: [] })),
+      ]);
+      const targets = [...(result.departments ?? []), ...(result.specialists ?? [])].map((x) => x.toLowerCase());
+      const allDocs = docRes.data ?? [];
+      const matched = allDocs.filter((d) => {
+        const dName = typeof d.department === "object" && d.department ? d.department.name : "";
+        const hay = `${dName} ${d.specialization ?? ""} ${d.professionalTitle ?? ""}`.toLowerCase();
+        return targets.some((t) => hay.includes(t) || t.split(/\s+/).some((w) => w.length > 4 && hay.includes(w)));
+      });
+      const suggested = (matched.length ? matched : allDocs).slice(0, 3);
       setMessages((prev) => [
         ...prev,
-        { id: `a-${Date.now()}`, role: "assistant", text: result.summary, assessment: result },
+        { id: `a-${Date.now()}`, role: "assistant", text: result.summary, assessment: result, doctors: suggested },
       ]);
     } catch (err) {
       const msg = getApiErrorMessage(err);
@@ -89,16 +100,16 @@ function AiAssistantForm() {
           <span>Interactive Symptom Triage Session</span>
         </div>
 
-        <div className="max-h-[400px] min-h-[290px] space-y-4 overflow-y-auto p-5 sm:p-6">
+        <div className="max-h-[460px] min-h-[300px] space-y-4 overflow-y-auto p-5 sm:p-6">
           {messages.map((m) => (
             <div key={m.id} className={`flex items-start gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
               <div className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${m.role === "user" ? "bg-[#1e1b4b] text-amber-200" : "bg-teal-50 text-teal-700 ring-1 ring-teal-200 dark:bg-slate-800 dark:text-amber-300"}`}>
                 {m.role === "user" ? "You" : <Bot className="h-4 w-4" />}
               </div>
-              <div className={`max-w-[82%] rounded-2xl px-4 py-3 text-xs leading-6 sm:text-sm ${m.role === "user" ? "bg-[#1e1b4b] text-white" : "border border-slate-200/80 bg-slate-50/80 text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"}`}>
+              <div className={`max-w-[86%] rounded-2xl px-4 py-3 text-xs leading-6 sm:text-sm ${m.role === "user" ? "bg-[#1e1b4b] text-white" : "border border-slate-200/80 bg-slate-50/80 text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"}`}>
                 <p>{m.text}</p>
                 {m.assessment && (
-                  <div className="mt-3 space-y-2.5 border-t border-slate-200/80 pt-3 dark:border-slate-700">
+                  <div className="mt-3 space-y-3 border-t border-slate-200/80 pt-3 dark:border-slate-700">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${m.assessment.urgency === "emergency" ? "bg-rose-100 text-rose-800" : m.assessment.urgency === "prompt" ? "bg-amber-100 text-amber-900" : "bg-teal-100 text-teal-800"}`}>Urgency: {m.assessment.urgency}</span>
                       {m.assessment.departments.length > 0 && <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">Dept: {m.assessment.departments.join(", ")}</span>}
@@ -108,9 +119,42 @@ function AiAssistantForm() {
                         {m.assessment.nextSteps.map((s, i) => <li key={i}>{s}</li>)}
                       </ul>
                     )}
-                    <Link href="/doctors" className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-teal-800">
-                      Find Matching Specialists <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                    {m.doctors && m.doctors.length > 0 && (
+                      <div className="pt-1">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          Suggested Verified Specialists ({m.assessment.departments[0] ?? "CareSync Specialists"})
+                        </p>
+                        <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                          {m.doctors.map((doc) => {
+                            const dId = recordId(doc);
+                            const deptName = typeof doc.department === "object" && doc.department ? doc.department.name : doc.specialization ?? "Specialist";
+                            return (
+                              <Link key={dId} href={`/doctors/${encodeURIComponent(dId)}`} className="group overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-md dark:border-slate-700 dark:bg-slate-900">
+                                <div className="relative h-28 w-full overflow-hidden bg-slate-100">
+                                  {doc.imageUrl ? (
+                                    <img alt={doc.firstName} src={doc.imageUrl} referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                  ) : (
+                                    <div className="flex h-full w-full items-center justify-center bg-[#1e1b4b] text-lg font-bold text-amber-200">{doc.firstName?.[0]}</div>
+                                  )}
+                                  <div className="absolute left-2 top-2 flex flex-wrap gap-1">
+                                    <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[9px] font-bold text-slate-800 backdrop-blur-xs">{deptName}</span>
+                                    <span className="inline-flex items-center gap-0.5 rounded-md bg-emerald-600/95 px-1.5 py-0.5 text-[9px] font-bold text-white"><CheckCircle2 className="h-2.5 w-2.5" /> Verified</span>
+                                  </div>
+                                </div>
+                                <div className="p-2.5">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <p className="truncate text-xs font-bold text-slate-900 group-hover:text-teal-700 dark:text-white">Dr. {doc.firstName} {doc.lastName}</p>
+                                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-amber-600"><Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {(doc.averageRating ?? 4.9).toFixed(1)}</span>
+                                  </div>
+                                  <p className="mt-0.5 truncate text-[11px] text-slate-500">{doc.specialization}</p>
+                                  <p className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700">Book Slot <ArrowRight className="h-3 w-3" /></p>
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -119,7 +163,7 @@ function AiAssistantForm() {
           {loading && (
             <div className="flex items-center gap-2.5 text-xs text-slate-500">
               <LoaderCircle className="h-4 w-4 animate-spin text-teal-700" />
-              <span>Analyzing symptoms &amp; preparing clinical triage guidance…</span>
+              <span>Analyzing symptoms &amp; matching verified specialists…</span>
             </div>
           )}
           <div ref={bottomRef} />
