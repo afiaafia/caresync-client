@@ -294,7 +294,6 @@ function AdminDashboardContent() {
       {tab === "transactions" && (
         <div className="space-y-6">
           <AdminTransactionAudit />
-          <SupportInbox />
         </div>
       )}
     </div>
