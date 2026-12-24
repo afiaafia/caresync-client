@@ -271,12 +271,12 @@ function AiAssistantForm() {
             ))}
           </div>
           {listening && (
-            <div className="mt-2.5 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2 text-xs text-rose-900 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">
+            <div className="mt-2.5 flex items-center justify-between rounded-xl border border-emerald-300 bg-emerald-50/95 px-3.5 py-2 text-xs text-emerald-950 shadow-xs dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-200">
               <div className="flex items-center gap-2.5">
-                <span className="size-2 animate-ping rounded-full bg-rose-500" />
+                <span className="size-2 animate-ping rounded-full bg-emerald-500" />
                 <span className="font-semibold">
-                  শুনছি ({voiceLang === "bn-BD" ? "বাংলা" : "English"}):{" "}
-                  <strong className="text-rose-700 dark:text-amber-300">
+                  মাইক অন · শুনছি ({voiceLang === "bn-BD" ? "বাংলা" : "English"}):{" "}
+                  <strong className="text-emerald-700 dark:text-amber-300">
                     {audioLevel > 48 ? "জোরে শোনা যাচ্ছে (Loud)" : audioLevel > 14 ? "স্বাভাবিক ভয়েস (Clear)" : "আস্তে / নীরব (Soft)"}
                   </strong>
                 </span>
@@ -286,7 +286,7 @@ function AiAssistantForm() {
                   <span
                     key={idx}
                     style={{ height: `${Math.max(4, Math.min(20, Math.round((audioLevel / 100) * 20 * m) + 3))}px` }}
-                    className="w-1 rounded-full bg-rose-500 transition-all duration-75"
+                    className="w-1 rounded-full bg-emerald-500 transition-all duration-75"
                   />
                 ))}
               </div>
@@ -296,8 +296,8 @@ function AiAssistantForm() {
             <button type="button" onClick={() => setVoiceLang((l) => (l === "bn-BD" ? "en-US" : "bn-BD"))} title="Switch voice recognition language" className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#1e1b4b] transition hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">
               {voiceLang === "bn-BD" ? "বাংলা" : "EN"}
             </button>
-            <button type="button" onClick={toggleVoice} title={listening ? "Stop listening" : "Start continuous voice input"} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${listening ? "animate-pulse border-rose-500 bg-rose-500 text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
-              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            <button type="button" onClick={toggleVoice} title={listening ? "Stop listening" : "Start continuous voice input"} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${listening ? "animate-pulse border-rose-500 bg-emerald-500 text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
+              <Mic className="h-4 w-4" />
             </button>
             <input className="field-control mt-0 flex-1 bg-white/95 text-xs sm:text-sm dark:bg-slate-900" placeholder="লক্ষণ লিখুন বা মাইক বাটনে চেপে বলুন (EN / বাংলা)..." value={input} onChange={(e) => setInput(e.target.value)} disabled={loading} />
             <button type="submit" disabled={loading || !input.trim()} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-r from-[#1e1b4b] to-[#1e3a8a] text-amber-200 shadow-md transition hover:-translate-y-0.5 disabled:opacity-40">
