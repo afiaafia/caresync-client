@@ -7,7 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, LockKeyhole, MapPin, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
 
-import { DoctorCard } from "@/components/doctor-card";
+import { FeaturedSpotlightCarousel } from "@/components/featured-spotlight-carousel";
 import { Avatar } from "@/components/avatar";
 import { MotionSection } from "@/components/motion-primitives";
 import { apiGet, type ApiPage, type Department, type Doctor, type PublicCareSummary, recordId } from "@/lib/api";
@@ -352,9 +352,7 @@ export function HomePage() {
         ) : doctors.length === 0 ? (
           <p className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-sm text-slate-600">No verified specialists are listed yet. Please check back soon.</p>
         ) : (
-          <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {doctors.map((doctor) => <DoctorCard doctor={doctor} key={recordId(doctor)} />)}
-          </div>
+          <FeaturedSpotlightCarousel doctors={doctors} />
         )}
       </section>
 
