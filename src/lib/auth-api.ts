@@ -111,7 +111,7 @@ const postAuth = async (
     isRecord(responseBody) && typeof responseBody.token === "string"
       ? responseBody.token
       : null;
-  if (headerToken || bodyToken) storeAuthToken(headerToken || bodyToken || "");
+  if (bodyToken || headerToken) storeAuthToken(bodyToken || headerToken || "");
   return responseBody;
 };
 
