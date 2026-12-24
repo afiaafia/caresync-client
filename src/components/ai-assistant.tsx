@@ -128,11 +128,13 @@ function AiAssistantForm() {
                           {m.doctors.map((doc) => {
                             const dId = recordId(doc);
                             const deptName = typeof doc.department === "object" && doc.department ? doc.department.name : doc.specialization ?? "Specialist";
+                            const rawDoc = doc as unknown as Record<string, unknown>;
+                            const photo = (doc.imageUrl || rawDoc.image || rawDoc.photoUrl || rawDoc.avatarUrl) as string | undefined;
                             return (
                               <Link key={dId} href={`/doctors/${encodeURIComponent(dId)}`} className="group overflow-hidden rounded-xl border border-slate-200/90 bg-white shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:border-teal-500 hover:shadow-md dark:border-slate-700 dark:bg-slate-900">
                                 <div className="relative h-28 w-full overflow-hidden bg-slate-100">
-                                  {doc.imageUrl ? (
-                                    <img alt={doc.firstName} src={doc.imageUrl} referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                  {photo ? (
+                                    <img alt={doc.firstName} src={photo} referrerPolicy="no-referrer" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                                   ) : (
                                     <div className="flex h-full w-full items-center justify-center bg-[#1e1b4b] text-lg font-bold text-amber-200">{doc.firstName?.[0]}</div>
                                   )}
