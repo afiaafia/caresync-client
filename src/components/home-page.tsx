@@ -498,23 +498,23 @@ export function HomePage() {
           {[
             {
               name: "Nusrat Jahan",
-              location: "Dhanmondi, Dhaka",
+              location: "Dhanmondi, Dhaka · 2 days ago",
               visitTag: "Cardiology Consultation",
-              avatar: "https://unsplash.com",
+              avatar: "https://randomuser.me",
               quote: "I used the AI Health Assistant late at night for chest tightness, got matched with Dr. Farhan Kabir immediately, and completed my SSLCommerz booking in under two minutes.",
             },
             {
               name: "Tahmid Hasan",
-              location: "Agrabad, Chattogram",
+              location: "Agrabad, Chattogram · 5 days ago",
               visitTag: "Neurology Follow-up",
-              avatar: "https://unsplash.com",
+              avatar: "https://randomuser.me",
               quote: "Seeing live consultation slots without waiting in long clinic queues saved my entire workday. My digital prescription and payment receipt were ready right inside my dashboard.",
             },
             {
               name: "Sadia Afrin",
-              location: "Zindabazar, Sylhet",
+              location: "Zindabazar, Sylhet · 1 week ago",
               visitTag: "Pediatrics Care",
-              avatar: "https://unsplash.com",
+              avatar: "https://randomuser.me",
               quote: "Finding a BMDC-verified pediatrician for my son felt effortless. Dr. Samira explained every medication clearly, and follow-up scheduling was just one click away.",
             },
           ].map((patient) => (
