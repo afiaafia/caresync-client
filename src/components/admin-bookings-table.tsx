@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Ban, Search } from "lucide-react";
+import { Ban, Eye, Search, X } from "lucide-react";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { useToast } from "@/components/toast-provider";
 import { apiGet, apiPatch, recordId, type ApiPage, type Appointment } from "@/lib/api";
@@ -17,6 +17,7 @@ export function AdminBookingsTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [previewAppt, setPreviewAppt] = useState<Appointment | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -152,13 +153,16 @@ export function AdminBookingsTable() {
                         </span>
                       </td>
                       <td className="py-3.5 text-right">
-                        {(st === "booked" || st === "in_progress") ? (
-                          <button type="button" disabled={busyId !== null} onClick={() => void cancelBooking(appt)} className="inline-flex items-center gap-1 rounded-xl border border-rose-200/80 bg-white/80 px-2.5 py-1 text-xs font-semibold text-rose-600 shadow-2xs transition hover:-translate-y-0.5 hover:border-rose-400 hover:bg-rose-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400">
-                            <Ban className="h-3 w-3" /> Cancel
+                        <div className="inline-flex items-center gap-1.5">
+                          <button type="button" title="View booking details" onClick={() => setPreviewAppt(appt)} className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-slate-600 shadow-2xs backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-50/70 hover:text-[#1e1b4b] hover:shadow-[0_6px_16px_rgba(30,27,75,0.14)] dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:text-amber-300">
+                            <Eye className="h-3.5 w-3.5" strokeWidth={2} />
                           </button>
-                        ) : (
-                          <span className="text-xs text-slate-300">—</span>
-                        )}
+                          {(st === "booked" || st === "in_progress") && (
+                            <button type="button" disabled={busyId !== null} onClick={() => void cancelBooking(appt)} className="inline-flex items-center gap-1 rounded-xl border border-rose-200/80 bg-white/80 px-2.5 py-1 text-xs font-semibold text-rose-600 shadow-2xs transition hover:-translate-y-0.5 hover:border-rose-400 hover:bg-rose-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-rose-400">
+                              <Ban className="h-3 w-3" /> Cancel
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -176,6 +180,29 @@ export function AdminBookingsTable() {
           </div>
         ) : <AsyncStateBoundary state="empty" message="No matching system bookings found." />}
       </div>
+    {previewAppt && (
+        <div onClick={() => setPreviewAppt(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-3xl border border-amber-400/25 bg-white p-6 shadow-2xl dark:bg-[#0D1224]">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Booking Record</p>
+                <h3 className="mt-1 text-lg font-bold text-[#1e1b4b] dark:text-white">{userMap[String(previewAppt.patientId)]?.name ?? "CareSync Patient"}</h3>
+                <p className="text-xs text-slate-500">{userMap[String(previewAppt.patientId)]?.email ?? "patient@caresync.com"}</p>
+              </div>
+              <button type="button" onClick={() => setPreviewAppt(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 space-y-2 rounded-2xl bg-slate-50 p-4 text-xs dark:bg-slate-900/70">
+              <p><span className="font-semibold text-slate-500">Specialist:</span> <span className="font-semibold text-slate-900 dark:text-white">{typeof previewAppt.doctor === "object" && previewAppt.doctor ? `Dr. ${previewAppt.doctor.firstName} ${previewAppt.doctor.lastName}` : "CareSync Specialist"}</span></p>
+              <p><span className="font-semibold text-slate-500">Mode &amp; Fee:</span> <span className="font-semibold text-slate-900 dark:text-white">{previewAppt.consultationMode === "in_person" ? "In-Person" : "Online"} · ৳{Number(previewAppt.consultationFee ?? 0).toLocaleString("en-US")}</span></p>
+              <p><span className="font-semibold text-slate-500">Payment / Status:</span> <span className="font-semibold uppercase text-slate-900 dark:text-white">{previewAppt.paymentStatus ?? "unpaid"} · {previewAppt.status}</span></p>
+              {previewAppt.reason && <p className="pt-1 leading-relaxed text-slate-600 dark:text-slate-300"><span className="font-semibold text-slate-500">Reason:</span> {previewAppt.reason}</p>}
+            </div>
+            <div className="mt-5 flex justify-end">
+              <button type="button" onClick={() => setPreviewAppt(null)} className="rounded-xl bg-[#1e1b4b] px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-[#1e3a8a]">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
