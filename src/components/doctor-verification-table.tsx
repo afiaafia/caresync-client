@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Ban, Search, UserCheck } from "lucide-react";
+import { Ban, Eye, Search, UserCheck, X } from "lucide-react";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { useToast } from "@/components/toast-provider";
 import { apiGet, apiPatch, apiPost, recordId, type ApiPage, type Doctor } from "@/lib/api";
@@ -16,6 +16,7 @@ export function DoctorVerificationTable() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<Doctor | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -104,6 +105,9 @@ export function DoctorVerificationTable() {
                       </td>
                       <td className="py-3.5 text-right">
                         <div className="inline-flex items-center gap-2">
+                          <button type="button" title="Inspect specialist details" onClick={() => setPreviewDoc(doc)} className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-slate-600 shadow-2xs backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-amber-400 hover:bg-amber-50/70 hover:text-[#1e1b4b] hover:shadow-[0_6px_16px_rgba(30,27,75,0.14)] dark:border-slate-700 dark:bg-slate-900/75 dark:text-slate-300 dark:hover:text-amber-300">
+                            <Eye className="h-3.5 w-3.5" strokeWidth={2} />
+                          </button>
                           {!isVerified ? (
                             <>
                               <button type="button" disabled={busyId !== null} onClick={() => void decide(doc, "approve")} className="rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50">Approve</button>
@@ -132,6 +136,29 @@ export function DoctorVerificationTable() {
           </div>
         ) : <AsyncStateBoundary state="empty" message="No matching specialists found." />}
       </div>
+    {previewDoc && (
+        <div onClick={() => setPreviewDoc(null)} className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-xs">
+          <div onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-3xl border border-amber-400/25 bg-white p-6 shadow-2xl dark:bg-[#0D1224]">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">Specialist Dossier</p>
+                <h3 className="mt-1 text-lg font-bold text-[#1e1b4b] dark:text-white">Dr. {previewDoc.firstName} {previewDoc.lastName}</h3>
+                <p className="text-xs text-slate-500">{previewDoc.specialization} · {previewDoc.clinicAffiliation ?? "CareSync Medical Center"}</p>
+              </div>
+              <button type="button" onClick={() => setPreviewDoc(null)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-4 space-y-2 rounded-2xl bg-slate-50 p-4 text-xs dark:bg-slate-900/70">
+              <p><span className="font-semibold text-slate-500">BMDC Reg:</span> <span className="font-mono font-semibold text-slate-900 dark:text-white">{previewDoc.licenseNumber ?? "Pending"}</span></p>
+              <p><span className="font-semibold text-slate-500">Consultation Fee:</span> <span className="font-semibold text-slate-900 dark:text-white">৳{Number(previewDoc.consultationFee ?? 0).toLocaleString("en-US")}</span></p>
+              <p><span className="font-semibold text-slate-500">Experience:</span> <span className="font-semibold text-slate-900 dark:text-white">{previewDoc.yearsOfExperience ?? 5} years</span></p>
+              {previewDoc.bio && <p className="pt-1 leading-relaxed text-slate-600 dark:text-slate-300">{previewDoc.bio}</p>}
+            </div>
+            <div className="mt-5 flex justify-end">
+              <button type="button" onClick={() => setPreviewDoc(null)} className="rounded-xl bg-[#1e1b4b] px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-[#1e3a8a]">Close Preview</button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
