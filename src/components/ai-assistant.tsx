@@ -37,30 +37,50 @@ function AiAssistantForm() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceLang, setVoiceLang] = useState<"bn-BD" | "en-US">("bn-BD");
+  const recRef = useRef<any>(null);
   const [messages, setMessages] = useState<ChatTurn[]>([WELCOME_MSG]);
 
   const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
+  const stopVoice = () => {
+    try { recRef.current?.stop(); } catch {}
+    recRef.current = null;
+    setListening(false);
+  };
+
   const toggleVoice = () => {
+    if (listening) { stopVoice(); return; }
     const W = window as unknown as { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any };
     const Rec = W.SpeechRecognition || W.webkitSpeechRecognition;
     if (!Rec) {
       notify("Voice input is not supported in this browser.", "error");
       return;
     }
+    const baseText = input.trim();
     const rec = new Rec();
-    rec.lang = "bn-BD";
-    rec.interimResults = false;
+    rec.lang = voiceLang;
+    rec.continuous = true;
+    rec.interimResults = true;
+    recRef.current = rec;
     setListening(true);
     rec.onresult = (e: any) => {
-      const transcript = e.results?.[0]?.[0]?.transcript ?? "";
-      if (transcript) setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      let spoken = "";
+      for (let i = 0; i < e.results.length; i++) {
+        spoken += e.results[i][0].transcript;
+      }
+      setInput(baseText ? `${baseText} ${spoken.trim()}` : spoken.trim());
     };
     rec.onerror = () => setListening(false);
-    rec.onend = () => setListening(false);
+    rec.onend = () => {
+      if (recRef.current) {
+        try { recRef.current.start(); } catch { setListening(false); }
+      }
+    };
     rec.start();
   };
   const sendPrompt = async (rawText: string) => {
+    stopVoice();
     const clean = rawText.trim();
     if (!clean || loading) return;
     setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: clean, time: nowTime() }]);
@@ -224,7 +244,10 @@ function AiAssistantForm() {
             ))}
           </div>
           <form onSubmit={handleSubmit} className="mt-3 flex items-center gap-2">
-            <button type="button" onClick={toggleVoice} title="Speak in Bangla or English" className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${listening ? "animate-pulse border-rose-400 bg-rose-50 text-rose-600" : "border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
+            <button type="button" onClick={() => setVoiceLang((l) => (l === "bn-BD" ? "en-US" : "bn-BD"))} title="Switch voice recognition language" className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#1e1b4b] transition hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">
+              {voiceLang === "bn-BD" ? "বাংলা" : "EN"}
+            </button>
+            <button type="button" onClick={toggleVoice} title={listening ? "Stop listening" : "Start continuous voice input"} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${listening ? "animate-pulse border-rose-500 bg-rose-500 text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
               {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </button>
             <input className="field-control mt-0 flex-1 bg-white/95 text-xs sm:text-sm dark:bg-slate-900" placeholder="লক্ষণ লিখুন বা মাইক বাটনে চেপে বলুন (EN / বাংলা)..." value={input} onChange={(e) => setInput(e.target.value)} disabled={loading} />
