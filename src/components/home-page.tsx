@@ -7,6 +7,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BadgeCheck, LockKeyhole, MapPin, Search, ShieldCheck, Sparkles, Stethoscope, Video } from "lucide-react";
 
+import { PatientStoryStack } from "@/components/patient-story-stack";
 import { FeaturedSpotlightCarousel } from "@/components/featured-spotlight-carousel";
 import { Avatar } from "@/components/avatar";
 import { MotionSection } from "@/components/motion-primitives";
@@ -486,139 +487,7 @@ export function HomePage() {
       </section>
       </MotionSection>
 
-      <section aria-labelledby="satisfied-patients-heading" className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-16 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-20 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800 dark:text-amber-300">Patient Stories</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-950 dark:text-white" id="satisfied-patients-heading">Trusted by thousands of satisfied patients</h2>
-            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Real experiences from patients who booked verified specialists and received digital care plans through CareSync.</p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-amber-50/80 px-3.5 py-1.5 text-xs font-bold text-amber-900 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-300">
-            ★ 4.9 / 5 Average Satisfaction
-          </span>
-        </div>
-
-        {(() => {
-          const stories = [
-            {
-              name: "Nusrat Jahan",
-              location: "Dhanmondi, Dhaka · 2 days ago",
-              visitTag: "Cardiology Consultation",
-              rating: "5.0",
-              avatar: "/patients/nusrat.jpg",
-              quote: "I used the AI Health Assistant late at night for chest tightness, got matched with Dr. Farhan Kabir immediately, and completed my SSLCommerz booking in under two minutes.",
-            },
-            {
-              name: "Tahmid Hasan",
-              location: "Agrabad, Chattogram · 5 days ago",
-              visitTag: "Neurology Follow-up",
-              rating: "4.9",
-              avatar: "/patients/tahmid.jpg",
-              quote: "Seeing live consultation slots without waiting in long clinic queues saved my entire workday. My digital prescription and payment receipt were ready right inside my dashboard.",
-            },
-            {
-              name: "Sadia Afrin",
-              location: "Zindabazar, Sylhet · 1 week ago",
-              visitTag: "Pediatrics Care",
-              rating: "4.8",
-              avatar: "/patients/sadia.jpg",
-              quote: "Finding a BMDC-verified pediatrician for my son felt effortless. Dr. Samira explained every medication clearly, and follow-up scheduling was just one click away.",
-            },
-            {
-              name: "Farhana Rahman",
-              location: "Uttara, Dhaka · 1 week ago",
-              visitTag: "Dermatology Care",
-              rating: "5.0",
-              avatar: "/patients/farhana.jpg",
-              quote: "Comparing consultation fees and reading verified patient ratings helped me pick the right dermatologist on the first try. Very smooth telehealth experience.",
-            },
-            {
-              name: "Mahmudul Islam",
-              location: "Rajshahi Sadar · 2 weeks ago",
-              visitTag: "Orthopedics Review",
-              rating: "4.7",
-              avatar: "/patients/mahmudul.jpg",
-              quote: "Instead of traveling hours for a 10-minute report check, I booked an online slot and got clear exercise and recovery guidance from home.",
-            },
-            {
-              name: "Tasnim Akter",
-              location: "Khulna City · 3 weeks ago",
-              visitTag: "General Medicine",
-              rating: "4.9",
-              avatar: "/patients/tasnim.jpg",
-              quote: "Even when I was unsure which department to choose, the symptom triage guided me accurately and saved my entire visit history in one place.",
-            },
-          ];
-          const visible = [0, 1, 2].map((offset) => stories[(storyIdx + offset) % stories.length]);
-          return (
-            <div onMouseEnter={() => setStoryPaused(true)} onMouseLeave={() => setStoryPaused(false)} className="mt-8">
-              <motion.div
-                key={storyIdx}
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.2}
-                onDragEnd={(_, info) => {
-                  if (info.offset.x < -45) setStoryIdx((i) => (i + 1) % stories.length);
-                  else if (info.offset.x > 45) setStoryIdx((i) => (i - 1 + stories.length) % stories.length);
-                }}
-                initial={{ opacity: 0.78, x: 36 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="grid cursor-grab gap-5 active:cursor-grabbing md:grid-cols-3"
-              >
-                {visible.map((patient) => (
-            <article key={patient.name} className="flex flex-col justify-between rounded-[1.75rem] border border-amber-900/10 bg-gradient-to-b from-white to-slate-50/70 p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/50 hover:shadow-lg dark:border-slate-800 dark:from-slate-900/90 dark:to-[#1e1b4b]/30">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    {patient.avatar ? (
-                      <img
-                        alt={patient.name}
-                        src={patient.avatar}
-                        referrerPolicy="no-referrer"
-                        width={48}
-                        height={48}
-                        loading="eager"
-                        className="size-12 shrink-0 rounded-full object-cover ring-2 ring-amber-400/60 ring-offset-2 shadow-sm"
-                      />
-                    ) : (
-                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1e1b4b] to-[#2e2a6e] text-xs font-bold text-amber-200 ring-2 ring-amber-400/60 ring-offset-2 shadow-sm">
-                        {patient.name.split(" ").map((w) => w[0]).join("")}
-                      </span>
-                    )}
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-950 dark:text-white">{patient.name}</h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">{patient.location}</p>
-                    </div>
-                  </div>
-                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                    ✓ Verified
-                  </span>
-                </div>
-                <p className="mt-4 text-sm leading-6 text-slate-700 dark:text-slate-300">“{patient.quote}”</p>
-              </div>
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-xs dark:border-slate-800">
-                <span className="font-semibold text-teal-800 dark:text-amber-300">{patient.visitTag}</span>
-                <span className="font-bold text-amber-600">★★★★★ {patient.rating}</span>
-              </div>
-            </article>
-                ))}
-              </motion.div>
-              <div className="mt-6 flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  {stories.map((st, idx) => (
-                    <button key={st.name} type="button" aria-label={`Story ${idx + 1}`} onClick={() => setStoryIdx(idx)} className={`h-2 rounded-full transition-all duration-300 ${storyIdx === idx ? "w-7 bg-[#1e1b4b] dark:bg-amber-400" : "w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700"}`} />
-                  ))}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button type="button" aria-label="Previous stories" onClick={() => setStoryIdx((i) => (i - 1 + stories.length) % stories.length)} className="flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-[#1e1b4b] shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">‹</button>
-                  <button type="button" aria-label="Next stories" onClick={() => setStoryIdx((i) => (i + 1) % stories.length)} className="flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-[#1e1b4b] shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">›</button>
-                </div>
-              </div>
-            </div>
-          );
-        })()}
-      </section>
+      <PatientStoryStack />
 
       <section className="mx-3 my-6 rounded-[2rem] border border-amber-400/20 bg-[#17153b] py-16 text-white shadow-[0_20px_50px_rgba(30,27,75,0.12)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:py-20 dark:bg-[#0D1224]/95">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
