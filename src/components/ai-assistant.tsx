@@ -119,6 +119,13 @@ function AiAssistantForm() {
                         {m.assessment.nextSteps.map((s, i) => <li key={i}>{s}</li>)}
                       </ul>
                     )}
+                    {m.doctors && m.doctors.length === 0 && (m.assessment.departments?.length > 0 || m.assessment.specialists?.length > 0) && (
+                      <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-950/30 dark:text-amber-200">
+                        <p className="font-semibold">বর্তমানে এই নির্দিষ্ট বিভাগের কোনো বিশেষজ্ঞ চিকিৎসক আমাদের প্ল্যাটফর্মে যুক্ত নেই।</p>
+                        <p className="mt-1 text-[11px] opacity-90">বিকল্প হিসেবে আপনি আমাদের <strong>General Medicine</strong> বিশেষজ্ঞের সাথে প্রাথমিক পরামর্শ নিতে পারেন অথবা সব বিশেষজ্ঞ চিকিৎসকের তালিকা দেখতে পারেন।</p>
+                        <Link href="/doctors" className="mt-2 inline-flex items-center gap-1 rounded-lg bg-[#1e1b4b] px-3 py-1.5 text-[11px] font-semibold text-amber-200 hover:bg-[#1e3a8a]">সব বিশেষজ্ঞ চিকিৎসক দেখুন <ArrowRight className="h-3 w-3" /></Link>
+                      </div>
+                    )}
                     {m.doctors && m.doctors.length > 0 && (
                       <div className="pt-1">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
