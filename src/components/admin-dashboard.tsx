@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { AppointmentsList } from "@/components/appointments-list";
-import { AdminTools } from "@/components/admin-tools";
+import { AdminAnalyticsPanel, SupportInbox, UserRoleManagement } from "@/components/admin-tools";
+import { PaymentHistory } from "@/components/payment-history";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
@@ -267,24 +268,30 @@ function AdminDashboardContent() {
     const sync = () => setTab(window.location.hash.replace("#", ""));
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("popstate", sync);
+    };
   }, []);
   const { user } = useAuth();
   return (
     <div className="space-y-6">
-      <section className="rounded-[2rem] border border-amber-400/20 bg-gradient-to-br from-[#1e1b4b] to-[#1e3a8a] p-7 text-white shadow-[0_20px_50px_rgba(30,27,75,0.12)] sm:p-9">
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-200">Administration</p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Welcome, {user?.name}</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">Review doctor credentials and manage the departments used by the specialist directory.</p>
-      </section>
-      {(!tab || tab === "approvals") && <DoctorApplications />}
+      {!tab && <AdminAnalyticsPanel />}
+      {tab === "users" && <UserRoleManagement />}
+      {tab === "approvals" && <DoctorApplications />}
       {tab === "departments" && <DepartmentManager />}
-      {!tab && (
+      {tab === "bookings" && (
         <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
           <AppointmentsList compact role="admin" />
         </section>
       )}
-      {tab === "users" && <AdminTools />}
+      {tab === "transactions" && (
+        <div className="space-y-6">
+          <PaymentHistory />
+          <SupportInbox />
+        </div>
+      )}
     </div>
   );
 }

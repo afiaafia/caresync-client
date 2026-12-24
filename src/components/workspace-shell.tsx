@@ -26,7 +26,14 @@ function navigationForRole(role?: string): NavItem[] {
   }
   if (role === "admin") {
     return [
-      { label: "Admin Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+      { label: "Analytics", href: "/dashboard/admin", icon: LayoutDashboard },
+      { label: "All Users", href: "/dashboard/admin#users", icon: Users },
+      { label: "Doctor Verification", href: "/dashboard/admin#approvals", icon: Stethoscope },
+      { label: "Departments", href: "/dashboard/admin#departments", icon: Building2 },
+      { label: "All Bookings", href: "/dashboard/admin#bookings", icon: CalendarDays },
+      { label: "Transaction Audit", href: "/dashboard/admin#transactions", icon: HeartPulse },
+    ];
+  },
       { label: "Doctor Approvals", href: "/dashboard/admin#approvals", icon: Stethoscope },
       { label: "User & Role Directory", href: "/dashboard/admin#users", icon: Users },
       { label: "Departments", href: "/dashboard/admin#departments", icon: Building2 },

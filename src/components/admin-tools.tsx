@@ -37,7 +37,7 @@ interface SupportTicket {
   createdAt: string;
 }
 
-function SupportInbox() {
+export function SupportInbox() {
   const { notify } = useToast();
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,7 +119,7 @@ function SupportInbox() {
   );
 }
 
-function AdminAnalyticsPanel() {
+export function AdminAnalyticsPanel() {
   const [data, setData] = useState<AdminAnalytics | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -161,7 +161,7 @@ function AdminAnalyticsPanel() {
   );
 }
 
-function UserRoleManagement() {
+export function UserRoleManagement() {
   const { user: currentUser } = useAuth();
   const { notify } = useToast();
   const [users, setUsers] = useState<AdminUser[]>([]);
