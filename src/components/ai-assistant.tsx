@@ -108,7 +108,7 @@ function AiAssistantForm() {
               </div>
               <div className={`max-w-[86%] rounded-2xl px-4 py-3 text-xs leading-6 sm:text-sm ${m.role === "user" ? "bg-[#1e1b4b] text-white" : "border border-slate-200/80 bg-slate-50/80 text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200"}`}>
                 <p>{m.text}</p>
-                {m.assessment && (
+                {m.assessment && ((m.assessment.departments?.length > 0 || m.assessment.specialists?.length > 0) && (
                   <div className="mt-3 space-y-3 border-t border-slate-200/80 pt-3 dark:border-slate-700">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${m.assessment.urgency === "emergency" ? "bg-rose-100 text-rose-800" : m.assessment.urgency === "prompt" ? "bg-amber-100 text-amber-900" : "bg-teal-100 text-teal-800"}`}>Urgency: {m.assessment.urgency}</span>
@@ -158,7 +158,7 @@ function AiAssistantForm() {
                       </div>
                     )}
                   </div>
-                )}
+                ))}
               </div>
             </div>
           ))}
