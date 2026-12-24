@@ -48,6 +48,9 @@ export function HomePage() {
   const [location, setLocation] = useState("");
   const [department] = useState("");
   const docPhotos = doctors.map((d) => (d.imageUrl || (d as unknown as Record<string, string>).image || (d as unknown as Record<string, string>).photoUrl || "")).filter(Boolean);
+  const [storyIdx, setStoryIdx] = useState(0);
+  const [storyPaused, setStoryPaused] = useState(false);
+  useEffect(() => { if (storyPaused) return; const id = window.setInterval(() => setStoryIdx((i) => (i + 1) % 6), 4200); return () => window.clearInterval(id); }, [storyPaused]);
   const [heroTab, setHeroTab] = useState<"doctors" | "triage" | "metrics">("doctors");
   const [heroDocIdx, setHeroDocIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
@@ -495,8 +498,8 @@ export function HomePage() {
           </span>
         </div>
 
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {[
+        {(() => {
+          const stories = [
             {
               name: "Nusrat Jahan",
               location: "Dhanmondi, Dhaka · 2 days ago",
@@ -518,7 +521,46 @@ export function HomePage() {
               avatar: "/patients/sadia.jpg",
               quote: "Finding a BMDC-verified pediatrician for my son felt effortless. Dr. Samira explained every medication clearly, and follow-up scheduling was just one click away.",
             },
-          ].map((patient) => (
+            {
+              name: "Farhana Rahman",
+              location: "Uttara, Dhaka · 1 week ago",
+              visitTag: "Dermatology Care",
+              avatar: "/patients/nusrat.jpg",
+              quote: "Comparing consultation fees and reading verified patient ratings helped me pick the right dermatologist on the first try. Very smooth telehealth experience.",
+            },
+            {
+              name: "Mahmudul Islam",
+              location: "Rajshahi Sadar · 2 weeks ago",
+              visitTag: "Orthopedics Review",
+              avatar: "/patients/tahmid.jpg",
+              quote: "Instead of traveling hours for a 10-minute report check, I booked an online slot and got clear exercise and recovery guidance from home.",
+            },
+            {
+              name: "Tasnim Akter",
+              location: "Khulna City · 3 weeks ago",
+              visitTag: "General Medicine",
+              avatar: "/patients/sadia.jpg",
+              quote: "Even when I was unsure which department to choose, the symptom triage guided me accurately and saved my entire visit history in one place.",
+            },
+          ];
+          const visible = [0, 1, 2].map((offset) => stories[(storyIdx + offset) % stories.length]);
+          return (
+            <div onMouseEnter={() => setStoryPaused(true)} onMouseLeave={() => setStoryPaused(false)} className="mt-8">
+              <motion.div
+                key={storyIdx}
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.2}
+                onDragEnd={(_, info) => {
+                  if (info.offset.x < -45) setStoryIdx((i) => (i + 1) % stories.length);
+                  else if (info.offset.x > 45) setStoryIdx((i) => (i - 1 + stories.length) % stories.length);
+                }}
+                initial={{ opacity: 0.78, x: 36 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="grid cursor-grab gap-5 active:cursor-grabbing md:grid-cols-3"
+              >
+                {visible.map((patient) => (
             <article key={patient.name} className="flex flex-col justify-between rounded-[1.75rem] border border-amber-900/10 bg-gradient-to-b from-white to-slate-50/70 p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/50 hover:shadow-lg dark:border-slate-800 dark:from-slate-900/90 dark:to-[#1e1b4b]/30">
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -528,6 +570,9 @@ export function HomePage() {
                         alt={patient.name}
                         src={patient.avatar}
                         referrerPolicy="no-referrer"
+                        width={48}
+                        height={48}
+                        loading="eager"
                         className="size-12 shrink-0 rounded-full object-cover ring-2 ring-amber-400/60 ring-offset-2 shadow-sm"
                       />
                     ) : (
@@ -551,8 +596,22 @@ export function HomePage() {
                 <span className="font-bold text-amber-600">★★★★★ 5.0</span>
               </div>
             </article>
-          ))}
-        </div>
+                ))}
+              </motion.div>
+              <div className="mt-6 flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
+                  {stories.map((st, idx) => (
+                    <button key={st.name} type="button" aria-label={`Story ${idx + 1}`} onClick={() => setStoryIdx(idx)} className={`h-2 rounded-full transition-all duration-300 ${storyIdx === idx ? "w-7 bg-[#1e1b4b] dark:bg-amber-400" : "w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700"}`} />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button type="button" aria-label="Previous stories" onClick={() => setStoryIdx((i) => (i - 1 + stories.length) % stories.length)} className="flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-[#1e1b4b] shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">‹</button>
+                  <button type="button" aria-label="Next stories" onClick={() => setStoryIdx((i) => (i + 1) % stories.length)} className="flex size-9 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-[#1e1b4b] shadow-2xs transition hover:-translate-y-0.5 hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">›</button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       <section className="mx-3 my-6 rounded-[2rem] border border-amber-400/20 bg-[#17153b] py-16 text-white shadow-[0_20px_50px_rgba(30,27,75,0.12)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:py-20 dark:bg-[#0D1224]/95">

@@ -44,6 +44,7 @@ export interface Doctor {
   languages?: string[];
   bio?: string;
   avatarUrl?: string;
+  imageUrl?: string;
   location?: string;
   phone?: string;
   email?: string;
