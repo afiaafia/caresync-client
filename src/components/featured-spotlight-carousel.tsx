@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, MapPin, Sparkles, Star } from "lucide-react";
 import { recordId, type Doctor } from "@/lib/api";
 
 export function FeaturedSpotlightCarousel({ doctors }: { doctors: Doctor[] }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const sevenByCategory = useMemo(() => {
     const seen = new Set<string>();
@@ -37,6 +38,12 @@ export function FeaturedSpotlightCarousel({ doctors }: { doctors: Doctor[] }) {
     return picked;
   }, [doctors]);
 
+  useEffect(() => {
+    if (paused || sevenByCategory.length <= 1) return;
+    const t = window.setInterval(() => setActiveIdx((c) => (c + 1) % sevenByCategory.length), 3400);
+    return () => window.clearInterval(t);
+  }, [paused, sevenByCategory.length]);
+
   if (!sevenByCategory.length) return null;
   const total = sevenByCategory.length;
   const safeIdx = ((activeIdx % total) + total) % total;
@@ -49,7 +56,7 @@ export function FeaturedSpotlightCarousel({ doctors }: { doctors: Doctor[] }) {
   ];
 
   return (
-    <div className="mt-8">
+    <div className="mt-8" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="flex flex-wrap items-center justify-center gap-2">
         {sevenByCategory.map((entry, idx) => {
           const active = idx === safeIdx;
@@ -88,7 +95,7 @@ export function FeaturedSpotlightCarousel({ doctors }: { doctors: Doctor[] }) {
             if (info.offset.x < -45) setActiveIdx((c) => (c + 1) % total);
             else if (info.offset.x > 45) setActiveIdx((c) => (c - 1 + total) % total);
           }}
-          className="grid w-full max-w-5xl cursor-grab grid-cols-1 items-center gap-5 px-6 active:cursor-grabbing lg:grid-cols-12"
+          key={safeIdx} initial={{ opacity: 0.72, x: 48 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }} className="grid w-full max-w-5xl cursor-grab grid-cols-1 items-center gap-5 px-6 active:cursor-grabbing lg:grid-cols-12"
         >
           {slots.map(({ pos, item, idx }) => {
             const doc = item.doctor;
