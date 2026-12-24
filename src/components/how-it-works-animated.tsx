@@ -54,7 +54,7 @@ export function HowItWorksAnimated() {
       id="how-it-works"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-14 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-16 dark:border-amber-400/15 dark:bg-[#0D1224]/90"
+      className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-10 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-6 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-11 dark:border-amber-400/15 dark:bg-[#0D1224]/90"
     >
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800 dark:text-amber-300">Simple by design</p>
@@ -63,8 +63,8 @@ export function HowItWorksAnimated() {
       </div>
 
       {/* Animated Moving Care-Bot Character Track (Desktop) */}
-      <div className="relative mx-auto mt-10 hidden max-w-5xl px-12 lg:block">
-        <div className="relative h-20">
+      <div className="relative mx-auto mt-6 hidden max-w-5xl px-12 lg:block">
+        <div className="relative h-16">
           {/* Background Track Line */}
           <div className="absolute inset-x-0 bottom-3 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800" />
           {/* Glowing Progress Fill */}
@@ -104,17 +104,39 @@ export function HowItWorksAnimated() {
               <span className="mb-1 whitespace-nowrap rounded-full border border-amber-300/80 bg-[#1e1b4b] px-2.5 py-0.5 text-[10px] font-semibold text-amber-200 shadow-md">
                 {STEPS[activeStep].statusText}
               </span>
-              {/* Cute SVG Medical Mascot */}
-              <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="drop-shadow-md">
-                <circle cx="32" cy="10" r="4" fill="#F59E0B" />
-                <line x1="32" y1="14" x2="32" y2="20" stroke="#1E1B4B" strokeWidth="3" strokeLinecap="round" />
-                <rect x="14" y="20" width="36" height="28" rx="14" fill="#1E1B4B" stroke="#FBBF24" strokeWidth="2.5" />
-                <rect x="20" y="26" width="24" height="14" rx="7" fill="#0F172A" />
-                <circle cx="27" cy="33" r="2.8" fill="#38BDF8" />
-                <circle cx="37" cy="33" r="2.8" fill="#38BDF8" />
-                <path d="M29 37.5C30.5 39 33.5 39 35 37.5" stroke="#FBBF24" strokeWidth="2" strokeLinecap="round" />
-                <path d="M23 50H41L44 58H20L23 50Z" fill="#0F766E" />
-                <path d="M32 52V56M30 54H34" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" />
+              {/* Chibi Anime Doctor with Walking Legs & Waving Hand */}
+              <svg width="48" height="48" viewBox="0 0 64 64" fill="none" aria-hidden="true" className="drop-shadow-md">
+                {/* Anime Hair & Headband */}
+                <path d="M18 24C18 14 24 9 32 9C40 9 46 14 46 24C46 28 44 31 44 31H20C20 31 18 28 18 24Z" fill="#1E1B4B" />
+                <rect x="24" y="10" width="16" height="5" rx="2.5" fill="#F8FAFC" stroke="#F59E0B" strokeWidth="1.2" />
+                <path d="M32 11.2V13.8M30.7 12.5H33.3" stroke="#0F766E" strokeWidth="1.4" strokeLinecap="round" />
+                {/* Face */}
+                <circle cx="32" cy="24" r="10.5" fill="#FDE6D8" />
+                {/* Anime Eyes */}
+                <ellipse cx="28.2" cy="23.5" rx="1.8" ry="2.4" fill="#1E1B4B" />
+                <circle cx="27.7" cy="22.7" r="0.7" fill="#FFFFFF" />
+                <ellipse cx="35.8" cy="23.5" rx="1.8" ry="2.4" fill="#1E1B4B" />
+                <circle cx="35.3" cy="22.7" r="0.7" fill="#FFFFFF" />
+                {/* Blush & Smile */}
+                <ellipse cx="25.5" cy="26.2" rx="1.8" ry="0.9" fill="#FCA5A5" opacity="0.7" />
+                <ellipse cx="38.5" cy="26.2" rx="1.8" ry="0.9" fill="#FCA5A5" opacity="0.7" />
+                <path d="M30 27.5C31 28.7 33 28.7 34 27.5" stroke="#9F1239" strokeWidth="1.5" strokeLinecap="round" />
+                {/* White Doctor Coat & Stethoscope */}
+                <path d="M22 35H42L45 50H19L22 35Z" fill="#FFFFFF" stroke="#1E1B4B" strokeWidth="1.8" strokeLinejoin="round" />
+                <path d="M27 35C27 40 37 40 37 35" stroke="#0F766E" strokeWidth="1.8" strokeLinecap="round" />
+                <circle cx="32" cy="41.5" r="2" fill="#F59E0B" />
+                {/* Left Arm */}
+                <path d="M21 37L16 44" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+                <path d="M21 37L16 44" stroke="#1E1B4B" strokeWidth="1.6" strokeLinecap="round" />
+                {/* Waving Right Arm */}
+                <motion.g animate={{ rotate: [-14, 18, -14] }} transition={{ duration: 0.65, repeat: Infinity }} style={{ transformOrigin: "43px 37px" }}>
+                  <path d="M43 37L51 30" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+                  <path d="M43 37L51 30" stroke="#1E1B4B" strokeWidth="1.6" strokeLinecap="round" />
+                  <circle cx="51.5" cy="29.5" r="2.2" fill="#FDE6D8" />
+                </motion.g>
+                {/* Walking Legs */}
+                <motion.line x1="28" y1="50" x2="26" y2="59" stroke="#1E1B4B" strokeWidth="3.2" strokeLinecap="round" animate={{ x2: [24, 30, 24] }} transition={{ duration: 0.55, repeat: Infinity }} />
+                <motion.line x1="36" y1="50" x2="38" y2="59" stroke="#1E1B4B" strokeWidth="3.2" strokeLinecap="round" animate={{ x2: [40, 34, 40] }} transition={{ duration: 0.55, repeat: Infinity }} />
               </svg>
             </motion.div>
           </motion.div>
