@@ -10,6 +10,7 @@ import { getApiErrorMessage } from "@/lib/auth-api";
 export function DoctorVerificationTable() {
   const { notify } = useToast();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [userMap, setUserMap] = useState<Record<string, { id: string; banned?: boolean }>>({});
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const perPage = 7;
@@ -20,10 +21,17 @@ export function DoctorVerificationTable() {
 
   const load = useCallback(async () => {
     try {
-      const [approvedRes, pendingRes] = await Promise.all([
+      const [approvedRes, pendingRes, usersRes] = await Promise.all([
         apiGet<ApiPage<Doctor>>("/api/doctors?limit=100"),
         apiGet<Doctor[]>("/api/doctors/registrations/pending").catch(() => []),
+        apiGet<ApiPage<{ id: string; email?: string; banned?: boolean }>>("/api/admin/users?limit=100").catch(() => ({ data: [] })),
       ]);
+      const uMap: Record<string, { id: string; banned?: boolean }> = {};
+      for (const u of usersRes.data ?? []) {
+        uMap[u.id] = u;
+        if (u.email) uMap[u.email.toLowerCase()] = u;
+      }
+      setUserMap(uMap);
       const map = new Map<string, Doctor>();
       for (const d of [...(Array.isArray(pendingRes) ? pendingRes : []), ...(approvedRes.data ?? [])]) {
         map.set(recordId(d), d);
@@ -39,7 +47,28 @@ export function DoctorVerificationTable() {
 
   useEffect(() => { void load(); }, [load]);
   const decide = async (doc: Doctor, action: "approve" | "reject") => { const id = recordId(doc); setBusyId(id); try { await apiPost(`/api/doctors/registrations/${encodeURIComponent(id)}/${action}`, {}); notify(action === "approve" ? "Doctor approved & verified." : "Application rejected.", "success"); await load(); } catch (err) { notify(getApiErrorMessage(err), "error"); } finally { setBusyId(null); } };
-  const toggleSuspend = async (doc: Doctor) => { const id = recordId(doc); setBusyId(id); try { await apiPatch(`/api/doctors/${encodeURIComponent(id)}`, { isActive: doc.isActive === false }); notify(doc.isActive === false ? "Doctor account reactivated." : "Doctor account suspended.", "success"); await load(); } catch (err) { notify(getApiErrorMessage(err), "error"); } finally { setBusyId(null); } };
+  const getLinkedUser = (doc: Doctor) => {
+    const raw = doc as unknown as Record<string, unknown>;
+    const uid = raw.userId ? String(raw.userId) : "";
+    const em = (doc.email || `${doc.firstName.toLowerCase()}.${doc.lastName.toLowerCase()}@caresync.com`).toLowerCase();
+    return (uid && userMap[uid]) || userMap[em] || null;
+  };
+  const toggleSuspend = async (doc: Doctor) => {
+    const id = recordId(doc);
+    const linked = getLinkedUser(doc);
+    if (!linked) { notify("No linked login account found for this seeded specialist.", "error"); return; }
+    const nextSuspended = !linked.banned;
+    setBusyId(id);
+    try {
+      await apiPatch(`/api/admin/users/${encodeURIComponent(linked.id)}/suspension`, { suspended: nextSuspended });
+      notify(nextSuspended ? "Doctor account suspended." : "Doctor account reactivated.", "success");
+      await load();
+    } catch (err) {
+      notify(getApiErrorMessage(err), "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
   const q = query.trim().toLowerCase();
   const filtered = q ? doctors.filter((d) => `${d.firstName} ${d.lastName} ${d.email ?? ""} ${d.specialization ?? ""} ${d.licenseNumber ?? ""} ${d.clinicAffiliation ?? ""}`.toLowerCase().includes(q)) : doctors;
 
@@ -72,6 +101,8 @@ export function DoctorVerificationTable() {
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 {filtered.slice((page - 1) * perPage, page * perPage).map((doc) => {
                   const id = recordId(doc);
+                  const linkedUser = getLinkedUser(doc);
+                  const isSuspended = Boolean(linkedUser?.banned || doc.isActive === false);
                   const isVerified = doc.verificationStatus === "verified" || doc.registrationStatus === "approved";
                   const deptName = typeof doc.department === "object" && doc.department ? doc.department.name : doc.specialization ?? "General";
                   const rawDoc = doc as unknown as Record<string, unknown>;
@@ -99,8 +130,8 @@ export function DoctorVerificationTable() {
                       <td className="py-3.5 pr-3 font-mono text-xs text-slate-600 dark:text-slate-300">{doc.licenseNumber ?? "BMDC-PENDING"}</td>
                       <td className="py-3.5 pr-3 font-semibold text-slate-800 dark:text-slate-200">৳{Number(doc.consultationFee ?? 0).toLocaleString("en-US")}</td>
                       <td className="py-3.5 pr-3">
-                        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${isVerified ? "border border-emerald-200/80 bg-emerald-500/10 text-emerald-800 shadow-[0_2px_10px_rgba(16,185,129,0.12)] backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-emerald-400 hover:bg-emerald-500/20 hover:shadow-[0_4px_14px_rgba(16,185,129,0.22)] cursor-default dark:text-emerald-300" : "bg-amber-50 text-amber-800"}`}>
-                          {isVerified ? "VERIFIED" : "PENDING"}
+                        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${isSuspended ? "border border-rose-200 bg-rose-50 text-rose-700" : isVerified ? "border border-emerald-200/80 bg-emerald-500/10 text-emerald-800 shadow-[0_2px_10px_rgba(16,185,129,0.12)] backdrop-blur-md transition-all duration-300 hover:scale-105 hover:border-emerald-400 hover:bg-emerald-500/20 hover:shadow-[0_4px_14px_rgba(16,185,129,0.22)] cursor-default dark:text-emerald-300" : "bg-amber-50 text-amber-800"}`}>
+                          {isSuspended ? "SUSPENDED" : isVerified ? "VERIFIED" : "PENDING"}
                         </span>
                       </td>
                       <td className="py-3.5 text-right">
@@ -115,7 +146,7 @@ export function DoctorVerificationTable() {
                             </>
                           ) : (
                             <button type="button" disabled={busyId !== null} onClick={() => void toggleSuspend(doc)} className="rounded-xl border border-rose-200/80 bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.05)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-rose-400 hover:bg-rose-50/90 hover:text-rose-700 hover:shadow-[0_8px_20px_rgba(225,29,72,0.18)] disabled:opacity-50 dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:border-rose-500/50 dark:hover:text-rose-300">
-                              <span className="inline-flex items-center gap-1.5">{doc.isActive === false ? <UserCheck className="h-3.5 w-3.5 text-emerald-600" strokeWidth={2} /> : <Ban className="h-3.5 w-3.5 text-rose-500" strokeWidth={2} />}{doc.isActive === false ? "Reactivate" : "Suspend"}</span>
+                              <span className="inline-flex items-center gap-1.5">{isSuspended ? <UserCheck className="h-3.5 w-3.5 text-emerald-600" strokeWidth={2} /> : <Ban className="h-3.5 w-3.5 text-rose-500" strokeWidth={2} />}{isSuspended ? "Reactivate" : "Suspend"}</span>
                             </button>
                           )}
                         </div>
