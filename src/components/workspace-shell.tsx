@@ -38,6 +38,13 @@ function navigationForRole(role?: string): NavItem[] {
     { label: "My Appointments", href: "/appointments", icon: CalendarDays },
     { label: "Saved Specialists", href: "/doctors?saved=1", icon: HeartPulse },
   ];
+  }
+  return [
+    { label: "Overview", href: "/dashboard/patient", icon: LayoutDashboard },
+    { label: "My Appointments", href: "/appointments", icon: CalendarDays },
+    { label: "Saved Specialists", href: "/doctors?saved=1", icon: HeartPulse },
+  ];
+}
 
 export function WorkspaceShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
