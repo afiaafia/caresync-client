@@ -11,6 +11,8 @@ export function DoctorVerificationTable() {
   const { notify } = useToast();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const perPage = 7;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export function DoctorVerificationTable() {
         </div>
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-          <input className="field-control mt-0 pl-8 text-xs" placeholder="Search doctor, BMDC, dept..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="field-control mt-0 pl-8 text-xs" placeholder="Search doctor, BMDC, dept..." value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
         </div>
       </div>
       <div className="mt-5">
@@ -67,7 +69,7 @@ export function DoctorVerificationTable() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {filtered.map((doc) => {
+                {filtered.slice((page - 1) * perPage, page * perPage).map((doc) => {
                   const id = recordId(doc);
                   const isVerified = doc.verificationStatus === "verified" || doc.registrationStatus === "approved";
                   const deptName = typeof doc.department === "object" && doc.department ? doc.department.name : doc.specialization ?? "General";
@@ -120,11 +122,11 @@ export function DoctorVerificationTable() {
               </tbody>
             </table>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">
-              <span>Items per page: <strong className="text-slate-700 dark:text-slate-200">10</strong> · Total: <strong className="text-slate-700 dark:text-slate-200">{filtered.length}</strong></span>
+              <span>Items per page: <strong className="text-slate-700 dark:text-slate-200">{perPage}</strong> · Total: <strong className="text-slate-700 dark:text-slate-200">{filtered.length}</strong></span>
               <div className="inline-flex items-center gap-1.5">
-                <span className="rounded-lg border border-slate-200 px-2.5 py-1 text-slate-400">Previous</span>
-                <span className="rounded-lg bg-[#1e1b4b] px-2.5 py-1 font-semibold text-amber-200">1</span>
-                <span className="rounded-lg border border-slate-200 px-2.5 py-1 text-slate-400">Next</span>
+                <button type="button" disabled={page <= 1} onClick={() => setPage((c) => Math.max(1, c - 1))} className="rounded-lg border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200">Previous</button>
+                <span className="rounded-lg bg-[#1e1b4b] px-2.5 py-1 font-semibold text-amber-200">{page} / {Math.max(1, Math.ceil(filtered.length / perPage))}</span>
+                <button type="button" disabled={page >= Math.ceil(filtered.length / perPage)} onClick={() => setPage((c) => c + 1)} className="rounded-lg border border-slate-200 px-2.5 py-1 text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200">Next</button>
               </div>
             </div>
           </div>
