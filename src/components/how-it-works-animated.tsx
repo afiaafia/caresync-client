@@ -24,7 +24,7 @@ export function HowItWorksAnimated() {
 
   const current = STEPS[active];
   return (
-    <section id="how-it-works" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} className="mx-3 my-6 rounded-[2rem] border border-amber-900/10 bg-white/95 px-4 py-12 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-6 lg:px-8 lg:py-14 dark:border-amber-400/15 dark:bg-[#0D1224]/90">
+    <section id="how-it-works" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} className="mx-auto my-8 max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-800 dark:text-amber-300">Simple by design</p>
