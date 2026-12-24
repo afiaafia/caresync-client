@@ -38,7 +38,10 @@ function AiAssistantForm() {
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceLang, setVoiceLang] = useState<"bn-BD" | "en-US">("bn-BD");
+  const [audioLevel, setAudioLevel] = useState(0);
   const recRef = useRef<any>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const rafRef = useRef<number | null>(null);
   const [messages, setMessages] = useState<ChatTurn[]>([WELCOME_MSG]);
 
   const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -46,6 +49,11 @@ function AiAssistantForm() {
   const stopVoice = () => {
     try { recRef.current?.stop(); } catch {}
     recRef.current = null;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setAudioLevel(0);
     setListening(false);
   };
 
@@ -76,14 +84,27 @@ function AiAssistantForm() {
       if (e.error && e.error !== "no-speech" && e.error !== "aborted") {
         notify(`Microphone notice: ${e.error}`, "error");
       }
-      recRef.current = null;
-      setListening(false);
+      stopVoice();
     };
-    rec.onend = () => {
-      recRef.current = null;
-      setListening(false);
-    };
+    rec.onend = () => stopVoice();
     rec.start();
+    navigator.mediaDevices?.getUserMedia({ audio: true }).then((stream) => {
+      streamRef.current = stream;
+      const ctx = new AudioContext();
+      const src = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 64;
+      src.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const tick = () => {
+        if (!streamRef.current) { ctx.close().catch(() => {}); return; }
+        analyser.getByteFrequencyData(data);
+        const avg = data.reduce((a, b) => a + b, 0) / data.length;
+        setAudioLevel(Math.min(100, Math.round(avg * 2.2)));
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      tick();
+    }).catch(() => {});
   };
   const sendPrompt = async (rawText: string) => {
     stopVoice();
@@ -249,6 +270,28 @@ function AiAssistantForm() {
               </button>
             ))}
           </div>
+          {listening && (
+            <div className="mt-2.5 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2 text-xs text-rose-900 dark:border-rose-500/30 dark:bg-rose-950/40 dark:text-rose-200">
+              <div className="flex items-center gap-2.5">
+                <span className="size-2 animate-ping rounded-full bg-rose-500" />
+                <span className="font-semibold">
+                  শুনছি ({voiceLang === "bn-BD" ? "বাংলা" : "English"}):{" "}
+                  <strong className="text-rose-700 dark:text-amber-300">
+                    {audioLevel > 48 ? "জোরে শোনা যাচ্ছে (Loud)" : audioLevel > 14 ? "স্বাভাবিক ভয়েস (Clear)" : "আস্তে / নীরব (Soft)"}
+                  </strong>
+                </span>
+              </div>
+              <div className="flex h-5 items-end gap-1" aria-hidden="true">
+                {[0.4, 0.75, 1, 0.85, 0.55, 0.9, 0.65].map((m, idx) => (
+                  <span
+                    key={idx}
+                    style={{ height: `${Math.max(4, Math.min(20, Math.round((audioLevel / 100) * 20 * m) + 3))}px` }}
+                    className="w-1 rounded-full bg-rose-500 transition-all duration-75"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="mt-3 flex items-center gap-2">
             <button type="button" onClick={() => setVoiceLang((l) => (l === "bn-BD" ? "en-US" : "bn-BD"))} title="Switch voice recognition language" className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#1e1b4b] transition hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">
               {voiceLang === "bn-BD" ? "বাংলা" : "EN"}
