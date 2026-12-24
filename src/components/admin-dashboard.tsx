@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { AppointmentsList } from "@/components/appointments-list";
-import { AdminAnalyticsView, SupportInbox, UserRoleManagement } from "@/components/admin-analytics-view";
+import { AdminAnalyticsView } from "@/components/admin-analytics-view";
 import { SupportInbox, UserRoleManagement } from "@/components/admin-tools";
 import { PaymentHistory } from "@/components/payment-history";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
