@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Bot, CheckCircle2, HeartPulse, Mic, MicOff, RotateCcw, Send, Sparkles, Star } from "lucide-react";
+import { AlertCircle, ArrowRight, Bot, CheckCircle2, HeartPulse, Mic, MicOff, RotateCcw, Send, Sparkles, Square, Star, Volume2, VolumeX } from "lucide-react";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
 import { apiGet, apiPost, recordId, type ApiPage, type Doctor, type SymptomAssessment } from "@/lib/api";
@@ -40,12 +40,40 @@ function AiAssistantForm() {
   const [listening, setListening] = useState(false);
   const [voiceLang, setVoiceLang] = useState<"bn-BD" | "en-US">("bn-BD");
   const [audioLevel, setAudioLevel] = useState(0);
+  const [autoSpeak, setAutoSpeak] = useState(true);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const recRef = useRef<any>(null);
   const manualStopRef = useRef(false);
   const finalChunksRef = useRef("");
   const voiceLangRef = useRef<"bn-BD" | "en-US">("bn-BD");
   const pulseTimerRef = useRef<number | null>(null);
   const [messages, setMessages] = useState<ChatTurn[]>([WELCOME_MSG]);
+
+  const stopSpeaking = () => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingMessageId(null);
+  };
+
+  const speakText = (text: string, messageId?: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window) || !text.trim()) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const isBengali = /[\u0980-\u09FF]/.test(text);
+    utterance.lang = isBengali ? "bn-BD" : "en-US";
+    const voices = window.speechSynthesis.getVoices();
+    const matchingVoice = voices.find((voice) =>
+      isBengali
+        ? voice.lang.toLowerCase().replace("_", "-").startsWith("bn")
+      : voice.lang.toLowerCase().replace("_", "-").startsWith("en"),
+    );
+    if (matchingVoice) utterance.voice = matchingVoice;
+    utterance.onend = () => setSpeakingMessageId(null);
+    utterance.onerror = () => setSpeakingMessageId(null);
+    if (messageId) setSpeakingMessageId(messageId);
+    window.speechSynthesis.speak(utterance);
+  };
 
   useEffect(() => {
     voiceLangRef.current = voiceLang;
@@ -55,6 +83,7 @@ function AiAssistantForm() {
     manualStopRef.current = true;
     try { recRef.current?.stop(); } catch {}
     if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+    window.speechSynthesis?.cancel();
   }, []);
 
   const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -156,17 +185,24 @@ function AiAssistantForm() {
         const spec = `${dName} ${d.specialization ?? ""}`.toLowerCase();
         return targets.some((t) => (dName && (t.includes(dName) || dName.includes(t))) || spec.includes(t));
       });
+      const assistantId = `a-${Date.now()}`;
       setMessages((prev) => [
         ...prev,
-        { id: `a-${Date.now()}`, role: "assistant", text: result.summary, time: nowTime(), assessment: result, doctors: matched.slice(0, 3) },
+        { id: assistantId, role: "assistant", text: result.summary, time: nowTime(), assessment: result, doctors: matched.slice(0, 3) },
       ]);
+      if (autoSpeak) {
+        const spokenText = [result.summary, ...(result.nextSteps ?? [])].filter(Boolean).join(". ");
+        speakText(spokenText, assistantId);
+      }
     } catch (err) {
       const msg = getApiErrorMessage(err);
       notify(msg, "error");
+      const errorText = `Sorry, I couldn't complete that triage check right now: ${msg}`;
       setMessages((prev) => [
         ...prev,
-        { id: `e-${Date.now()}`, role: "assistant", time: nowTime(), text: `Sorry, I couldn't complete that triage check right now: ${msg}` },
+        { id: `e-${Date.now()}`, role: "assistant", time: nowTime(), text: errorText },
       ]);
+      if (autoSpeak) speakText(errorText);
     } finally {
       setLoading(false);
       setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: "smooth" }), 80);
@@ -211,9 +247,15 @@ function AiAssistantForm() {
               </p>
             </div>
           </div>
-          <button type="button" onClick={() => setMessages([WELCOME_MSG])} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-white/20">
-            <RotateCcw className="h-3 w-3" /> Clear Chat
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => { if (autoSpeak) stopSpeaking(); setAutoSpeak((enabled) => !enabled); }} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-white/20" aria-pressed={autoSpeak}>
+              {autoSpeak ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+              Voice {autoSpeak ? "ON" : "OFF"}
+            </button>
+            <button type="button" onClick={() => { stopSpeaking(); setMessages([WELCOME_MSG]); }} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-white/20">
+              <RotateCcw className="h-3 w-3" /> Clear Chat
+            </button>
+          </div>
         </div>
         <div className="max-h-[450px] min-h-[300px] space-y-4 overflow-y-auto p-5 sm:p-6">
           {messages.map((m) => (
@@ -223,6 +265,23 @@ function AiAssistantForm() {
               </div>
               <div className={`max-w-[86%] rounded-2xl px-4 py-3 text-xs leading-6 shadow-2xs sm:text-sm ${m.role === "user" ? "bg-gradient-to-br from-[#1e1b4b] to-[#1e3a8a] text-white" : "border border-slate-200/80 bg-white/90 text-slate-700 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-200"}`}>
                 <p>{m.text}</p>
+                {m.role === "assistant" && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (speakingMessageId === m.id) {
+                        stopSpeaking();
+                        return;
+                      }
+                      const spokenText = [m.text, ...(m.assessment?.nextSteps ?? [])].filter(Boolean).join(". ");
+                      speakText(spokenText, m.id);
+                    }}
+                    className="mt-2 inline-flex items-center gap-1 rounded-lg border border-teal-200 px-2 py-1 text-[10px] font-semibold text-teal-700 hover:bg-teal-50 dark:border-teal-800 dark:text-teal-300"
+                  >
+                    {speakingMessageId === m.id ? <Square className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
+                    {speakingMessageId === m.id ? "Stop" : "Listen"}
+                  </button>
+                )}
                 {m.assessment && (m.assessment.departments?.length > 0 || m.assessment.specialists?.length > 0) && (
                   <div className="mt-3 space-y-3 border-t border-slate-200/80 pt-3 dark:border-slate-700">
                     <div className="flex flex-wrap items-center gap-2">
