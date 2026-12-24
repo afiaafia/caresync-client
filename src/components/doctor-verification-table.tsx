@@ -35,6 +35,10 @@ export function DoctorVerificationTable() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+  const decide = async (doc: Doctor, action: "approve" | "reject") => { const id = recordId(doc); setBusyId(id); try { await apiPost(`/api/doctors/registrations/${encodeURIComponent(id)}/${action}`, {}); notify(action === "approve" ? "Doctor approved & verified." : "Application rejected.", "success"); await load(); } catch (err) { notify(getApiErrorMessage(err), "error"); } finally { setBusyId(null); } };
+  const toggleSuspend = async (doc: Doctor) => { const id = recordId(doc); setBusyId(id); try { await apiPatch(`/api/doctors/${encodeURIComponent(id)}`, { isActive: doc.isActive === false }); notify(doc.isActive === false ? "Doctor account reactivated." : "Doctor account suspended.", "success"); await load(); } catch (err) { notify(getApiErrorMessage(err), "error"); } finally { setBusyId(null); } };
+  const q = query.trim().toLowerCase();
+  const filtered = q ? doctors.filter((d) => `${d.firstName} ${d.lastName} ${d.email ?? ""} ${d.specialization ?? ""} ${d.licenseNumber ?? ""} ${d.clinicAffiliation ?? ""}`.toLowerCase().includes(q)) : doctors;
 
   return (
     <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="approvals">
