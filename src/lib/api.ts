@@ -228,6 +228,10 @@ export async function apiRequest<T>(
     if (options.body && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
+    if (typeof window !== "undefined" && !headers.has("Authorization")) {
+      const token = window.localStorage.getItem("caresync_auth_token");
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+    }
     response = await fetch(`${apiBaseUrl}${path}`, {
       ...options,
       credentials: "include",

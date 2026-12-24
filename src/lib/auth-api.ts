@@ -15,6 +15,19 @@ const apiBaseUrl = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000"
 ).replace(/\/+$/, "");
 
+const AUTH_TOKEN_KEY = "caresync_auth_token";
+
+const getStoredAuthToken = (): string | null =>
+  typeof window === "undefined" ? null : window.localStorage.getItem(AUTH_TOKEN_KEY);
+
+const storeAuthToken = (token: string): void => {
+  if (typeof window !== "undefined") window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+};
+
+const clearStoredAuthToken = (): void => {
+  if (typeof window !== "undefined") window.localStorage.removeItem(AUTH_TOKEN_KEY);
+};
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
@@ -67,15 +80,27 @@ const readResponse = async (response: Response): Promise<unknown> => {
 const postAuth = async (
   path: string,
   body: Record<string, string>,
-): Promise<void> => {
+): Promise<unknown> => {
   const response = await fetch(`${apiBaseUrl}/api/auth/${path}`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(getStoredAuthToken()
+        ? { Authorization: `Bearer ${getStoredAuthToken()}` }
+        : {}),
+    },
     body: JSON.stringify(body),
   });
 
-  await readResponse(response);
+  const responseBody = await readResponse(response);
+  const headerToken = response.headers.get("set-auth-token");
+  const bodyToken =
+    isRecord(responseBody) && typeof responseBody.token === "string"
+      ? responseBody.token
+      : null;
+  if (headerToken || bodyToken) storeAuthToken(headerToken || bodyToken || "");
+  return responseBody;
 };
 
 export const isAuthRole = (value: unknown): value is AuthRole =>
@@ -104,9 +129,11 @@ const parseAuthUser = (value: unknown): AuthUser => {
 };
 
 export const getCurrentUser = async (): Promise<AuthUser | null> => {
+  const token = getStoredAuthToken();
   const response = await fetch(`${apiBaseUrl}/api/auth/get-session`, {
     credentials: "include",
     cache: "no-store",
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
   });
   const body = await readResponse(response);
 
@@ -118,24 +145,32 @@ export const getCurrentUser = async (): Promise<AuthUser | null> => {
   return parseAuthUser(body.user);
 };
 
-export const signInWithEmail = (
+export const signInWithEmail = async (
   email: string,
   password: string,
-): Promise<void> => postAuth("sign-in/email", { email, password });
+): Promise<void> => {
+  await postAuth("sign-in/email", { email, password });
+};
 
-export const signUpWithEmail = (
+export const signUpWithEmail = async (
   name: string,
   email: string,
   password: string,
-): Promise<void> => postAuth("sign-up/email", { name, email, password });
+): Promise<void> => {
+  await postAuth("sign-up/email", { name, email, password });
+};
 
 export const getGoogleSignInUrl = async (
   callbackURL: string,
 ): Promise<string> => {
+  const token = getStoredAuthToken();
   const response = await fetch(`${apiBaseUrl}/api/auth/sign-in/social`, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     body: JSON.stringify({ provider: "google", callbackURL }),
   });
   const body = await readResponse(response);
@@ -153,7 +188,11 @@ export const getGoogleSignInUrl = async (
 };
 
 export const signOutFromAuth = async (): Promise<void> => {
-  await postAuth("sign-out", {});
+  try {
+    await postAuth("sign-out", {});
+  } finally {
+    clearStoredAuthToken();
+  }
 };
 
 export const getApiErrorMessage = (error: unknown): string =>
