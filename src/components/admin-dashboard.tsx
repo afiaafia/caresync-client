@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
 import { AppointmentsList } from "@/components/appointments-list";
+import { AdminTransactionAudit } from "@/components/admin-transaction-audit";
 import { AdminBookingsTable } from "@/components/admin-bookings-table";
 import { MedicalDepartmentsTable } from "@/components/medical-departments-table";
 import { DoctorVerificationTable } from "@/components/doctor-verification-table";
@@ -292,7 +293,7 @@ function AdminDashboardContent() {
       )}
       {tab === "transactions" && (
         <div className="space-y-6">
-          <PaymentHistory />
+          <AdminTransactionAudit />
           <SupportInbox />
         </div>
       )}
