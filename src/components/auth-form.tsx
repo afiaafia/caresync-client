@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Heart, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { apiGet, apiPatch, apiPost, recordId, type Department } from "@/lib/api";
 
 import { useAuth } from "@/context/auth-context";

@@ -2,18 +2,15 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { AppointmentsList } from "@/components/appointments-list";
 import { AdminTransactionAudit } from "@/components/admin-transaction-audit";
 import { AdminBookingsTable } from "@/components/admin-bookings-table";
 import { MedicalDepartmentsTable } from "@/components/medical-departments-table";
 import { DoctorVerificationTable } from "@/components/doctor-verification-table";
 import { AdminAnalyticsView } from "@/components/admin-analytics-view";
-import { SupportInbox, UserRoleManagement } from "@/components/admin-tools";
-import { PaymentHistory } from "@/components/payment-history";
+import { UserRoleManagement } from "@/components/admin-tools";
 import { AsyncStateBoundary } from "@/components/async-state-boundary";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
-import { useAuth } from "@/context/auth-context";
 import {
   apiGet,
   apiPatch,
@@ -279,7 +276,6 @@ function AdminDashboardContent() {
       window.removeEventListener("popstate", sync);
     };
   }, []);
-  const { user } = useAuth();
   return (
     <div className="space-y-6">
       {!tab && <AdminAnalyticsView />}

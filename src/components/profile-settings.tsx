@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { CheckCircle2, CloudUpload, Eye, Loader2, Pencil, ShieldCheck, Sparkles, Trash2, Upload, X } from "lucide-react";
+import { CheckCircle2, Eye, Pencil, ShieldCheck, Sparkles, Trash2, Upload, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { AsyncStateBoundary } from "@/components/async-state-boundary";

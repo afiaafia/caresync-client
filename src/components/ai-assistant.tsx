@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Bot, CheckCircle2, HeartPulse, Mic, MicOff, RotateCcw, Send, Sparkles, Square, Star, Volume2, VolumeX } from "lucide-react";
+import { AlertCircle, ArrowRight, Bot, CheckCircle2, HeartPulse, Mic, RotateCcw, Send, Sparkles, Square, Star, Volume2, VolumeX } from "lucide-react";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
 import { apiGet, apiPost, recordId, type ApiPage, type Doctor, type SymptomAssessment } from "@/lib/api";

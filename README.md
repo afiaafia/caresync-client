@@ -17,7 +17,7 @@ Live client: <https://caresync-client.vercel.app>
 | --- | --- | --- |
 | Admin | `admin@caresync.com` | `Admin@1234` |
 | Doctor/Operator | `doctor@caresync.com` | `Doctor@1234` |
-| Patient | `patient@caresync.com` | `Patient@1234` |
+| Patient | `patient@caresync.com` | `Password123!` |
 
 Use these credentials only in configured development/demo environments. They
 are not guaranteed to exist on every deployed environment; if login fails,
