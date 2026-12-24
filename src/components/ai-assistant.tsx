@@ -60,22 +60,28 @@ function AiAssistantForm() {
     const baseText = input.trim();
     const rec = new Rec();
     rec.lang = voiceLang;
-    rec.continuous = true;
+    rec.continuous = false;
     rec.interimResults = true;
+    rec.maxAlternatives = 1;
     recRef.current = rec;
     setListening(true);
     rec.onresult = (e: any) => {
-      let spoken = "";
-      for (let i = 0; i < e.results.length; i++) {
-        spoken += e.results[i][0].transcript;
-      }
-      setInput(baseText ? `${baseText} ${spoken.trim()}` : spoken.trim());
+      const spoken = Array.from(e.results)
+        .map((r: any) => r[0]?.transcript ?? "")
+        .join(" ")
+        .trim();
+      if (spoken) setInput(baseText ? `${baseText} ${spoken}` : spoken);
     };
-    rec.onerror = () => setListening(false);
-    rec.onend = () => {
-      if (recRef.current) {
-        try { recRef.current.start(); } catch { setListening(false); }
+    rec.onerror = (e: any) => {
+      if (e.error && e.error !== "no-speech" && e.error !== "aborted") {
+        notify(`Microphone notice: ${e.error}`, "error");
       }
+      recRef.current = null;
+      setListening(false);
+    };
+    rec.onend = () => {
+      recRef.current = null;
+      setListening(false);
     };
     rec.start();
   };
