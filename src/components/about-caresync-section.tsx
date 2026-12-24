@@ -1,14 +1,59 @@
+"use client";
+
 import Link from "next/link";
+import { useState, type MouseEvent } from "react";
 import { ArrowRight, CreditCard, Headphones, ShieldCheck, Sparkles } from "lucide-react";
 
+interface SparkleDot {
+  id: number;
+  x: number;
+  y: number;
+}
+
 export function AboutCareSyncSection() {
+  const [pos, setPos] = useState({ x: 50, y: 50, active: false });
+  const [sparks, setSparks] = useState<SparkleDot[]>([]);
+
+  const handleMove = (e: MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setPos({ x, y, active: true });
+    if (Math.random() > 0.55) {
+      const id = Date.now() + Math.random();
+      setSparks((prev) => [...prev.slice(-10), { id, x: x + (Math.random() * 24 - 12), y: y + (Math.random() * 24 - 12) }]);
+      window.setTimeout(() => {
+        setSparks((prev) => prev.filter((s) => s.id !== id));
+      }, 650);
+    }
+  };
+
   return (
     <section
       id="about"
+      onMouseMove={handleMove}
+      onMouseLeave={() => setPos((p) => ({ ...p, active: false }))}
       className="relative mx-3 my-4 overflow-hidden rounded-[1.75rem] border border-white/85 bg-gradient-to-r from-white/85 via-white/75 to-amber-50/45 px-5 py-6 shadow-[0_14px_40px_rgba(30,27,75,0.05)] backdrop-blur-2xl sm:mx-auto sm:my-5 sm:max-w-7xl sm:px-7 sm:py-7 dark:border-amber-400/20 dark:bg-[#0D1224]/85"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-amber-300/20 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/3 h-44 w-44 rounded-full bg-indigo-300/15 blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+        style={{
+          opacity: pos.active ? 1 : 0,
+          background: `radial-gradient(280px circle at ${pos.x}px ${pos.y}px, rgba(251, 191, 36, 0.16), rgba(30, 58, 138, 0.06) 55%, transparent 80%)`,
+        }}
+      />
+
+      {sparks.map((s) => (
+        <span
+          key={s.id}
+          aria-hidden="true"
+          style={{ left: s.x, top: s.y }}
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 animate-ping text-[10px] text-amber-500"
+        >
+          ✦
+        </span>
+      ))}
 
       <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div className="max-w-2xl">
