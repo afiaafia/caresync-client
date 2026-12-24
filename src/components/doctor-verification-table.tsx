@@ -43,7 +43,7 @@ export function DoctorVerificationTable() {
   const filtered = q ? doctors.filter((d) => `${d.firstName} ${d.lastName} ${d.email ?? ""} ${d.specialization ?? ""} ${d.licenseNumber ?? ""} ${d.clinicAffiliation ?? ""}`.toLowerCase().includes(q)) : doctors;
 
   return (
-    <section className="rounded-[2rem] border border-amber-900/10 bg-white p-5 shadow-[0_20px_50px_rgba(30,27,75,0.06)] sm:p-7 dark:border-amber-400/15 dark:bg-[#0D1224]/90" id="approvals">
+    <section className="rounded-[2rem] border border-white/60 bg-white/80 p-5 shadow-[0_24px_60px_rgba(30,27,75,0.08)] backdrop-blur-xl sm:p-7 dark:border-amber-400/20 dark:bg-[#0D1224]/80" id="approvals">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold text-[#1e1b4b] dark:text-amber-300">Doctor Verification</h2>
@@ -77,11 +77,11 @@ export function DoctorVerificationTable() {
                   const photo = (doc.imageUrl || rawDoc.image || rawDoc.avatarUrl || rawDoc.photoUrl) as string | undefined;
                   const docEmail = (doc.email || (typeof rawDoc.user === "object" && rawDoc.user ? (rawDoc.user as Record<string, unknown>).email : undefined) || `${doc.firstName.toLowerCase()}.${doc.lastName.toLowerCase()}@caresync.com`) as string;
                   return (
-                    <tr key={id} className="transition hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
+                    <tr key={id} className="group transition-all duration-300 hover:bg-gradient-to-r hover:from-amber-50/50 hover:via-white/80 hover:to-indigo-50/40 dark:hover:from-slate-800/60 dark:hover:to-slate-900/60">
                       <td className="py-3.5 pl-2 pr-3">
                         <div className="flex items-center gap-3">
                           {photo ? (
-                            <img alt={doc.firstName} className="size-10 shrink-0 rounded-full object-cover ring-2 ring-amber-400/50 ring-offset-2" referrerPolicy="no-referrer" src={photo} />
+                            <img alt={doc.firstName} className="size-10 shrink-0 rounded-full object-cover ring-2 ring-amber-400/60 ring-offset-2 shadow-[0_4px_12px_rgba(30,27,75,0.16)] transition-all duration-300 group-hover:scale-110 group-hover:ring-[#1e1b4b] group-hover:shadow-[0_6px_18px_rgba(245,158,11,0.35)]" referrerPolicy="no-referrer" src={photo} />
                           ) : (
                             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1e1b4b] text-xs font-bold text-amber-200 ring-2 ring-amber-400/50 ring-offset-2">{(doc.firstName?.[0] || "D").toUpperCase()}</span>
                           )}
@@ -98,7 +98,7 @@ export function DoctorVerificationTable() {
                       <td className="py-3.5 pr-3 font-mono text-xs text-slate-600 dark:text-slate-300">{doc.licenseNumber ?? "BMDC-PENDING"}</td>
                       <td className="py-3.5 pr-3 font-semibold text-slate-800 dark:text-slate-200">৳{Number(doc.consultationFee ?? 0).toLocaleString("en-US")}</td>
                       <td className="py-3.5 pr-3">
-                        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${isVerified ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                        <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${isVerified ? "border border-emerald-200/80 bg-emerald-500/10 text-emerald-800 shadow-[0_2px_10px_rgba(16,185,129,0.12)] backdrop-blur-md transition-all duration-300 group-hover:border-emerald-400 group-hover:bg-emerald-500/15 dark:text-emerald-300" : "bg-amber-50 text-amber-800"}`}>
                           {isVerified ? "VERIFIED" : "PENDING"}
                         </span>
                       </td>
@@ -110,7 +110,7 @@ export function DoctorVerificationTable() {
                               <button type="button" disabled={busyId !== null} onClick={() => void decide(doc, "reject")} className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50">Reject</button>
                             </>
                           ) : (
-                            <button type="button" disabled={busyId !== null} onClick={() => void toggleSuspend(doc)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                            <button type="button" disabled={busyId !== null} onClick={() => void toggleSuspend(doc)} className="rounded-xl border border-rose-200/80 bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-[0_2px_8px_rgba(15,23,42,0.05)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-rose-400 hover:bg-rose-50/90 hover:text-rose-700 hover:shadow-[0_8px_20px_rgba(225,29,72,0.18)] disabled:opacity-50 dark:border-slate-700/80 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:border-rose-500/50 dark:hover:text-rose-300">
                               <span className="inline-flex items-center gap-1.5"><span className="inline-flex size-3.5 items-center justify-center rounded-full border border-rose-400 text-[9px] font-bold text-rose-600">✕</span>{doc.isActive === false ? "Reactivate" : "Suspend"}</span>
                             </button>
                           )}
