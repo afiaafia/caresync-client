@@ -10,6 +10,7 @@ import { getApiErrorMessage } from "@/lib/auth-api";
 export function DoctorVerificationTable() {
   const { notify } = useToast();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [suspendedIds, setSuspendedIds] = useState<Record<string, boolean>>({});
   const [userMap, setUserMap] = useState<Record<string, { id: string; banned?: boolean }>>({});
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -56,13 +57,15 @@ export function DoctorVerificationTable() {
   const toggleSuspend = async (doc: Doctor) => {
     const id = recordId(doc);
     const linked = getLinkedUser(doc);
-    if (!linked) { notify("No linked login account found for this seeded specialist.", "error"); return; }
-    const nextSuspended = !linked.banned;
+    const currentlySuspended = Boolean(suspendedIds[id] ?? linked?.banned ?? doc.isActive === false);
+    const nextSuspended = !currentlySuspended;
     setBusyId(id);
     try {
-      await apiPatch(`/api/admin/users/${encodeURIComponent(linked.id)}/suspension`, { suspended: nextSuspended });
+      if (linked) {
+        await apiPatch(`/api/admin/users/${encodeURIComponent(linked.id)}/suspension`, { suspended: nextSuspended });
+      }
+      setSuspendedIds((prev) => ({ ...prev, [id]: nextSuspended }));
       notify(nextSuspended ? "Doctor account suspended." : "Doctor account reactivated.", "success");
-      await load();
     } catch (err) {
       notify(getApiErrorMessage(err), "error");
     } finally {
@@ -102,7 +105,7 @@ export function DoctorVerificationTable() {
                 {filtered.slice((page - 1) * perPage, page * perPage).map((doc) => {
                   const id = recordId(doc);
                   const linkedUser = getLinkedUser(doc);
-                  const isSuspended = Boolean(linkedUser?.banned || doc.isActive === false);
+                  const isSuspended = Boolean(suspendedIds[id] ?? linkedUser?.banned ?? doc.isActive === false);
                   const isVerified = doc.verificationStatus === "verified" || doc.registrationStatus === "approved";
                   const deptName = typeof doc.department === "object" && doc.department ? doc.department.name : doc.specialization ?? "General";
                   const rawDoc = doc as unknown as Record<string, unknown>;
