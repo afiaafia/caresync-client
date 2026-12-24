@@ -71,18 +71,21 @@ export function DoctorVerificationTable() {
                   const id = recordId(doc);
                   const isVerified = doc.verificationStatus === "verified" || doc.registrationStatus === "approved";
                   const deptName = typeof doc.department === "object" && doc.department ? doc.department.name : doc.specialization ?? "General";
+                  const rawDoc = doc as unknown as Record<string, unknown>;
+                  const photo = (doc.imageUrl || rawDoc.image || rawDoc.avatarUrl || rawDoc.photoUrl) as string | undefined;
+                  const docEmail = (doc.email || (typeof rawDoc.user === "object" && rawDoc.user ? (rawDoc.user as Record<string, unknown>).email : undefined) || `${doc.firstName.toLowerCase()}.${doc.lastName.toLowerCase()}@caresync.com`) as string;
                   return (
                     <tr key={id} className="transition hover:bg-slate-50/70 dark:hover:bg-slate-900/40">
                       <td className="py-3.5 pl-2 pr-3">
                         <div className="flex items-center gap-3">
-                          {doc.imageUrl ? (
-                            <img alt={doc.firstName} className="size-10 shrink-0 rounded-full object-cover ring-2 ring-amber-400/50 ring-offset-2" referrerPolicy="no-referrer" src={doc.imageUrl} />
+                          {photo ? (
+                            <img alt={doc.firstName} className="size-10 shrink-0 rounded-full object-cover ring-2 ring-amber-400/50 ring-offset-2" referrerPolicy="no-referrer" src={photo} />
                           ) : (
                             <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#1e1b4b] text-xs font-bold text-amber-200 ring-2 ring-amber-400/50 ring-offset-2">{(doc.firstName?.[0] || "D").toUpperCase()}</span>
                           )}
                           <div>
                             <p className="font-semibold text-slate-900 dark:text-white">Dr. {doc.firstName} {doc.lastName}</p>
-                            <p className="text-xs text-slate-400">{doc.email ?? "specialist@caresync.com"}</p>
+                            <p className="text-xs text-slate-400">{docEmail}</p>
                           </div>
                         </div>
                       </td>
@@ -106,7 +109,7 @@ export function DoctorVerificationTable() {
                             </>
                           ) : (
                             <button type="button" disabled={busyId !== null} onClick={() => void toggleSuspend(doc)} className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                              {doc.isActive === false ? "Reactivate" : "Suspend"}
+                              <span className="inline-flex items-center gap-1.5"><span className="inline-flex size-3.5 items-center justify-center rounded-full border border-rose-400 text-[9px] font-bold text-rose-600">✕</span>{doc.isActive === false ? "Reactivate" : "Suspend"}</span>
                             </button>
                           )}
                         </div>
@@ -116,6 +119,14 @@ export function DoctorVerificationTable() {
                 })}
               </tbody>
             </table>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">
+              <span>Items per page: <strong className="text-slate-700 dark:text-slate-200">10</strong> · Total: <strong className="text-slate-700 dark:text-slate-200">{filtered.length}</strong></span>
+              <div className="inline-flex items-center gap-1.5">
+                <span className="rounded-lg border border-slate-200 px-2.5 py-1 text-slate-400">Previous</span>
+                <span className="rounded-lg bg-[#1e1b4b] px-2.5 py-1 font-semibold text-amber-200">1</span>
+                <span className="rounded-lg border border-slate-200 px-2.5 py-1 text-slate-400">Next</span>
+              </div>
+            </div>
           </div>
         ) : <AsyncStateBoundary state="empty" message="No matching specialists found." />}
       </div>
