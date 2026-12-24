@@ -28,6 +28,18 @@ const clearStoredAuthToken = (): void => {
   if (typeof window !== "undefined") window.localStorage.removeItem(AUTH_TOKEN_KEY);
 };
 
+export const consumeAuthTokenFromUrl = (): boolean => {
+  if (typeof window === "undefined") return false;
+  const query = new URLSearchParams(window.location.search);
+  const token = query.get("token");
+  if (!token) return false;
+  storeAuthToken(token);
+  query.delete("token");
+  const cleanUrl = `${window.location.pathname}${query.toString() ? `?${query.toString()}` : ""}${window.location.hash}`;
+  window.history.replaceState({}, "", cleanUrl);
+  return true;
+};
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 

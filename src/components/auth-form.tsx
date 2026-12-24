@@ -33,7 +33,7 @@ const getSafeDestination = (): string => {
 
 export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const router = useRouter();
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, refreshSession } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,6 +54,36 @@ export function AuthForm({ mode }: { mode: AuthFormMode }) {
   const isRegistration = mode === "register";
   const [loginRole, setLoginRole] = useState<"user" | "operator" | "admin">("user");
   const [registrationRole, setRegistrationRole] = useState<"user" | "operator">("user");
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search);
+    const token = query.get("token");
+    if (!token) return;
+
+    window.localStorage.setItem("caresync_auth_token", token);
+    query.delete("token");
+    const cleanUrl = `${window.location.pathname}${query.toString() ? `?${query.toString()}` : ""}${window.location.hash}`;
+    window.history.replaceState({}, "", cleanUrl);
+    setIsSubmitting(true);
+    void refreshSession()
+      .then((sessionUser) => {
+        if (!sessionUser) {
+          setError("Google sign-in completed, but no active session was returned.");
+          return;
+        }
+        const destination = getSafeDestination();
+        const requestedDashboardDestination =
+          destination === "/dashboard" ||
+          (destination.startsWith("/dashboard/") &&
+            destination !== dashboardPaths[sessionUser.role] &&
+            destination !== `${dashboardPaths[sessionUser.role]}/`)
+            ? dashboardPaths[sessionUser.role]
+            : destination;
+        router.replace(requestedDashboardDestination);
+      })
+      .catch((authError) => setError(getApiErrorMessage(authError)))
+      .finally(() => setIsSubmitting(false));
+  }, [refreshSession, router]);
 
   const loginRoleContent = {
     user: {
