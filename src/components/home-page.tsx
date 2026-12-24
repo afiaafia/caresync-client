@@ -489,22 +489,60 @@ export function HomePage() {
 
       <PatientStoryStack />
 
-      <section className="mx-3 my-6 rounded-[2rem] border border-amber-400/20 bg-[#17153b] py-16 text-white shadow-[0_20px_50px_rgba(30,27,75,0.12)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:py-20 dark:bg-[#0D1224]/95">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-          <div id="about">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">About CareSync</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight">A more connected experience for specialist care.</h2>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-teal-50/80">
-              CareSync brings verified specialist profiles, published appointment availability, and appointment management into a single patient experience.
+      <section className="relative mx-3 my-6 overflow-hidden rounded-[2rem] border border-amber-400/25 bg-gradient-to-br from-[#17153b] via-[#1e1b4b] to-[#111936] py-16 text-white shadow-[0_24px_60px_rgba(30,27,75,0.18)] sm:mx-auto sm:my-8 sm:max-w-7xl sm:py-20 dark:bg-[#0D1224]/95">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-400/15 blur-[95px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-teal-400/15 blur-[95px]" />
+
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+          <div className="lg:col-span-7" id="about">
+            <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-amber-300">
+              About CareSync Concierge
+            </span>
+            <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+              A more connected experience for specialist care.
+            </h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-200/85">
+              CareSync brings BMDC-verified specialist profiles, live published consultation slots, AI-assisted symptom triage, and digital care records into one unified patient experience.
             </p>
+
+            <div className="mt-7 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-md transition hover:border-amber-400/40">
+                <p className="text-xs font-bold text-amber-300">BMDC Verified</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-300">Every clinician’s registration is reviewed before listing.</p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-md transition hover:border-amber-400/40">
+                <p className="text-xs font-bold text-teal-300">SSLCommerz Billing</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-300">Instant verified payment settlement &amp; downloadable PDF receipts.</p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-md transition hover:border-amber-400/40">
+                <p className="text-xs font-bold text-indigo-300">AI Triage Guide</p>
+                <p className="mt-1 text-[11px] leading-5 text-slate-300">Bilingual symptom routing to the right clinical department.</p>
+              </div>
+            </div>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-white/5 p-6" id="contact">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-200">Contact</p>
-            <h2 className="mt-3 text-xl font-semibold">Need help with your care?</h2>
-            <p className="mt-3 text-sm leading-6 text-teal-50/80">
-              Send the CareSync team a support request, or find contact and location details provided by a specialist.
+
+          <div className="rounded-[1.75rem] border border-amber-400/25 bg-white/[0.08] p-6 shadow-2xl backdrop-blur-xl sm:p-7 lg:col-span-5" id="contact">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">Concierge Care Desk</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" /> 24/7 Support
+              </span>
+            </div>
+            <h3 className="mt-3 text-xl font-semibold text-white">Need help coordinating your care?</h3>
+            <p className="mt-2.5 text-sm leading-6 text-slate-200/80">
+              Send the CareSync care team a direct support request, verify clinic locations, or get assistance with an active booking.
             </p>
-            <Link className="mt-5 inline-flex rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-teal-950 hover:bg-teal-50" href="/contact">Contact CareSync</Link>
+            <div className="mt-4 rounded-xl border border-white/10 bg-slate-950/35 px-3.5 py-2.5 text-xs text-slate-300">
+              <p><strong className="text-amber-200">Care Desk:</strong> support@caresync.health · Dhaka, Bangladesh</p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <Link className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg" href="/contact">
+                Contact CareSync
+              </Link>
+              <Link className="inline-flex items-center justify-center rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20" href="/doctors">
+                Explore Specialists →
+              </Link>
+            </div>
           </div>
         </div>
       </section>
