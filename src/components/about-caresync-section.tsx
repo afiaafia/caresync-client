@@ -3,7 +3,7 @@ import { ArrowRight, CreditCard, Headphones, ShieldCheck, Sparkles } from "lucid
 
 export function AboutCareSyncSection() {
   return (
-    <section className="relative mx-3 my-6 overflow-hidden rounded-[2.25rem] border border-white/80 bg-gradient-to-b from-white/80 via-white/60 to-amber-50/35 px-4 py-16 shadow-[0_24px_70px_rgba(30,27,75,0.06)] backdrop-blur-2xl sm:mx-auto sm:my-8 sm:max-w-7xl sm:px-8 sm:py-20 dark:border-amber-400/20 dark:from-[#0D1224]/90 dark:to-[#131a33]/90">
+    <section className="relative mx-3 my-6 overflow-hidden rounded-[2.25rem] border border-white/80 bg-gradient-to-b from-white/80 via-white/60 to-amber-50/35 px-4 py-10 shadow-[0_24px_70px_rgba(30,27,75,0.06)] backdrop-blur-2xl sm:mx-auto sm:my-6 sm:max-w-7xl sm:px-8 sm:py-12 dark:border-amber-400/20 dark:from-[#0D1224]/90 dark:to-[#131a33]/90">
       <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-amber-300/15 blur-[100px]" />
 
       <div className="relative mx-auto max-w-3xl text-center" id="about">
@@ -18,7 +18,7 @@ export function AboutCareSyncSection() {
         </p>
       </div>
 
-      <div className="relative mx-auto mt-10 grid max-w-6xl gap-5 md:grid-cols-3">
+      <div className="relative mx-auto mt-6 grid max-w-6xl gap-4 md:grid-cols-3">
         {[
           {
             title: "BMDC Verified Clinicians",
@@ -42,7 +42,7 @@ export function AboutCareSyncSection() {
             iconCls: "bg-indigo-50 text-indigo-800 ring-indigo-200/80 dark:bg-indigo-400/10 dark:text-indigo-300",
           },
         ].map(({ title, desc, Icon, accent, iconCls }) => (
-          <div key={title} className={`group rounded-[1.75rem] border border-white/90 bg-white/75 p-6 shadow-xs backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:bg-white dark:border-slate-800 dark:bg-slate-900/70 ${accent}`}>
+          <div key={title} className={`group rounded-[1.75rem] border border-white/90 bg-white/75 p-5 shadow-xs backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:bg-white dark:border-slate-800 dark:bg-slate-900/70 ${accent}`}>
             <span className={`inline-flex size-11 items-center justify-center rounded-2xl ring-1 transition-transform duration-300 group-hover:scale-110 ${iconCls}`}>
               <Icon className="h-5 w-5" />
             </span>
@@ -52,7 +52,7 @@ export function AboutCareSyncSection() {
         ))}
       </div>
 
-      <div id="contact" className="relative mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-amber-400/30 bg-white/80 px-6 py-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:border-amber-400/60 dark:border-amber-400/20 dark:bg-slate-900/80">
+      <div id="contact" className="relative mx-auto mt-5 flex max-w-6xl flex-wrap items-center justify-between gap-4 rounded-[1.5rem] border border-amber-400/30 bg-white/80 px-6 py-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:border-amber-400/60 dark:border-amber-400/20 dark:bg-slate-900/80">
         <div className="flex items-center gap-3.5">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#1e1b4b] text-amber-300 shadow-sm">
             <Headphones className="h-5 w-5" />
