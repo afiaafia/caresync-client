@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertCircle, ArrowRight, Bot, CheckCircle2, HeartPulse, Mic, MicOff, RotateCcw, Send, Sparkles, Star } from "lucide-react";
 import { ProtectedRoute } from "@/components/protected-route";
 import { useToast } from "@/components/toast-provider";
@@ -43,15 +43,25 @@ function AiAssistantForm() {
   const recRef = useRef<any>(null);
   const manualStopRef = useRef(false);
   const finalChunksRef = useRef("");
+  const voiceLangRef = useRef<"bn-BD" | "en-US">("bn-BD");
   const pulseTimerRef = useRef<number | null>(null);
   const [messages, setMessages] = useState<ChatTurn[]>([WELCOME_MSG]);
+
+  useEffect(() => {
+    voiceLangRef.current = voiceLang;
+  }, [voiceLang]);
+
+  useEffect(() => () => {
+    manualStopRef.current = true;
+    try { recRef.current?.stop(); } catch {}
+    if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
+  }, []);
 
   const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   const stopVoice = () => {
     manualStopRef.current = true;
     try { recRef.current?.stop(); } catch {}
-    recRef.current = null;
     if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
     setAudioLevel(0);
     setListening(false);
@@ -67,26 +77,24 @@ function AiAssistantForm() {
     }
     manualStopRef.current = false;
     finalChunksRef.current = input.trim();
-    const startSession = () => {
-      if (manualStopRef.current) return;
-      const rec = new Rec();
-      rec.lang = voiceLang;
-      rec.continuous = false;
+    let rec = recRef.current;
+    if (!rec) {
+      rec = new Rec();
+      recRef.current = rec;
+      rec.continuous = true;
       rec.interimResults = true;
       rec.maxAlternatives = 1;
-      recRef.current = rec;
       rec.onresult = (e: any) => {
         let interim = "";
-        let finalized = "";
-        for (let i = 0; i < e.results.length; i++) {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
           const t = e.results[i][0]?.transcript ?? "";
-          if (e.results[i].isFinal) finalized += t + " ";
-          else interim += t;
+          if (e.results[i].isFinal) {
+            finalChunksRef.current = [finalChunksRef.current, t.trim()].filter(Boolean).join(" ");
+          } else {
+            interim += `${t} `;
+          }
         }
-        if (finalized.trim()) {
-          finalChunksRef.current = `${finalChunksRef.current} ${finalized.trim()}`.trim();
-        }
-        const combined = `${finalChunksRef.current} ${interim.trim()}`.trim();
+        const combined = [finalChunksRef.current, interim.trim()].filter(Boolean).join(" ");
         setAudioLevel(interim.trim() ? 68 : 42);
         if (pulseTimerRef.current) window.clearTimeout(pulseTimerRef.current);
         pulseTimerRef.current = window.setTimeout(() => setAudioLevel(12), 450);
@@ -101,6 +109,8 @@ function AiAssistantForm() {
           });
         }
       };
+      rec.onspeechstart = () => setAudioLevel(32);
+      rec.onspeechend = () => setAudioLevel(12);
       rec.onerror = (e: any) => {
         if (e.error === "not-allowed" || e.error === "service-not-allowed") {
           notify(`Microphone notice: ${e.error}`, "error");
@@ -109,14 +119,20 @@ function AiAssistantForm() {
       };
       rec.onend = () => {
         if (!manualStopRef.current) {
-          window.setTimeout(startSession, 40);
+          window.setTimeout(() => {
+            if (manualStopRef.current) return;
+            rec.lang = voiceLangRef.current;
+            try { rec.start(); } catch {}
+          }, 120);
         }
       };
-      try { rec.start(); } catch {}
-    };
+    }
+    rec.lang = voiceLangRef.current;
+    rec.continuous = true;
+    rec.interimResults = true;
     setListening(true);
-    startSession();
     setAudioLevel(15);
+    try { rec.start(); } catch {}
   };
   const sendPrompt = async (rawText: string) => {
     stopVoice();
@@ -306,7 +322,15 @@ function AiAssistantForm() {
             </div>
           )}
           <form onSubmit={handleSubmit} className="mt-3 flex items-center gap-2">
-            <button type="button" onClick={() => setVoiceLang((l) => (l === "bn-BD" ? "en-US" : "bn-BD"))} title="Switch voice recognition language" className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#1e1b4b] transition hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">
+            <button type="button" onClick={() => {
+              const nextLang = voiceLang === "bn-BD" ? "en-US" : "bn-BD";
+              setVoiceLang(nextLang);
+              voiceLangRef.current = nextLang;
+              if (recRef.current && listening) {
+                recRef.current.lang = nextLang;
+                try { recRef.current.stop(); } catch {}
+              }
+            }} title="Switch voice recognition language" className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-[#1e1b4b] transition hover:border-amber-400 dark:border-slate-700 dark:bg-slate-900 dark:text-amber-300">
               {voiceLang === "bn-BD" ? "বাংলা" : "EN"}
             </button>
             <button type="button" onClick={toggleVoice} title={listening ? "Stop listening" : "Start continuous voice input"} className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${listening ? "animate-pulse border-rose-500 bg-emerald-500 text-white shadow-md" : "border-slate-200 bg-white text-slate-700 hover:border-amber-400 hover:text-[#1e1b4b] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"}`}>
