@@ -95,7 +95,7 @@ export function FeaturedSpotlightCarousel({ doctors }: { doctors: Doctor[] }) {
             if (info.offset.x < -45) setActiveIdx((c) => (c + 1) % total);
             else if (info.offset.x > 45) setActiveIdx((c) => (c - 1 + total) % total);
           }}
-          key={safeIdx} initial={{ opacity: 0.72, x: 48 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }} className="grid w-full max-w-5xl cursor-grab grid-cols-1 items-center gap-5 px-6 active:cursor-grabbing lg:grid-cols-12"
+          className="grid w-full max-w-5xl cursor-grab grid-cols-1 items-center gap-5 px-6 active:cursor-grabbing lg:grid-cols-12"
         >
           {slots.map(({ pos, item, idx }) => {
             const doc = item.doctor;
@@ -104,13 +104,21 @@ export function FeaturedSpotlightCarousel({ doctors }: { doctors: Doctor[] }) {
             const photo = (doc.imageUrl || rawDoc.image || rawDoc.photoUrl || rawDoc.avatarUrl) as string | undefined;
             const isCenter = pos === "center";
             return (
-              <div
-                key={`${pos}-${dId}`}
+              <motion.div
+                layout
+                key={dId}
+                initial={{ opacity: 0, x: 90, scale: 0.86 }}
+                animate={{
+                  opacity: isCenter ? 1 : 0.72,
+                  x: 0,
+                  scale: isCenter ? 1.02 : 0.92,
+                }}
+                transition={{ type: "spring", stiffness: 210, damping: 24, mass: 0.9 }}
                 onClick={() => { if (!isCenter) setActiveIdx(idx); }}
                 className={
                   isCenter
-                    ? "lg:col-span-6 overflow-hidden rounded-[2rem] border border-amber-400/40 bg-gradient-to-b from-white via-white to-amber-50/40 shadow-[0_28px_70px_rgba(30,27,75,0.14)] transition-all duration-500 dark:border-amber-400/30 dark:from-[#0f172a] dark:to-[#1e1b4b]/60"
-                    : "hidden lg:col-span-3 lg:block cursor-pointer overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white/75 opacity-70 scale-95 blur-[0.4px] shadow-md transition-all duration-500 hover:scale-[0.98] hover:opacity-95 hover:blur-0 dark:border-slate-800 dark:bg-slate-900/70"
+                    ? "lg:col-span-6 overflow-hidden rounded-[2rem] border border-amber-400/45 bg-gradient-to-b from-white via-white to-amber-50/40 shadow-[0_28px_70px_rgba(30,27,75,0.16)] dark:border-amber-400/30 dark:from-[#0f172a] dark:to-[#1e1b4b]/60"
+                    : "hidden lg:col-span-3 lg:block cursor-pointer overflow-hidden rounded-[1.5rem] border border-slate-200/80 bg-white/75 shadow-md hover:opacity-95 dark:border-slate-800 dark:bg-slate-900/70"
                 }
               >
                 <div className={`relative w-full overflow-hidden bg-slate-100 ${isCenter ? "h-64" : "h-44"}`}>
@@ -160,7 +168,7 @@ export function FeaturedSpotlightCarousel({ doctors }: { doctors: Doctor[] }) {
                     </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </motion.div>
